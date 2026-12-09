@@ -7,7 +7,7 @@ import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, U
 import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast } from '../../components/ui';
 import { useAdminNav, useUnknownCount } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
-import { UnknownCard } from '../gudang/Gudang';
+import { RepackForm, UnknownCard, type RepackItem } from '../gudang/Gudang';
 import { PhotoGrid } from '../../components/Photos';
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -340,6 +340,7 @@ type Card = { key: string; code: string; name: string; stage: 'siap' | 'proses' 
 export function RepackAdmin() {
   const say = useToast();
   const [tab, setTab] = useState<Card['stage']>('siap');
+  const [editBoxes, setEditBoxes] = useState(false);
   const [sel, setSel] = useState<Card | null>(null);
   const r = useLoad(async () => {
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
@@ -385,7 +386,7 @@ export function RepackAdmin() {
   const route = cur?.ship?.route;
   return (
     <AdminShell>
-      <Title t="Repack" sub="Data kardus dan foto diisi staf gudang. Admin memilih jalur lalu menandai dikirim." />
+      <Title t="Repack" sub="Ketuk marking untuk mulai repack, isi kardus, dan ambil foto. Setelah itu pilih jalur dan tandai dikirim." />
       {r.loading ? <Loading /> : <>
         <div className="kanban only-d">{cols.map(({ k, list }) => (
           <section key={k} className="stack" style={{ gap: 10, minWidth: 0 }}>
@@ -399,16 +400,20 @@ export function RepackAdmin() {
           {cols.find((c) => c.k === tab)!.list.length === 0 && <Empty>Kosong</Empty>}
         </div>
       </>}
-      <Sheet open={!!cur} onClose={() => setSel(null)} label="Detail repack">
+      <Sheet open={!!cur} onClose={() => { setSel(null); setEditBoxes(false); r.reload(); }} label="Detail repack">
         {cur && <>
           <div className="between" style={{ alignItems: 'flex-start' }}><span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 22, fontWeight: 800 }}>{cur.code}</span><span className="sm muted">{cur.name} · {cur.resiN} resi{cur.ship ? ' · kiriman ' + cur.ship.seq : ''}</span></span><Pill fg={STAGE[cur.stage].fg} bg={STAGE[cur.stage].bg}>{STAGE[cur.stage].label}</Pill></div>
           <span className="small muted">{cur.info}{cur.ship?.note ? ' · catatan gudang: ' + cur.ship.note : ''}</span>
-          {!boxes.length && <span className="sm" style={{ padding: 14, borderRadius: 14, background: 'rgba(20,20,20,.05)', lineHeight: 1.5 }}>{cur.stage === 'siap' ? 'Semua resi sudah tiba. Menunggu staf gudang memulai repack.' : 'Staf gudang sedang mengemas. Data kardus muncul di sini setelah disimpan.'}</span>}
-          {!!boxes.length && <>
+          {(cur.stage === 'siap' || cur.stage === 'proses' || editBoxes) && (
+            <RepackForm key={cur.key} embedded item={{ code: cur.code, full_name: cur.name, received: cur.resiN, ship: cur.ship } as unknown as RepackItem}
+              onBack={() => { setSel(null); setEditBoxes(false); r.reload(); }} />
+          )}
+          {!!boxes.length && !editBoxes && cur.stage !== 'proses' && <>
             <div style={{ borderRadius: 14, overflow: 'hidden', background: 'rgba(255,255,255,.75)' }}><table className="tbl" style={{ fontSize: 13 }}><thead><tr><th>#</th><th>P × L × T cm</th><th className="r">kg</th><th className="r">CBM</th></tr></thead>
               <tbody>{boxes.map((b) => <tr key={b.id}><td className="b">{b.idx}</td><td>{num(Number(b.length_cm))} × {num(Number(b.width_cm))} × {num(Number(b.height_cm))}</td><td className="r">{num(Number(b.weight_kg), 1)}</td><td className="r">{num(Number(b.length_cm) * Number(b.width_cm) * Number(b.height_cm) / 1e6, 3)}</td></tr>)}</tbody></table></div>
             <div className="grid3">{[['Berat asli', t.kgT], ['Berat volume', t.volT], ['Volume', t.cbmT]].map(([a, b]) => <span key={a} className="stack" style={{ gap: 2 }}><span className="small muted">{a}</span><span className="head b" style={{ fontSize: 16 }}>{b}</span></span>)}</div>
             <PhotoGrid shipmentId={cur.ship!.id} editable={cur.stage !== 'dikirim'} />
+            {cur.stage === 'selesai' && <button className="btn btn-sm press" style={{ alignSelf: 'flex-start' }} onClick={() => setEditBoxes(true)}>Ubah data kardus</button>}
             {cur.stage === 'selesai' && <>
               <span className="sm b">Jalur kirim (sesuai permintaan customer)</span>
               <div className="seg glass"><button className={route === 'laut' ? 'active' : ''} onClick={() => setRoute('laut')}>Laut</button><button className={route === 'udara' ? 'active' : ''} onClick={() => setRoute('udara')}>Udara</button></div>

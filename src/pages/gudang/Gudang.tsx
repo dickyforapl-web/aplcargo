@@ -191,7 +191,8 @@ export function Repack() {
 }
 
 type BoxIn = { l: string; w: string; h: string; kg: string };
-function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
+export type RepackItem = Ready;
+export function RepackForm({ item, onBack, embedded }: { item: Ready; onBack: () => void; embedded?: boolean }) {
   const say = useToast();
   const [ship, setShip] = useState<Shipment | null>(item.ship || null);
   const [boxes, setBoxes] = useState<BoxIn[]>([{ l: '', w: '', h: '', kg: '' }]);
@@ -233,13 +234,13 @@ function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
 
   return (
     <>
-      <button className="row press" onClick={onBack} style={{ border: 0, background: 'none', padding: '4px 0', fontWeight: 600, fontSize: 14, gap: 4, alignSelf: 'flex-start' }}><Icon name="back" size={18} />Daftar repack</button>
-      <section className="glass-dark card-lg between rise">
+      {!embedded && <button className="row press" onClick={onBack} style={{ border: 0, background: 'none', padding: '4px 0', fontWeight: 600, fontSize: 14, gap: 4, alignSelf: 'flex-start' }}><Icon name="back" size={18} />Daftar repack</button>}
+      {!embedded && <section className="glass-dark card-lg between rise">
         <span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 24, fontWeight: 800, color: 'var(--yellow)' }}>{item.code}</span><span className="sm" style={{ color: '#D4D4D4' }}>{[item.full_name, resiN ? resiN + ' resi' : '', ship ? 'kiriman ' + ship.seq : ''].filter(Boolean).join(' · ')}</span></span>
-      </section>
+      </section>}
       {!ship && (
         <div className="glass card-lg stack">
-          <span className="sm" style={{ lineHeight: 1.5 }}>Semua {item.received} resi marking ini sudah di gudang. Tekan mulai supaya customer dan admin melihat status <b>Sedang dikemas</b>.</span>
+          <span className="sm" style={{ lineHeight: 1.5 }}>Semua {item.received} resi marking ini sudah di gudang. Tekan <b>Mulai repack</b>, lalu isi ukuran dan berat tiap kardus dan ambil foto barangnya. Customer melihat status <b>Sedang dikemas</b> begitu repack dimulai.</span>
           <button className="btn btn-primary press" disabled={busy} onClick={start}>Mulai repack</button>
         </div>
       )}
@@ -273,7 +274,7 @@ function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
           <span style={{ fontSize: 14 }}>{t.n} kardus · {t.kgT} · {num(t.cbm, 3)} CBM</span>
           <span className="sm muted" style={{ lineHeight: 1.5 }}>Data dan foto ini sudah tampil di akun customer {item.code} dan di menu Repack &amp; kirim admin.</span>
           <PhotoGrid shipmentId={ship!.id} editable />
-          <button className="btn press" onClick={onBack}>Kembali ke daftar</button>
+          <button className="btn press" onClick={onBack}>{embedded ? 'Selesai' : 'Kembali ke daftar'}</button>
         </section>
       )}
     </>
