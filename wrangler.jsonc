@@ -2,6 +2,9 @@
   // Cloudflare Workers: sajikan hasil build Vite sebagai aplikasi satu halaman
   "name": "aplcargo",
   "compatibility_date": "2026-12-09",
+  // alamat publik aplcargo.dickyforapl.workers.dev
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
