@@ -19,6 +19,15 @@ export function useUnknownCount() {
   return n;
 }
 
+/** Kiriman yang sudah direpack dan menunggu ditandai dikirim. */
+export function useReadyToShipCount() {
+  const [n, setN] = useState(0);
+  const load = () => supabase.from('shipments').select('id', { count: 'exact', head: true }).eq('stage', 'selesai').then(({ count }) => setN(count || 0));
+  useEffect(() => { load(); }, []);
+  useLive(['shipments'], load);
+  return n;
+}
+
 export function useGudangNav(): NavItem[] {
   const n = useUnknownCount();
   return [
@@ -32,17 +41,18 @@ export function useGudangNav(): NavItem[] {
 
 export function useAdminNav(): NavItem[] {
   const n = useUnknownCount();
+  const r = useReadyToShipCount();
   const { profile } = useAuth();
   const sa = profile?.role === 'super_admin';
   return [
     { to: '/admin', label: 'Dashboard', icon: 'grid', end: true },
     { to: '/admin/resi', label: 'Semua resi', icon: 'box' },
     { to: '/admin/scan', label: 'Scan', icon: 'scan', center: true, desktop: false },
-    { to: '/admin/tak-dikenal', label: 'Tak dikenal', icon: 'alert', badge: n },
+    { to: '/admin/repack', label: 'Repack', icon: 'truck', badge: r },
     { to: '/admin/customer', label: 'Customer & marking', icon: 'users', mobile: false },
-    { to: '/admin/repack', label: 'Repack & kirim', icon: 'truck', mobile: false },
+    { to: '/admin/tak-dikenal', label: 'Tak dikenal', icon: 'alert', badge: n, mobile: false },
     { to: '/admin/info', label: 'Info gudang', icon: 'mega', mobile: false },
     ...(sa ? [{ to: '/admin/pengguna', label: 'Pengguna', icon: 'shield', mobile: false }] : []),
-    { to: '/admin/lainnya', label: 'Lainnya', icon: 'menu', desktop: false },
+    { to: '/admin/lainnya', label: 'Lainnya', icon: 'menu', desktop: false, badge: n },
   ];
 }

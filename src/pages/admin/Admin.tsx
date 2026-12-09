@@ -385,7 +385,7 @@ export function RepackAdmin() {
   const route = cur?.ship?.route;
   return (
     <AdminShell>
-      <Title t="Repack & kirim" sub="Data kardus diisi staf gudang. Admin memilih jalur dan menandai dikirim." />
+      <Title t="Repack" sub="Data kardus dan foto diisi staf gudang. Admin memilih jalur lalu menandai dikirim." />
       {r.loading ? <Loading /> : <>
         <div className="kanban only-d">{cols.map(({ k, list }) => (
           <section key={k} className="stack" style={{ gap: 10, minWidth: 0 }}>
@@ -473,10 +473,11 @@ export function InfoAdmin() {
 // ======================= Lainnya (menu HP) & akun =======================
 export function Lainnya() {
   const { profile } = useAuth();
+  const unk = useUnknownCount();
   const sa = profile?.role === 'super_admin';
   const items: [string, string, string, string][] = [
+    ['/admin/tak-dikenal', 'alert', 'Paket tak dikenal', unk ? unk + ' paket menunggu dicocokkan' : 'Tidak ada yang menunggu'],
     ['/admin/customer', 'users', 'Customer & marking', 'Reset password, ganti marking'],
-    ['/admin/repack', 'truck', 'Repack & kirim', 'Pilih jalur, tandai dikirim'],
     ['/admin/info', 'mega', 'Info gudang', 'Pengumuman di Beranda customer'],
     ...(sa ? [['/admin/pengguna', 'shield', 'Pengguna & peran', 'Akun staf gudang dan admin'] as [string, string, string, string]] : []),
   ];
