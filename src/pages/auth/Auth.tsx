@@ -4,6 +4,14 @@ import { homeFor, useAuth } from '../../lib/auth';
 import { REMEMBER_KEY, errText } from '../../lib/supabase';
 import { ADMIN_WA, waLink } from '../../lib/format';
 
+/** Format pesan pendaftaran yang dikirim calon customer ke admin. */
+const SIGNUP_TEXT = `Halo admin APL, saya mau daftar akun APL Cargo.
+
+Nama: 
+Nomor HP (WhatsApp): 
+Marking yang diinginkan (3-6 huruf): APL/
+Kota: `;
+
 export function Login() {
   const { signIn, session, profile } = useAuth();
   const nav = useNavigate();
@@ -45,7 +53,10 @@ export function Login() {
         {err && <span className="err" role="alert">{err}</span>}
         <button className="btn btn-primary btn-block press login-btn" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</button>
       </form>
-      <span className="rise" style={{ fontSize: 14, color: '#525252', textAlign: 'center', animationDelay: '.16s' }}>Belum punya akun? {ADMIN_WA ? <a href={waLink(ADMIN_WA, 'Halo admin APL, saya mau dibuatkan akun APL Cargo.')} target="_blank" rel="noreferrer" className="b">Hubungi admin</a> : <b>Hubungi admin</b>}</span>
+      <div className="glass rise stack" style={{ width: '100%', maxWidth: 440, boxSizing: 'border-box', borderRadius: 20, padding: '16px 18px', gap: 10, animationDelay: '.16s' }}>
+        <span className="sm" style={{ textAlign: 'center' }}>Belum punya akun? Pendaftaran lewat WhatsApp admin.</span>
+        {ADMIN_WA ? <a className="btn btn-wa btn-block press" href={waLink(ADMIN_WA, SIGNUP_TEXT)} target="_blank" rel="noreferrer">Daftar lewat WhatsApp</a> : <b style={{ textAlign: 'center' }}>Hubungi admin APL</b>}
+      </div>
       <span className="login-foot">© 2026 APL Cargo Trading and Logistics</span>
     </div>
   );
