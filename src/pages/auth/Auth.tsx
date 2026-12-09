@@ -25,7 +25,7 @@ export function Login() {
         <img className="logo" src="/logo.png" alt="APL Trading and Logistics" />
         <div className="stack" style={{ gap: 4 }}>
           <h1 className="head" style={{ fontSize: 26, fontWeight: 800 }}>Masuk</h1>
-          <span className="sm muted">Customer, staf gudang, dan admin masuk di sini.</span>
+          <span className="sm muted">Customer dan admin masuk di sini.</span>
         </div>
         <label className="field">Nomor HP atau email
           <input className="input" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" inputMode="email" required placeholder="0812xxxxxxxx" />

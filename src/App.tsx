@@ -11,12 +11,11 @@ import AddResi from './pages/customer/AddResi';
 import Guide from './pages/customer/Guide';
 import Profile from './pages/customer/Profile';
 import Scan from './pages/gudang/Scan';
-import { AkunStaf, Repack, Riwayat, TakDikenalGudang } from './pages/gudang/Gudang';
-import { CustomerAdmin, Dashboard, InfoAdmin, Lainnya, MarkingDetail, Pengguna, RepackAdmin, SemuaResi, TakDikenalAdmin } from './pages/admin/Admin';
-import { useAdminNav, useGudangNav } from './components/navs';
+import { Riwayat } from './pages/gudang/Gudang';
+import { AdminShell, CustomerAdmin, Dashboard, InfoAdmin, Lainnya, MarkingDetail, Pengguna, RepackAdmin, SemuaResi, TakDikenalAdmin } from './pages/admin/Admin';
+import { useAdminNav } from './components/navs';
 
-function GudangScan() { return <Scan nav={useGudangNav()} unknownPath="/gudang/tak-dikenal" />; }
-function AdminScan() { return <Scan nav={useAdminNav()} unknownPath="/gudang/tak-dikenal" />; }
+function AdminScan() { return <Scan nav={useAdminNav()} unknownPath="/admin/tak-dikenal" />; }
 
 function Guard({ roles, children }: { roles: Role[]; children: ReactNode }) {
   const { session, profile, loading } = useAuth();
@@ -28,8 +27,8 @@ function Guard({ roles, children }: { roles: Role[]; children: ReactNode }) {
   return <>{children}</>;
 }
 const C: Role[] = ['customer'];
-const G: Role[] = ['warehouse', 'admin', 'super_admin'];
-const A: Role[] = ['admin', 'super_admin'];
+// 'warehouse' lama diperlakukan sama dengan admin
+const A: Role[] = ['warehouse', 'admin', 'super_admin'];
 const SA: Role[] = ['super_admin'];
 
 export default function App() {
@@ -43,12 +42,13 @@ export default function App() {
       <Route path="/resi/tambah" element={<Guard roles={C}><AddResi /></Guard>} />
       <Route path="/panduan/:topic?" element={<Guard roles={C}><Guide /></Guard>} />
       <Route path="/profil" element={<Guard roles={C}><Profile /></Guard>} />
-      <Route path="/gudang" element={<Guard roles={G}><GudangScan /></Guard>} />
-      <Route path="/gudang/riwayat" element={<Guard roles={G}><Riwayat /></Guard>} />
-      <Route path="/gudang/tak-dikenal" element={<Guard roles={G}><TakDikenalGudang /></Guard>} />
-      <Route path="/gudang/repack" element={<Guard roles={G}><Repack /></Guard>} />
-      <Route path="/gudang/akun" element={<Guard roles={G}><AkunStaf /></Guard>} />
+      {/* staf gudang digabung ke admin; alamat lama diarahkan */}
+      <Route path="/gudang" element={<Navigate to="/admin/scan" replace />} />
+      <Route path="/gudang/repack" element={<Navigate to="/admin/repack" replace />} />
+      <Route path="/gudang/tak-dikenal" element={<Navigate to="/admin/tak-dikenal" replace />} />
+      <Route path="/gudang/*" element={<Navigate to="/admin" replace />} />
       <Route path="/admin" element={<Guard roles={A}><Dashboard /></Guard>} />
+      <Route path="/admin/riwayat" element={<Guard roles={A}><Riwayat shell={AdminShell} /></Guard>} />
       <Route path="/admin/scan" element={<Guard roles={A}><AdminScan /></Guard>} />
       <Route path="/admin/marking/:code" element={<Guard roles={A}><MarkingDetail /></Guard>} />
       <Route path="/admin/resi" element={<Guard roles={A}><SemuaResi /></Guard>} />

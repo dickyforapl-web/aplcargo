@@ -1,23 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../lib/auth';
 import { errText, supabase } from '../../lib/supabase';
-import { boxTotals, dt, num, normTracking, prettyPhone, time } from '../../lib/format';
+import { boxTotals, dt, num, normTracking, time } from '../../lib/format';
 import type { ScanEvent, Shipment, Summary, Unknown } from '../../lib/types';
-import { Avatar, Content, Empty, Icon, Loading, Pill, Sheet, Shell, must, useLive, useLoad, useToast } from '../../components/ui';
-import { useGudangNav } from '../../components/navs';
-import { LogoutButton, PasswordForm } from '../customer/Profile';
+import { Empty, Icon, Loading, Pill, must, useLive, useLoad, useToast } from '../../components/ui';
 import { PhotoGrid } from '../../components/Photos';
-
-export function GudangShell({ children }: { children: ReactNode }) {
-  const nav = useGudangNav();
-  const { profile } = useAuth();
-  return (
-    <Shell nav={nav} right={<><span className="small muted" style={{ textAlign: 'right', lineHeight: 1.3 }}>Gudang<br />Guangzhou</span><Avatar name={profile?.full_name} /></>}>
-      <Content>{children}</Content>
-    </Shell>
-  );
-}
 
 const KIND = {
   ok: { label: 'Diterima', fg: '#15803D', bg: 'rgba(21,128,61,.12)', help: 'Membatalkan scan mengembalikan status resi ke Menunggu.' },
@@ -26,7 +12,7 @@ const KIND = {
 };
 
 // ---------------- Riwayat ----------------
-export function Riwayat() {
+export function Riwayat({ shell: S }: { shell: (p: { children: ReactNode }) => ReactNode }) {
   const say = useToast();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<number | null>(null);
@@ -42,7 +28,7 @@ export function Riwayat() {
     say('Scan dibatalkan.'); setOpen(null); r.reload();
   }
   return (
-    <GudangShell>
+    <S>
       <div className="between rise"><h1 className="page-title">Riwayat scan</h1><span className="sm muted">Hari ini, {dt(new Date().toISOString(), false)}</span></div>
       <div className="grid3">
         <div className="stat glass"><span className="n" style={{ color: 'var(--green)' }}>{c('ok')}</span><span className="small muted">Diterima</span></div>
@@ -70,7 +56,7 @@ export function Riwayat() {
           {rows.length === 0 && <Empty>Belum ada scan hari ini.</Empty>}
         </div>
       )}
-    </GudangShell>
+    </S>
   );
 }
 
@@ -117,79 +103,8 @@ export function UnknownCard({ u, onClick, sel }: { u: Unknown & { who?: string }
   return onClick ? <button className="glass lift press" style={st} onClick={onClick}>{inner}</button> : <div className="glass" style={st}>{inner}</div>;
 }
 
-export function TakDikenalGudang() {
-  const [sp, setSp] = useSearchParams();
-  const pre = sp.get('no') || '';
-  const [form, setForm] = useState(!!pre);
-  const r = useLoad(async () => {
-    const start = new Date(); start.setHours(0, 0, 0, 0);
-    const [open, done] = await Promise.all([
-      supabase.from('unknown_packages').select('*').is('resolved_at', null).order('recorded_at', { ascending: false }),
-      supabase.from('unknown_packages').select('*').gte('resolved_at', start.toISOString()).order('resolved_at', { ascending: false }),
-    ]);
-    return { open: must(open) as Unknown[], done: must(done) as Unknown[] };
-  });
-  useLive(['unknown_packages'], r.reload);
-  const close = () => { setForm(false); if (pre) { sp.delete('no'); setSp(sp, { replace: true }); } };
-  return (
-    <GudangShell>
-      <div className="between rise"><h1 className="page-title">Tak dikenal</h1><span className="sm muted">{r.data?.open.length ?? 0} menunggu</span></div>
-      <button className="btn btn-primary press" onClick={() => setForm(true)}><Icon name="plus" size={18} sw={2.6} />Catat paket</button>
-      <span className="sm muted" style={{ lineHeight: 1.5 }}>Paket yang resinya belum diinput customer. Begitu customer menginput resi, paket pindah ke marking-nya sendiri.</span>
-      {r.loading ? <Loading /> : <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>{r.data!.open.map((u) => <UnknownCard key={u.id} u={u} />)}</div>}
-      {r.data?.open.length === 0 && <Empty>Tidak ada paket tak dikenal.</Empty>}
-      {!!r.data?.done.length && <><h2 style={{ fontSize: 15 }}>Sudah cocok hari ini</h2><div className="list">{r.data.done.map((u) => <UnknownCard key={u.id} u={u} />)}</div></>}
-      <Sheet open={form} onClose={close} label="Catat paket"><UnknownForm initialNo={pre} onDone={() => { close(); r.reload(); }} /></Sheet>
-    </GudangShell>
-  );
-}
-
 // ---------------- Repack ----------------
 type Ready = Summary & { ship?: Shipment };
-export function Repack() {
-  const say = useToast();
-  const [cur, setCur] = useState<Ready | null>(null);
-  const r = useLoad(async () => {
-    const [sum, ships] = await Promise.all([
-      supabase.from('v_marking_summary').select('*').gt('received', 0).eq('waiting', 0).order('last_scan', { ascending: true }),
-      supabase.from('shipments').select('*, shipment_boxes(*)').in('stage', ['proses', 'selesai']).order('started_at', { ascending: false }),
-    ]);
-    const S = must(sum) as Summary[]; const SH = must(ships) as (Shipment & { shipment_boxes: { length_cm: number; width_cm: number; height_cm: number; weight_kg: number }[] })[];
-    const proses = SH.filter((s) => s.stage === 'proses');
-    const ready: Ready[] = S.filter((s) => !s.packing).map((s) => ({ ...s }));
-    const inProg: Ready[] = proses.map((sh) => ({ ...(S.find((s) => s.code === sh.marking_code) || { code: sh.marking_code, full_name: '', total: 0, received: 0 } as Summary), ship: sh }));
-    const done = SH.filter((s) => s.stage === 'selesai').slice(0, 10);
-    return { todo: [...inProg, ...ready], done };
-  });
-  useLive(['shipments', 'resi'], r.reload);
-
-  if (cur) return <GudangShell><RepackForm item={cur} onBack={() => { setCur(null); r.reload(); }} /></GudangShell>;
-  return (
-    <GudangShell>
-      <div className="between rise"><h1 className="page-title">Repack</h1><span className="sm muted">{r.data?.todo.length ?? 0} marking</span></div>
-      <span className="sm muted" style={{ lineHeight: 1.5 }}>Marking yang semua resinya sudah tiba. Isi kardus, berat, dan ukuran setelah selesai dikemas. Hasilnya langsung tampil di akun customer.</span>
-      {r.loading ? <Loading /> : (
-        <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
-          {r.data!.todo.map((t) => (
-            <button key={t.code} className="glass lift press card stack" style={{ gap: 8, textAlign: 'left', borderRadius: 18 }} onClick={() => setCur(t)}>
-              <span className="between" style={{ width: '100%' }}><span className="head" style={{ fontSize: 20, fontWeight: 800 }}>{t.code}</span>
-                {t.ship ? <Pill fg="var(--orange-text)" bg="rgba(244,81,30,.12)">Sedang dikemas</Pill> : <Pill fg="var(--blue)" bg="rgba(29,78,216,.11)">Siap repack</Pill>}</span>
-              <span className="sm muted">{t.full_name} · {t.ship ? 'mulai ' + dt(t.ship.started_at) : `${t.received} resi · lengkap`}</span>
-              <span className="sm b">{t.ship ? 'Lanjutkan isi data' : 'Mulai repack'} ›</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {r.data?.todo.length === 0 && <Empty>Belum ada marking yang semua resinya lengkap.</Empty>}
-      {!!r.data?.done.length && <>
-        <h2 style={{ fontSize: 15 }}>Selesai, menunggu dikirim</h2>
-        <div className="list">{r.data.done.map((s) => { const t = boxTotals(s.shipment_boxes as never[]); return (
-          <button key={s.id} className="glass item lift press" onClick={() => setCur({ code: s.marking_code, full_name: '', received: 0, ship: s } as unknown as Ready)}><span className="stack" style={{ gap: 2 }}><span className="head" style={{ fontSize: 16, fontWeight: 800 }}>{s.marking_code} <span className="small muted">kiriman {s.seq}</span></span><span className="small muted">{t.n} kardus · {t.kgT} · {t.cbmT}</span></span><span className="small muted">{dt(s.packed_at)} · ubah/foto ›</span></button>); })}</div>
-      </>}
-          </GudangShell>
-  );
-}
-
 type BoxIn = { l: string; w: string; h: string; kg: string };
 export type RepackItem = Ready;
 export function RepackForm({ item, onBack, embedded }: { item: Ready; onBack: () => void; embedded?: boolean }) {
@@ -281,24 +196,3 @@ export function RepackForm({ item, onBack, embedded }: { item: Ready; onBack: ()
   );
 }
 
-// ---------------- Akun ----------------
-export function AkunStaf({ shell: S = GudangShell }: { shell?: (p: { children: ReactNode }) => ReactNode }) {
-  const { profile, session } = useAuth();
-  const roleLabel = { warehouse: 'Staf gudang', admin: 'Admin', super_admin: 'Super Admin', customer: 'Customer' }[profile?.role || 'customer'];
-  return (
-    <S>
-      <h1 className="page-title rise">Akun</h1>
-      <div className="stack" style={{ maxWidth: 560 }}>
-        <section className="glass-dark sheen card-lg row rise" style={{ gap: 14 }}>
-          <Avatar name={profile?.full_name} />
-          <span className="stack" style={{ gap: 4 }}><span style={{ fontSize: 18, fontWeight: 700 }}>{profile?.full_name}</span><span className="sm" style={{ color: '#D4D4D4' }}>{roleLabel}</span></span>
-        </section>
-        <section className="glass rise" style={{ borderRadius: 20, padding: '6px 18px' }}>
-          <div className="between" style={{ padding: '11px 0', fontSize: 14 }}><span className="muted">Login</span><span className="b">{session?.user.email?.endsWith('@hp.aplcargo.asia') ? prettyPhone(profile?.phone || '') : session?.user.email}</span></div>
-          <div style={{ borderTop: '1px solid var(--line)' }}><PasswordForm /></div>
-        </section>
-        <LogoutButton />
-      </div>
-    </S>
-  );
-}

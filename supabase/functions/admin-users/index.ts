@@ -11,7 +11,8 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-const STAFF_ROLES = ['warehouse', 'admin', 'super_admin'];
+// staf gudang sudah digabung ke admin
+const STAFF_ROLES = ['admin', 'super_admin'];
 const ALL_ROLES = ['customer', ...STAFF_ROLES];
 
 function tempPassword() {

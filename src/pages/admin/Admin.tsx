@@ -236,7 +236,7 @@ export function TakDikenalAdmin() {
   }
   return (
     <AdminShell>
-      <Title t="Paket tak dikenal" sub="Dicatat staf gudang. Cocokkan ke marking setelah dipastikan ke customer." />
+      <Title t="Paket tak dikenal" sub="Dicatat saat scan. Cocokkan ke marking setelah dipastikan ke customer." />
       <Chips opts={[['wait', 'Menunggu ' + (r.data?.u.filter((x) => !x.resolved_at).length ?? 0)], ['done', 'Sudah dicocokkan']]} cur={tab} set={setTab} />
       {r.loading ? <Loading /> : <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10 }}>{list.map((u) => <UnknownCard key={u.id} u={u} sel={sel?.id === u.id} onClick={u.resolved_at ? undefined : () => open(u)} />)}</div>}
       {list.length === 0 && !r.loading && <Empty>{tab === 'wait' ? 'Tidak ada paket yang menunggu dicocokkan.' : 'Belum ada.'}</Empty>}
@@ -482,9 +482,10 @@ export function Lainnya() {
   const sa = profile?.role === 'super_admin';
   const items: [string, string, string, string][] = [
     ['/admin/tak-dikenal', 'alert', 'Paket tak dikenal', unk ? unk + ' paket menunggu dicocokkan' : 'Tidak ada yang menunggu'],
+    ['/admin/riwayat', 'list', 'Riwayat scan', 'Scan hari ini, batalkan scan'],
     ['/admin/customer', 'users', 'Customer & marking', 'Reset password, ganti marking'],
     ['/admin/info', 'mega', 'Info gudang', 'Pengumuman di Beranda customer'],
-    ...(sa ? [['/admin/pengguna', 'shield', 'Pengguna & peran', 'Akun staf gudang dan admin'] as [string, string, string, string]] : []),
+    ...(sa ? [['/admin/pengguna', 'shield', 'Pengguna & peran', 'Akun admin'] as [string, string, string, string]] : []),
   ];
   return (
     <AdminShell>
@@ -506,7 +507,7 @@ export function Lainnya() {
 }
 
 // ======================= Pengguna (Super Admin) =======================
-const ROLE_LABEL: Record<string, string> = { customer: 'Customer', warehouse: 'Staf gudang', admin: 'Admin', super_admin: 'Super Admin' };
+const ROLE_LABEL: Record<string, string> = { customer: 'Customer', warehouse: 'Admin', admin: 'Admin', super_admin: 'Super Admin' };
 export function Pengguna() {
   const say = useToast();
   const { profile: me } = useAuth();
@@ -514,7 +515,7 @@ export function Pengguna() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Profile | null>(null);
   const [form, setForm] = useState(false);
-  const [nf, setNf] = useState({ full_name: '', phone: '', email: '', role: 'warehouse' });
+  const [nf, setNf] = useState({ full_name: '', phone: '', email: '', role: 'admin' });
   const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const r = useLoad(async () => must(await supabase.from('profiles').select('*').order('created_at', { ascending: false })) as Profile[]);
@@ -526,14 +527,14 @@ export function Pengguna() {
   }
   async function create() {
     const d = await call({ action: 'create_staff', ...nf }, 'Akun dibuat.') as { email: string; password: string } | undefined;
-    if (d) { setCreated(d); setNf({ full_name: '', phone: '', email: '', role: 'warehouse' }); }
+    if (d) { setCreated(d); setNf({ full_name: '', phone: '', email: '', role: 'admin' }); }
   }
   return (
     <AdminShell>
-      <Title t="Pengguna & peran" sub={`${counts.customer ?? 0} customer · ${counts.warehouse ?? 0} staf gudang · ${(counts.admin ?? 0) + (counts.super_admin ?? 0)} admin`} right={<button className="btn btn-primary press" onClick={() => { setForm(true); setCreated(null); }}><Icon name="plus" size={18} sw={2.6} />Akun staf</button>} />
+      <Title t="Pengguna & peran" sub={`${counts.customer ?? 0} customer · ${(counts.warehouse ?? 0) + (counts.admin ?? 0) + (counts.super_admin ?? 0)} admin`} right={<button className="btn btn-primary press" onClick={() => { setForm(true); setCreated(null); }}><Icon name="plus" size={18} sw={2.6} />Akun admin</button>} />
       <div className="between wrap"><Chips opts={[['staff', 'Staf'], ['customer', 'Customer'], ['all', 'Semua']]} cur={f} set={setF} /><Search v={q} set={setQ} ph="Cari nama atau HP" /></div>
       <div className="glass card sm muted" style={{ lineHeight: 1.6 }}>
-        <b style={{ color: 'var(--ink)' }}>Hak akses.</b> Customer: resi miliknya. Staf gudang: scan, paket tak dikenal, repack. Admin: semua resi, cocokkan paket, customer & marking, kirim, info gudang. Super Admin: semua itu plus akun dan peran.
+        <b style={{ color: 'var(--ink)' }}>Hak akses.</b> Customer: resi miliknya. Admin: scan, repack dan foto, semua resi, cocokkan paket, customer & marking, kirim, info gudang. Super Admin: semua itu plus akun dan peran.
       </div>
       {r.loading ? <Loading /> : <div className="list">{rows.map((x) => (
         <button key={x.id} className="item glass lift press" onClick={() => setSel(x)}>
@@ -545,7 +546,7 @@ export function Pengguna() {
           <div className="row"><Avatar name={sel.full_name} /><span className="stack" style={{ gap: 2 }}><span className="b" style={{ fontSize: 18 }}>{sel.full_name}</span><span className="sm muted">{prettyPhone(sel.phone)}</span></span></div>
           <label className="field">Peran
             <select className="input" value={sel.role} disabled={sel.id === me?.id || busy} onChange={async (e) => { const role = e.target.value; if (await call({ action: 'set_role', user_id: sel.id, role }, 'Peran diganti ke ' + ROLE_LABEL[role])) setSel({ ...sel, role: role as Profile['role'] }); }}>
-              {Object.entries(ROLE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              {Object.entries(ROLE_LABEL).filter(([k]) => k !== 'warehouse' || sel.role === 'warehouse').map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
             {sel.role === 'customer' && <span className="hint">Mengubah customer jadi staf tidak menghapus marking-nya.</span>}
           </label>
@@ -554,13 +555,13 @@ export function Pengguna() {
           {sel.id !== me?.id && <button className={'btn press ' + (sel.active ? 'btn-danger' : '')} disabled={busy} onClick={async () => { if (await call({ action: 'set_active', user_id: sel.id, active: !sel.active }, sel.active ? 'Akun dinonaktifkan' : 'Akun diaktifkan')) setSel({ ...sel, active: !sel.active }); }}>{sel.active ? 'Nonaktifkan akun' : 'Aktifkan lagi'}</button>}
         </>}
       </Sheet>
-      <Sheet open={form} onClose={() => setForm(false)} label="Akun staf baru">
-        <span style={{ fontSize: 18, fontWeight: 700 }}>Akun staf baru</span>
+      <Sheet open={form} onClose={() => setForm(false)} label="Akun admin baru">
+        <span style={{ fontSize: 18, fontWeight: 700 }}>Akun admin baru</span>
         {!created ? <>
           <label className="field">Nama<input className="input" value={nf.full_name} onChange={(e) => setNf({ ...nf, full_name: e.target.value })} /></label>
           <label className="field">Nomor HP<input className="input" inputMode="tel" value={nf.phone} onChange={(e) => setNf({ ...nf, phone: e.target.value })} /><span className="hint">Dipakai untuk masuk. Atau isi email di bawah.</span></label>
           <label className="field">Email (opsional)<input className="input" type="email" value={nf.email} onChange={(e) => setNf({ ...nf, email: e.target.value })} /></label>
-          <label className="field">Peran<select className="input" value={nf.role} onChange={(e) => setNf({ ...nf, role: e.target.value })}><option value="warehouse">Staf gudang</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
+          <label className="field">Peran<select className="input" value={nf.role} onChange={(e) => setNf({ ...nf, role: e.target.value })}><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
           <button className="btn btn-dark press" disabled={busy || !nf.full_name.trim() || !(nf.phone.trim() || nf.email.trim())} onClick={create}>{busy ? 'Membuat…' : 'Buat akun'}</button>
         </> : (
           <div className="stack rise">

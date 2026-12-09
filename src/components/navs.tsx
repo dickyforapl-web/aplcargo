@@ -28,17 +28,6 @@ export function useReadyToShipCount() {
   return n;
 }
 
-export function useGudangNav(): NavItem[] {
-  const n = useUnknownCount();
-  return [
-    { to: '/gudang/riwayat', label: 'Riwayat', icon: 'list' },
-    { to: '/gudang/tak-dikenal', label: 'Tak dikenal', icon: 'alert', badge: n },
-    { to: '/gudang', label: 'Scan', icon: 'scan', center: true, end: true },
-    { to: '/gudang/repack', label: 'Repack', icon: 'box' },
-    { to: '/gudang/akun', label: 'Akun', icon: 'user' },
-  ];
-}
-
 export function useAdminNav(): NavItem[] {
   const n = useUnknownCount();
   const r = useReadyToShipCount();
@@ -51,6 +40,7 @@ export function useAdminNav(): NavItem[] {
     { to: '/admin/repack', label: 'Repack', icon: 'truck', badge: r },
     { to: '/admin/customer', label: 'Customer & marking', icon: 'users', mobile: false },
     { to: '/admin/tak-dikenal', label: 'Tak dikenal', icon: 'alert', badge: n, mobile: false },
+    { to: '/admin/riwayat', label: 'Riwayat scan', icon: 'list', mobile: false },
     { to: '/admin/info', label: 'Info gudang', icon: 'mega', mobile: false },
     ...(sa ? [{ to: '/admin/pengguna', label: 'Pengguna', icon: 'shield', mobile: false }] : []),
     { to: '/admin/lainnya', label: 'Lainnya', icon: 'menu', desktop: false, badge: n },
