@@ -38,21 +38,17 @@ npm install
 npm run dev
 ```
 
-## 3. Cloudflare Pages
+## 3. Cloudflare Workers
 
-**Workers & Pages → Create → Pages → Connect to Git**, lalu pilih repo ini.
+**Workers & Pages → Create → Import a repository**, lalu pilih repo ini. Nama Worker: `aplcargo`, sama dengan `name` di `wrangler.jsonc`.
 
-- Framework preset: **None**
 - Build command: `npm run build`
-- Build output directory: `dist`
-- Environment variables (Production dan Preview):
-  - `VITE_SUPABASE_URL` = Project URL
-  - `VITE_SUPABASE_ANON_KEY` = anon public key
-  - `VITE_ADMIN_WA` = nomor WhatsApp admin, format `62812…`
+- Deploy command: `npx wrangler deploy`
+- Variabel build (**Settings → Build → Variables and secrets**): `VITE_ADMIN_WA` = nomor WhatsApp admin, format `62812…`. Alamat Supabase dan kunci publiknya sudah ada di `.env.production`.
 
-File `public/_redirects` membuat semua alamat halaman diarahkan ke aplikasi.
+`wrangler.jsonc` menyajikan folder `dist` dan mengarahkan semua alamat halaman ke aplikasi (`single-page-application`).
 
-Kamera untuk scan hanya jalan di HTTPS. Alamat `*.pages.dev` dan domain sendiri di Cloudflare sudah HTTPS.
+Kamera untuk scan hanya jalan di HTTPS. Alamat `*.workers.dev` dan domain sendiri di Cloudflare sudah HTTPS.
 
 ## Yang masih perlu diisi
 
