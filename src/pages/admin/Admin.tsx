@@ -2,10 +2,10 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { adminUsers, errText, supabase } from '../../lib/supabase';
-import { MARKING_RE, STAGE, STATUS, boxTotals, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
+import { MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
 import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, Unknown } from '../../lib/types';
 import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast } from '../../components/ui';
-import { useAdminNav, useUnknownCount } from '../../components/navs';
+import { useAdminNav, usePendingMarkingCount, useUnknownCount } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
 import { RepackForm, UnknownCard, type RepackItem } from '../gudang/Gudang';
 import { PhotoGrid } from '../../components/Photos';
@@ -260,7 +260,7 @@ export function TakDikenalAdmin() {
 }
 
 // ======================= Customer & marking =======================
-type Cust = Profile & { code: string | null; total: number };
+type Cust = Profile & { code: string | null; total: number; pending: boolean };
 export function CustomerAdmin() {
   const say = useToast();
   const [q, setQ] = useState('');
@@ -270,12 +270,18 @@ export function CustomerAdmin() {
   const [avail, setAvail] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const r = useLoad(async () => {
-    const [p, s] = await Promise.all([
+    const [p, s, mk] = await Promise.all([
       supabase.from('profiles').select('*').eq('role', 'customer').order('created_at', { ascending: false }),
       supabase.from('v_marking_summary').select('code,customer_id,total'),
+      supabase.from('markings').select('code,customer_id,approved_at'),
     ]);
     const S = must(s) as { code: string; customer_id: string; total: number }[];
-    return (must(p) as Profile[]).map((x) => { const m = S.find((y) => y.customer_id === x.id); return { ...x, code: m?.code || null, total: m?.total || 0 }; });
+    const M = must(mk) as { code: string; customer_id: string; approved_at: string | null }[];
+    const list = (must(p) as Profile[]).map((x) => {
+      const m = S.find((y) => y.customer_id === x.id); const k = M.find((y) => y.customer_id === x.id);
+      return { ...x, code: k?.code || m?.code || null, total: m?.total || 0, pending: !!k && !k.approved_at };
+    });
+    return list.sort((a, b) => Number(b.pending) - Number(a.pending));
   });
   const rows = (r.data || []).filter((x) => !q || [x.code, x.full_name, x.phone, x.city].join(' ').toLowerCase().includes(q.toLowerCase()));
   const nm = (ren || '').toUpperCase().trim();
@@ -296,14 +302,24 @@ export function CustomerAdmin() {
     if (error) return say(errText(error));
     say('Marking diganti ke ' + nm + '. Resi aktif ikut pindah.'); setRen(null); setSel(null); r.reload();
   }
-  const open = (x: Cust) => { setSel(x); setPw(null); setRen(null); };
+  const open = (x: Cust) => { setSel(x); setPw(null); setRen(null); setApproved(false); };
+  const [approved, setApproved] = useState(false);
+  async function approve() {
+    if (!sel?.code) return; setBusy(true);
+    const { error } = await supabase.rpc('approve_marking', { p_code: sel.code });
+    setBusy(false);
+    if (error) return say(errText(error));
+    say('Marking ' + sel.code + ' dikonfirmasi'); setApproved(true); setSel({ ...sel, pending: false }); r.reload();
+  }
+  const pendingN = (r.data || []).filter((x) => x.pending).length;
+  const PendPill = () => <Pill fg="#A16207" bg="rgba(202,138,4,.14)">Menunggu konfirmasi</Pill>;
   return (
     <AdminShell>
-      <Title t="Customer & marking" sub={(r.data?.length ?? 0) + ' customer'} right={<Search v={q} set={setQ} ph="Cari marking, nama, HP, kota" />} />
+      <Title t="Customer & marking" sub={(r.data?.length ?? 0) + ' customer' + (pendingN ? ' · ' + pendingN + ' marking menunggu konfirmasi' : '')} right={<Search v={q} set={setQ} ph="Cari marking, nama, HP, kota" />} />
       {r.loading ? <Loading /> : <>
         <section className="tablewrap glass only-d scroll-x"><table className="tbl"><thead><tr><th>Marking</th><th>Nama</th><th>Nomor HP</th><th>Kota</th><th className="r">Resi aktif</th><th>Daftar</th></tr></thead>
-          <tbody>{rows.map((x) => <tr key={x.id} className={'click' + (sel?.id === x.id ? ' sel' : '')} onClick={() => open(x)}><td className="head b">{x.code || '—'}</td><td>{x.full_name}</td><td className="muted">{prettyPhone(x.phone)}</td><td className="muted">{x.city || '—'}</td><td className="r b">{x.total}</td><td className="muted">{dt(x.created_at, false)}</td></tr>)}</tbody></table></section>
-        <div className="list only-m">{rows.map((x) => <button key={x.id} className="item glass lift press" onClick={() => open(x)}><span className="stack" style={{ gap: 3 }}><span className="head b" style={{ fontSize: 16 }}>{x.code || '—'}</span><span className="small muted">{x.full_name} · {x.city || '—'}</span></span><span className="stack" style={{ alignItems: 'flex-end', gap: 1 }}><span className="head b">{x.total}</span><span className="small muted">resi aktif</span></span></button>)}</div>
+          <tbody>{rows.map((x) => <tr key={x.id} className={'click' + (sel?.id === x.id ? ' sel' : '')} onClick={() => open(x)}><td className="head b">{x.code || '—'}{x.pending && <> <PendPill /></>}</td><td>{x.full_name}</td><td className="muted">{prettyPhone(x.phone)}</td><td className="muted">{x.city || '—'}</td><td className="r b">{x.total}</td><td className="muted">{dt(x.created_at, false)}</td></tr>)}</tbody></table></section>
+        <div className="list only-m">{rows.map((x) => <button key={x.id} className="item glass lift press" onClick={() => open(x)}><span className="stack" style={{ gap: 3 }}><span className="row" style={{ gap: 8 }}><span className="head b" style={{ fontSize: 16 }}>{x.code || '—'}</span>{x.pending && <PendPill />}</span><span className="small muted">{x.full_name} · {x.city || '—'}</span></span><span className="stack" style={{ alignItems: 'flex-end', gap: 1 }}><span className="head b">{x.total}</span><span className="small muted">resi aktif</span></span></button>)}</div>
         {rows.length === 0 && <Empty>Belum ada customer.</Empty>}
       </>}
       <Sheet open={!!sel} onClose={() => setSel(null)} label="Detail customer">
@@ -311,6 +327,13 @@ export function CustomerAdmin() {
           <div className="row"><Avatar name={sel.full_name} /><span className="stack" style={{ gap: 2 }}><span className="head" style={{ fontSize: 20, fontWeight: 800 }}>{sel.code}</span><span className="sm muted">{sel.full_name}</span></span></div>
           <div className="kv"><div><span>Nomor HP</span><span>{prettyPhone(sel.phone)}</span></div><div><span>Kota</span><span>{sel.city || '—'}</span></div><div><span>Resi aktif</span><span>{sel.total}</span></div><div><span>Daftar</span><span>{dt(sel.created_at, false)}</span></div></div>
           {sel.address && <span className="sm muted">{sel.address}</span>}
+          {sel.pending && sel.code && (
+            <div className="stack rise" style={{ background: 'rgba(202,138,4,.1)', borderRadius: 14, padding: 12, gap: 8 }}>
+              <span className="sm b">Marking belum dikonfirmasi</span>
+              <span className="small muted" style={{ lineHeight: 1.5 }}>Customer belum bisa input resi. Konfirmasi setelah cek data di WhatsApp. Kalau marking perlu diganti, ganti dulu di bawah.</span>
+              <button className="btn btn-primary press" disabled={busy} onClick={approve}>Konfirmasi {sel.code}</button>
+            </div>)}
+          {approved && sel.phone && sel.code && <a className="btn btn-wa press rise" href={waLink(sel.phone, `Marking ${sel.code} sudah dikonfirmasi. Resi sudah bisa diinput di aplikasi APL Cargo. Pakai marking ini di akhir alamat gudang saat checkout.`)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Kabari customer</a>}
           {sel.phone && <a className="btn btn-wa press" href={waLink(sel.phone)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Chat customer</a>}
           <span className="b" style={{ fontSize: 14, paddingTop: 8, borderTop: '1px solid var(--line)' }}>Password</span>
           {!pw ? <button className="btn press" disabled={busy} onClick={reset}>Buat password sementara</button> : (
@@ -323,8 +346,8 @@ export function CustomerAdmin() {
           <span className="b" style={{ fontSize: 14, paddingTop: 8, borderTop: '1px solid var(--line)' }}>Marking</span>
           {ren === null ? <button className="btn press" onClick={() => setRen('APL/')}>Ganti marking</button> : (
             <div className="stack rise">
-              <input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={ren} onChange={(e) => check(e.target.value)} aria-label="Marking baru" />
-              <span className="small" style={{ color: avail ? 'var(--green)' : MARKING_RE.test(nm) && avail === false ? 'var(--red)' : 'var(--muted)' }}>{!MARKING_RE.test(nm) ? 'Format APL/ lalu 2–8 huruf atau angka.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai.'}</span>
+              <input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={ren} onChange={(e) => check(cleanMarking(e.target.value))} aria-label="Marking baru" />
+              <span className="small" style={{ color: avail ? 'var(--green)' : MARKING_RE.test(nm) && avail === false ? 'var(--red)' : 'var(--muted)' }}>{!MARKING_RE.test(nm) ? 'Format APL/ lalu 3–6 huruf.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai.'}</span>
               <span className="small muted" style={{ lineHeight: 1.5 }}>Resi aktif ikut pindah. Customer perlu mengganti marking di alamat tersimpan aplikasi belanja.</span>
               <div className="row"><button className="btn press grow" onClick={() => setRen(null)}>Batal</button><button className="btn btn-dark press grow" disabled={!avail || busy} onClick={saveRen}>Simpan</button></div>
             </div>)}
@@ -479,11 +502,12 @@ export function InfoAdmin() {
 export function Lainnya() {
   const { profile } = useAuth();
   const unk = useUnknownCount();
+  const pm = usePendingMarkingCount();
   const sa = profile?.role === 'super_admin';
   const items: [string, string, string, string][] = [
     ['/admin/tak-dikenal', 'alert', 'Paket tak dikenal', unk ? unk + ' paket menunggu dicocokkan' : 'Tidak ada yang menunggu'],
     ['/admin/riwayat', 'list', 'Riwayat scan', 'Scan hari ini, batalkan scan'],
-    ['/admin/customer', 'users', 'Customer & marking', 'Reset password, ganti marking'],
+    ['/admin/customer', 'users', 'Customer & marking', pm ? pm + ' marking menunggu konfirmasi' : 'Konfirmasi marking, reset password'],
     ['/admin/info', 'mega', 'Info gudang', 'Pengumuman di Beranda customer'],
     ...(sa ? [['/admin/pengguna', 'shield', 'Pengguna & peran', 'Akun admin'] as [string, string, string, string]] : []),
   ];

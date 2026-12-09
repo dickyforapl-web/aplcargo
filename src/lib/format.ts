@@ -68,7 +68,9 @@ export const prettyPhone = (p: string | null) => {
   return d.startsWith('62') ? '+62 ' + d.slice(2).replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3') : p;
 };
 export const waLink = (phone: string, text = '') => `https://wa.me/${normPhone(phone)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
-export const MARKING_RE = /^APL\/[A-Z0-9]{2,8}$/;
+export const MARKING_RE = /^APL\/[A-Z]{3,6}$/;
+/** Ketikan marking: selalu diawali APL/, hanya huruf, maksimal 6. */
+export const cleanMarking = (v: string) => 'APL/' + v.toUpperCase().replace(/^APL\/?/, '').replace(/[^A-Z]/g, '').slice(0, 6);
 export const normTracking = (s: string) => s.toUpperCase().replace(/\s/g, '');
 export const TRACKING_RE = /^[A-Z0-9-]{6,30}$/;
 

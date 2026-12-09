@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../../lib/auth';
 import { REMEMBER_KEY, errText, supabase } from '../../lib/supabase';
-import { ADMIN_WA, MARKING_RE, WAREHOUSE, copyText, fullAddress, normPhone, waLink } from '../../lib/format';
+import { ADMIN_WA, MARKING_RE, WAREHOUSE, cleanMarking, copyText, fullAddress, normPhone, waLink } from '../../lib/format';
+import { confirmText } from '../../components/PendingMarking';
 import { useToast } from '../../components/ui';
 
 export function Login() {
@@ -76,7 +77,7 @@ export function Register() {
 
   if (session && profile && !registering) return <Navigate to={homeFor(profile.role)} replace />;
 
-  const mkMsg = mk.length <= 4 ? 'APL/ lalu 2–8 huruf atau angka, misalnya APL/CTRA.' : !MARKING_RE.test(mk) ? 'Format belum sesuai: APL/ lalu 2–8 huruf atau angka.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai. Pilih yang lain.';
+  const mkMsg = mk.length <= 4 ? 'APL/ lalu 3–6 huruf, misalnya APL/CTRA. Dikonfirmasi admin lewat WhatsApp.' : !MARKING_RE.test(mk) ? 'Minimal 3 huruf, maksimal 6.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai. Pilih yang lain.';
   const mkColor = avail === true ? 'var(--green)' : MARKING_RE.test(mk) && avail === false ? 'var(--red)' : 'var(--muted)';
   const phoneOk = normPhone(f.phone).length >= 10;
 
@@ -105,7 +106,7 @@ export function Register() {
             <label className="field">Nomor HP (WhatsApp)<input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="0812xxxxxxxx" required /></label>
             <label className="field">Password<input className="input" type="password" value={f.password} onChange={set('password')} autoComplete="new-password" minLength={6} required /><span className="hint">Minimal 6 karakter.</span></label>
             <label className="field">Marking
-              <input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={f.marking} onChange={set('marking')} autoCapitalize="characters" required />
+              <input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={f.marking} onChange={(e) => setF({ ...f, marking: cleanMarking(e.target.value) })} autoCapitalize="characters" maxLength={10} required />
               <span className="hint" style={{ color: mkColor }}>{mkMsg}</span>
             </label>
             {err && <span className="err" role="alert">{err}</span>}
@@ -125,13 +126,15 @@ export function Register() {
         )}
         {step === 3 && (
           <div className="stack">
-            <h1 className="head" style={{ fontSize: 24, fontWeight: 800 }}>Pendaftaran selesai</h1>
-            <span className="sm">Pakai alamat gudang ini saat checkout di Taobao, 1688, atau Pinduoduo. Marking <b>{code}</b> wajib ada di akhir alamat.</span>
+            <h1 className="head" style={{ fontSize: 24, fontWeight: 800 }}>Konfirmasi marking ke admin</h1>
+            <span className="sm" style={{ lineHeight: 1.55 }}>Akun sudah dibuat. Marking <b>{code}</b> aktif setelah dikonfirmasi admin. Sebelum itu resi belum bisa diinput.</span>
+            {ADMIN_WA && <a className="btn btn-wa btn-block press" href={waLink(ADMIN_WA, confirmText(f.full_name, normPhone(f.phone), code))} target="_blank" rel="noreferrer">Kirim konfirmasi lewat WhatsApp</a>}
+            <span className="sm" style={{ paddingTop: 8, borderTop: '1px solid var(--line)' }}>Alamat gudang untuk checkout di Taobao, 1688, atau Pinduoduo. Marking <b>{code}</b> wajib ada di akhir alamat.</span>
             <div className="glass-dark card-lg" lang="zh" style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-line' }}>
               收件人: {WAREHOUSE.name}{'\n'}电话: {WAREHOUSE.phone}{'\n'}地址: 广东省广州市白云区龙归街道{WAREHOUSE.street}<b style={{ color: 'var(--yellow)' }}>{code}</b>
             </div>
             <button className="btn press" onClick={async () => { await copyText(fullAddress(code)); say('Alamat tersalin'); }}>Salin alamat lengkap</button>
-            <button className="btn btn-primary press" onClick={() => nav('/', { replace: true })}>Ke beranda</button>
+            <button className="btn press" onClick={() => nav('/', { replace: true })}>Ke beranda</button>
           </div>
         )}
       </div>

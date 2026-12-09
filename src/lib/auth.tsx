@@ -8,6 +8,8 @@ interface AuthState {
   session: Session | null;
   profile: Profile | null;
   marking: string | null;
+  /** false selama marking belum dikonfirmasi admin */
+  markingApproved: boolean;
   loading: boolean;
   signIn: (id: string, password: string) => Promise<void>;
   signUp: (d: { full_name: string; phone: string; password: string; marking: string; address: string; city: string }) => Promise<void>;
@@ -21,16 +23,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [marking, setMarking] = useState<string | null>(null);
+  const [markingApproved, setMarkingApproved] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) { setProfile(null); setMarking(null); return; }
     const [{ data: p }, { data: m }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', s.user.id).single(),
-      supabase.from('markings').select('code').eq('customer_id', s.user.id).maybeSingle(),
+      supabase.from('markings').select('code, approved_at').eq('customer_id', s.user.id).maybeSingle(),
     ]);
     setProfile((p as Profile) ?? null);
     setMarking(m?.code ?? null);
+    setMarkingApproved(!m || !!m.approved_at);
   }, []);
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   const value: AuthState = {
-    session, profile, marking, loading,
+    session, profile, marking, markingApproved, loading,
     async signIn(id, password) {
       const email = id.includes('@') ? id.trim().toLowerCase() : phoneToEmail(id);
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });

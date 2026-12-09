@@ -4,6 +4,8 @@ import { errText, supabase } from '../../lib/supabase';
 import { TRACKING_RE, normTracking } from '../../lib/format';
 import { Icon, Spinner, useToast } from '../../components/ui';
 import { CustShell } from './Home';
+import { useAuth } from '../../lib/auth';
+import { PendingMarking } from '../../components/PendingMarking';
 
 type Cand = { no: string; note: string; warn: boolean; on: boolean };
 
@@ -33,6 +35,7 @@ export function extractCandidates(text: string): Cand[] {
 }
 
 export default function AddResi() {
+  const { markingApproved } = useAuth();
   const nav = useNavigate();
   const say = useToast();
   const [tab, setTab] = useState<'manual' | 'foto'>('manual');
@@ -77,6 +80,7 @@ export default function AddResi() {
     nav('/resi');
   }
 
+  if (!markingApproved) return <CustShell><h1 className="page-title rise">Tambah resi</h1><PendingMarking /></CustShell>;
   return (
     <CustShell>
       <h1 className="page-title rise">Tambah resi</h1>

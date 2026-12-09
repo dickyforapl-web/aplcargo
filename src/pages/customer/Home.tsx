@@ -7,6 +7,7 @@ import type { Announcement, Box, Resi, ResiStatus, Shipment } from '../../lib/ty
 import { Avatar, Content, Icon, Loading, Pill, Shell, useLive, useLoad, useToast, must } from '../../components/ui';
 import { CUST_NAV } from '../../components/navs';
 import { PhotoGrid } from '../../components/Photos';
+import { PendingMarking } from '../../components/PendingMarking';
 
 export function CustShell({ children }: { children: React.ReactNode }) {
   const { profile, marking } = useAuth();
@@ -48,6 +49,7 @@ export default function Home() {
   return (
     <CustShell>
       <div className="between rise"><h1 className="page-title">Beranda</h1><Link to="/resi/tambah" className="btn btn-primary press only-d"><Icon name="plus" size={18} sw={2.6} />Tambah resi</Link></div>
+      <PendingMarking />
       <div className="split" style={{ alignItems: 'stretch' }}>
         <section className="glass-dark sheen card-lg rise main stack" style={{ gap: 8 }}>
           <span className="small" style={{ color: '#D4D4D4' }}>Kode marking</span>
