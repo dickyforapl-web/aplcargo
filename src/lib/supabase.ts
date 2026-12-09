@@ -4,8 +4,19 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export const configured = Boolean(url && key);
+/** "Ingat saya" mati: sesi disimpan di sessionStorage, hilang saat browser ditutup. */
+export const REMEMBER_KEY = 'apl-remember';
+const store = () => {
+  try { return localStorage.getItem(REMEMBER_KEY) === '0' ? sessionStorage : localStorage; } catch { return sessionStorage; }
+};
+const authStorage = {
+  getItem: (k: string) => store().getItem(k),
+  setItem: (k: string, v: string) => store().setItem(k, v),
+  removeItem: (k: string) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* abaikan */ } },
+};
+
 export const supabase = createClient(url || 'https://belum-diisi.supabase.co', key || 'belum-diisi', {
-  auth: { persistSession: true, autoRefreshToken: true },
+  auth: { persistSession: true, autoRefreshToken: true, storage: authStorage },
 });
 
 /** Pesan error Supabase/Postgres jadi kalimat yang bisa dibaca orang. */

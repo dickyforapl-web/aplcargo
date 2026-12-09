@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../../lib/auth';
-import { errText, supabase } from '../../lib/supabase';
-import { MARKING_RE, WAREHOUSE, copyText, fullAddress, normPhone } from '../../lib/format';
+import { REMEMBER_KEY, errText, supabase } from '../../lib/supabase';
+import { ADMIN_WA, MARKING_RE, WAREHOUSE, copyText, fullAddress, normPhone, waLink } from '../../lib/format';
 import { useToast } from '../../components/ui';
 
 export function Login() {
@@ -11,38 +11,42 @@ export function Login() {
   const [id, setId] = useState('');
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(false);
+  const [remember, setRemember] = useState(() => { try { return localStorage.getItem(REMEMBER_KEY) !== '0'; } catch { return true; } });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   if (session && profile) return <Navigate to={homeFor(profile.role)} replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setErr(''); setBusy(true);
+    try { localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0'); } catch { /* abaikan */ }
     try { await signIn(id, pw); nav('/', { replace: true }); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   }
+  const forgot = ADMIN_WA ? waLink(ADMIN_WA, `Halo admin APL, saya lupa password. Nomor HP akun: ${id || '...'}`) : '';
   return (
-    <div className="auth-wrap bg">
-      <form className="auth-card glass rise" onSubmit={submit}>
-        <img className="logo" src="/logo.png" alt="APL Trading and Logistics" />
-        <div className="stack" style={{ gap: 4 }}>
-          <h1 className="head" style={{ fontSize: 26, fontWeight: 800 }}>Masuk</h1>
-          <span className="sm muted">Customer dan admin masuk di sini.</span>
-        </div>
-        <label className="field">Nomor HP atau email
+    <div className="login-wrap bg">
+      <img className="login-logo rise" src="/logo.png" alt="APL Trading and Logistics" />
+      <form className="auth-card glass rise" onSubmit={submit} style={{ animationDelay: '.08s' }}>
+        <h1 className="head" style={{ fontSize: 28, fontWeight: 800, textAlign: 'center' }}>Masuk</h1>
+        <label className="field">Email atau nomor HP
           <input className="input" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" inputMode="email" required placeholder="0812xxxxxxxx" />
         </label>
         <label className="field">Password
-          <div className="row" style={{ gap: 6 }}>
+          <span className="pw-wrap">
             <input className="input" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required />
-            <button type="button" className="btn btn-sm press" onClick={() => setShow(!show)} style={{ height: 46 }}>{show ? 'Sembunyi' : 'Lihat'}</button>
-          </div>
+            <button type="button" className="pw-eye press" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#525252" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{show && <path d="M4 4l16 16" />}</svg>
+            </button>
+          </span>
         </label>
-        {err && <span className="err" role="alert">{err}</span>}
-        <button className="btn btn-primary btn-block press" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</button>
-        <span className="sm muted">Lupa password? Hubungi admin lewat WhatsApp untuk dibuatkan password sementara.</span>
-        <div className="between sm" style={{ borderTop: '1px solid var(--line)', paddingTop: 14 }}>
-          <span className="muted">Belum punya akun?</span><Link to="/daftar" className="b">Daftar customer</Link>
+        <div className="between" style={{ fontSize: 14 }}>
+          <label className="row" style={{ gap: 8, cursor: 'pointer' }}><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} style={{ width: 18, height: 18, margin: 0, accentColor: '#141414' }} />Ingat saya</label>
+          {forgot ? <a href={forgot} target="_blank" rel="noreferrer" className="b">Lupa password?</a> : <span className="muted">Lupa password? Hubungi admin.</span>}
         </div>
+        {err && <span className="err" role="alert">{err}</span>}
+        <button className="btn btn-primary btn-block press login-btn" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</button>
       </form>
+      <span className="rise" style={{ fontSize: 14, color: '#525252', textAlign: 'center', animationDelay: '.16s' }}>Belum punya akun? <Link to="/daftar" className="b">Daftar sebagai customer</Link></span>
+      <span className="login-foot">© 2026 APL Cargo Trading and Logistics</span>
     </div>
   );
 }
