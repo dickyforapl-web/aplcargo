@@ -339,7 +339,7 @@ type Ship = Shipment & { shipment_boxes: Box[]; resi: { count: number }[] };
 type Card = { key: string; code: string; name: string; stage: 'siap' | 'proses' | 'selesai' | 'dikirim'; info: string; ship?: Ship; resiN: number };
 export function RepackAdmin() {
   const say = useToast();
-  const [tab, setTab] = useState<Card['stage']>('selesai');
+  const [tab, setTab] = useState<Card['stage']>('siap');
   const [sel, setSel] = useState<Card | null>(null);
   const r = useLoad(async () => {
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
