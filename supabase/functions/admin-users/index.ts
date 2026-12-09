@@ -1,4 +1,4 @@
-// Edge Function: akun staf & reset password.
+// Edge Function: akun customer & staf, reset password.
 // Deploy: supabase functions deploy admin-users
 // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY tersedia otomatis di Edge Functions.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -55,10 +55,33 @@ Deno.serve(async (req) => {
         const { data: target } = await service.from('profiles').select('role').eq('id', id).single();
         if (!target) return json({ error: 'Akun tidak ditemukan' }, 404);
         if (!isSA && target.role !== 'customer') return json({ error: 'Admin hanya bisa mereset password customer' }, 403);
-        const password = tempPassword();
+        // customer: password kembali ke marking-nya; staf: password sementara acak
+        let password = tempPassword();
+        if (target.role === 'customer') {
+          const { data: mk } = await service.from('markings').select('code').eq('customer_id', id).maybeSingle();
+          if (mk?.code) password = mk.code;
+        }
         const { error } = await service.auth.admin.updateUserById(id, { password });
         if (error) throw error;
         return json({ password });
+      }
+      case 'create_customer': {
+        // akun customer dibuat admin; password = marking (mis. APL/BUDI)
+        const full_name = String(body.full_name ?? '').trim();
+        const phone = String(body.phone ?? '').replace(/\D/g, '').replace(/^0/, '62');
+        const code = 'APL/' + String(body.marking ?? '').toUpperCase().replace(/^APL\/?/, '').replace(/[^A-Z]/g, '');
+        if (!full_name) return json({ error: 'Nama wajib diisi' }, 400);
+        if (!/^62\d{8,13}$/.test(phone)) return json({ error: 'Nomor HP tidak valid' }, 400);
+        if (!/^APL\/[A-Z]{3,6}$/.test(code)) return json({ error: 'Marking APL/ lalu 3–6 huruf' }, 400);
+        const { data: taken } = await service.from('markings').select('code').eq('code', code).maybeSingle();
+        if (taken) return json({ error: `Marking ${code} sudah dipakai` }, 400);
+        const { data, error } = await service.auth.admin.createUser({
+          email: phoneToEmail(phone), password: code, email_confirm: true,
+          user_metadata: { full_name, phone, marking: code },
+        });
+        if (error) throw /already|registered|exists/i.test(error.message) ? new Error('Nomor HP ini sudah punya akun') : error;
+        await service.from('markings').update({ approved_at: new Date().toISOString(), approved_by: u.user.id }).eq('code', code);
+        return json({ user_id: data.user.id, phone, marking: code, password: code });
       }
       case 'create_staff': {
         if (!isSA) return json({ error: 'Hanya Super Admin' }, 403);

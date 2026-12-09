@@ -80,3 +80,7 @@ export async function copyText(t: string) {
     const ok = document.execCommand('copy'); ta.remove(); return ok;
   }
 }
+
+/** Keterangan singkat resi: nama barang (kalau ada), ekspedisi, koli. */
+export const resiMeta = (r: { item_name?: string | null; courier?: string | null; koli?: number | null }) =>
+  [r.item_name, r.courier, (r.koli || 1) + ' koli'].filter(Boolean).join(' · ');

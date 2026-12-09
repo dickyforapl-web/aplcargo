@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { normPhone, phoneToEmail } from './format';
+import { phoneToEmail } from './format';
 import type { Profile } from './types';
 
 interface AuthState {
@@ -12,7 +12,6 @@ interface AuthState {
   markingApproved: boolean;
   loading: boolean;
   signIn: (id: string, password: string) => Promise<void>;
-  signUp: (d: { full_name: string; phone: string; password: string; marking: string; address: string; city: string }) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -55,20 +54,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session, profile, marking, markingApproved, loading,
     async signIn(id, password) {
       const email = id.includes('@') ? id.trim().toLowerCase() : phoneToEmail(id);
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      await load(data.session);
+      // password customer = marking; terima juga "budi", "BUDI", "apl/budi"
+      const up = password.trim().toUpperCase().replace(/\s/g, '');
+      const tries = [password];
+      if (/^[A-Z]{3,6}$/.test(up)) tries.push('APL/' + up);
+      else if (/^APL\/?[A-Z]{3,6}$/.test(up)) tries.push(up.includes('/') ? up : 'APL/' + up.slice(3));
+      let last: unknown = null;
+      for (const pw of [...new Set(tries)]) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
+        if (!error) { await load(data.session); return; }
+        last = error;
+      }
+      throw last;
     },
-    async signUp(d) {
-      const { data, error } = await supabase.auth.signUp({
-        email: phoneToEmail(d.phone),
-        password: d.password,
-        options: { data: { full_name: d.full_name.trim(), phone: normPhone(d.phone), marking: d.marking.toUpperCase().trim(), address: d.address.trim(), city: d.city.trim() } },
-      });
-      if (error) throw error;
-      if (!data.session) throw new Error('Pendaftaran tersimpan, tetapi login otomatis gagal. Matikan "Confirm email" di Supabase lalu coba masuk.');
-      await load(data.session);
-    },
+
     async signOut() { await supabase.auth.signOut(); setProfile(null); setMarking(null); },
     async refresh() { await load(session); },
   };

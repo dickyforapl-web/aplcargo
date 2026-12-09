@@ -4,7 +4,7 @@ import { homeFor, useAuth } from './lib/auth';
 import { configured } from './lib/supabase';
 import type { Role } from './lib/types';
 import { Spinner } from './components/ui';
-import { Login, Register, NotConfigured } from './pages/auth/Auth';
+import { Login, NotConfigured } from './pages/auth/Auth';
 import Home from './pages/customer/Home';
 import ResiPage from './pages/customer/ResiPage';
 import AddResi from './pages/customer/AddResi';
@@ -36,7 +36,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/masuk" element={<Login />} />
-      <Route path="/daftar" element={<Register />} />
+      <Route path="/daftar" element={<Navigate to="/masuk" replace />} />
       <Route path="/" element={<Guard roles={C}><Home /></Guard>} />
       <Route path="/resi" element={<Guard roles={C}><ResiPage /></Guard>} />
       <Route path="/resi/tambah" element={<Guard roles={C}><AddResi /></Guard>} />

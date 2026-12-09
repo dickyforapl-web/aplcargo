@@ -8,7 +8,7 @@ import { CustShell } from './Home';
 const TOPICS: [string, string, string][] = [
   ['alamat', 'Alamat gudang', 'Salin per kolom untuk formulir alamat'],
   ['cara', 'Cara mengisi alamat saat belanja', 'Taobao, 1688, Pinduoduo'],
-  ['foto', 'Input resi dari screenshot', 'Nomor dibaca dari gambar, foto tidak disimpan'],
+  ['foto', 'Cara salin nomor resi', 'Dari aplikasi belanja ke Tambah resi'],
   ['status', 'Arti status resi', 'Dari Menunggu sampai Dikirim'],
   ['waktu', 'Perkiraan waktu', 'Dari penjual sampai Indonesia'],
   ['tarif', 'Tarif dan cara hitung', 'Laut per CBM, udara per kg'],
@@ -99,12 +99,11 @@ function Topic({ k, m }: { k: string; m: string }) {
       ['Isi alamat detail', `Salin alamat detail. Pastikan ${m} ada di bagian akhir.`],
       ['Checkout, lalu input resi', 'Setelah penjual mengirim, salin nomor resi dan masukkan di menu Tambah resi.'],
     ]} /><Link to="/resi/tambah" className="btn btn-primary press">Tambah resi</Link></Sec>;
-    case 'foto': return <Sec title="Input resi dari screenshot"><Steps items={[
+    case 'foto': return <Sec title="Cara salin nomor resi"><Steps items={[
       ['Buka detail pengiriman', 'Di aplikasi belanja buka pesanan, lalu Lihat pengiriman (查看物流) sampai nomor resi (运单号) terlihat.'],
-      ['Ambil screenshot', 'Satu screenshot boleh berisi beberapa nomor resi.'],
-      ['Pilih Dari foto di Tambah resi', 'Pilih screenshot tadi. Nomor dibaca langsung di HP, gambarnya tidak dikirim ke server.'],
-      ['Centang nomor yang benar', 'Nomor pesanan (订单号) bukan nomor resi. Sistem menandainya supaya tidak ikut tersimpan.'],
-    ]} /><span className="note-yellow">Belum terbaca? Pastikan nomor tidak terpotong dan tidak tertutup notifikasi, atau ketik manual.</span></Sec>;
+      ['Salin nomor resi', 'Tekan lama nomor resi lalu pilih Salin (复制). Nomor pesanan (订单号) bukan nomor resi.'],
+      ['Tempel di Tambah resi', 'Buka Tambah resi, tekan Tempel, lalu Simpan. Beberapa nomor boleh sekaligus, satu nomor per baris.'],
+    ]} /><Link to="/resi/tambah" className="btn btn-primary press">Tambah resi</Link></Sec>;
     case 'status': return <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>{Object.values(STATUS).map((s) => (
       <div key={s.label} className="glass card stack rise" style={{ gap: 6 }}><Pill fg={s.fg} bg={s.bg}>{s.label}</Pill><span className="sm muted" style={{ lineHeight: 1.5 }}>{s.desc}</span></div>))}</div>;
     case 'waktu': return <Sec title="Perkiraan waktu">

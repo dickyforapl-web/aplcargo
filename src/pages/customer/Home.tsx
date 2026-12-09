@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
-import { LATE_DAYS, STATUS, boxTotals, copyText, daysSince, dt, num } from '../../lib/format';
+import { LATE_DAYS, STATUS, boxTotals, copyText, daysSince, dt, num, resiMeta } from '../../lib/format';
 import type { Announcement, Box, Resi, ResiStatus, Shipment } from '../../lib/types';
 import { Avatar, Content, Icon, Loading, Pill, Shell, useLive, useLoad, useToast, must } from '../../components/ui';
 import { CUST_NAV } from '../../components/navs';
@@ -18,7 +18,7 @@ export function CustShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-type LogRow = { id: number; to_status: ResiStatus; at: string; note: string | null; resi: { tracking_no: string; item_name: string | null; koli: number } | null };
+type LogRow = { id: number; to_status: ResiStatus; at: string; note: string | null; resi: { tracking_no: string; item_name: string | null; courier: string | null; koli: number } | null };
 export type ShipWithBoxes = Shipment & { shipment_boxes: Box[]; resi: { count: number }[] };
 
 export default function Home() {
@@ -27,7 +27,7 @@ export default function Home() {
   const q = useLoad(async () => {
     const [resi, logs, ships, info] = await Promise.all([
       supabase.from('resi').select('*').order('created_at', { ascending: false }),
-      supabase.from('resi_status_log').select('id,to_status,at,note,resi(tracking_no,item_name,koli)').order('at', { ascending: false }).limit(6),
+      supabase.from('resi_status_log').select('id,to_status,at,note,resi(tracking_no,item_name,courier,koli)').order('at', { ascending: false }).limit(6),
       supabase.from('shipments').select('*, shipment_boxes(*), resi(count)').order('seq', { ascending: false }),
       supabase.from('announcements').select('*').is('ended_at', null).gte('show_until', new Date().toISOString().slice(0, 10)).order('created_at', { ascending: false }),
     ]);
@@ -93,7 +93,7 @@ export default function Home() {
             <span className="grow stack" style={{ gap: 2 }}>
               <span className="sm b" style={{ color: STATUS[l.to_status].fg }}>{l.to_status === 'menunggu' ? 'Resi diinput' : l.to_status === 'diterima' ? 'Diterima gudang' : STATUS[l.to_status].label}</span>
               <span className="no" style={{ fontSize: 14 }}>{l.resi?.tracking_no}</span>
-              <span className="small muted">{l.resi?.item_name || 'Tanpa nama barang'} · {l.resi?.koli} koli</span>
+              {l.resi && <span className="small muted">{resiMeta(l.resi)}</span>}
             </span>
             <span className="small muted">{dt(l.at)}</span>
           </Link>

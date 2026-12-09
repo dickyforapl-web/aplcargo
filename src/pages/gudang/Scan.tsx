@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { errText, supabase } from '../../lib/supabase';
 import { TRACKING_RE, dt, normTracking } from '../../lib/format';
 import { Icon, Shell, Spinner, type NavItem } from '../../components/ui';
-import { extractCandidates } from '../customer/AddResi';
+import { extractCandidates } from '../../lib/tracking';
 import { readFrame, readImageFile } from '../../lib/barcode';
 
 type Res = { result: 'ok' | 'dup' | 'unk'; scan_id: number; tracking_no: string; marking?: string | null; customer?: string; item?: string | null; koli?: number; received?: number; total?: number; first_at?: string; unknown?: boolean };

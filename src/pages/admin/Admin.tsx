@@ -261,8 +261,16 @@ export function TakDikenalAdmin() {
 
 // ======================= Customer & marking =======================
 type Cust = Profile & { code: string | null; total: number; pending: boolean };
+/** Pesan WA berisi info login customer (password = marking). */
+const loginText = (name: string, phone: string | null, code: string) =>
+  `Halo ${name}, akun APL Cargo Anda sudah aktif.\n\nMasuk di: ${location.origin}/masuk\nNomor HP: ${prettyPhone(phone)}\nPassword: ${code}\n\nMarking Anda ${code}. Tulis marking ini di akhir alamat gudang saat checkout. Nomor resi cukup disalin ke menu Tambah resi.`;
+
 export function CustomerAdmin() {
   const say = useToast();
+  const [add, setAdd] = useState(false);
+  const [f, setF] = useState({ full_name: '', phone: '', marking: 'APL/' });
+  const [fAvail, setFAvail] = useState<boolean | null>(null);
+  const [made, setMade] = useState<{ phone: string; marking: string; name: string } | null>(null);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Cust | null>(null);
   const [pw, setPw] = useState<string | null>(null);
@@ -312,10 +320,24 @@ export function CustomerAdmin() {
     say('Marking ' + sel.code + ' dikonfirmasi'); setApproved(true); setSel({ ...sel, pending: false }); r.reload();
   }
   const pendingN = (r.data || []).filter((x) => x.pending).length;
+  const fm = f.marking.toUpperCase();
+  async function checkNew(v: string) {
+    setF({ ...f, marking: v }); setFAvail(null);
+    if (MARKING_RE.test(v)) { const { data } = await supabase.rpc('marking_available', { p_code: v }); setFAvail(Boolean(data)); }
+  }
+  async function create() {
+    setBusy(true);
+    try {
+      const d = await adminUsers<{ phone: string; marking: string }>({ action: 'create_customer', ...f });
+      setMade({ phone: d.phone, marking: d.marking, name: f.full_name.trim() }); r.reload();
+    } catch (e) { say(errText(e)); }
+    setBusy(false);
+  }
+  const openAdd = () => { setF({ full_name: '', phone: '', marking: 'APL/' }); setFAvail(null); setMade(null); setAdd(true); };
   const PendPill = () => <Pill fg="#A16207" bg="rgba(202,138,4,.14)">Menunggu konfirmasi</Pill>;
   return (
     <AdminShell>
-      <Title t="Customer & marking" sub={(r.data?.length ?? 0) + ' customer' + (pendingN ? ' · ' + pendingN + ' marking menunggu konfirmasi' : '')} right={<Search v={q} set={setQ} ph="Cari marking, nama, HP, kota" />} />
+      <Title t="Customer & marking" sub={(r.data?.length ?? 0) + ' customer' + (pendingN ? ' · ' + pendingN + ' marking menunggu konfirmasi' : '')} right={<div className="row wrap" style={{ gap: 8 }}><Search v={q} set={setQ} ph="Cari marking, nama, HP, kota" /><button className="btn btn-primary press" onClick={openAdd}><Icon name="plus" size={18} />Tambah customer</button></div>} />
       {r.loading ? <Loading /> : <>
         <section className="tablewrap glass only-d scroll-x"><table className="tbl"><thead><tr><th>Marking</th><th>Nama</th><th>Nomor HP</th><th>Kota</th><th className="r">Resi aktif</th><th>Daftar</th></tr></thead>
           <tbody>{rows.map((x) => <tr key={x.id} className={'click' + (sel?.id === x.id ? ' sel' : '')} onClick={() => open(x)}><td className="head b">{x.code || '—'}{x.pending && <> <PendPill /></>}</td><td>{x.full_name}</td><td className="muted">{prettyPhone(x.phone)}</td><td className="muted">{x.city || '—'}</td><td className="r b">{x.total}</td><td className="muted">{dt(x.created_at, false)}</td></tr>)}</tbody></table></section>
@@ -336,21 +358,37 @@ export function CustomerAdmin() {
           {approved && sel.phone && sel.code && <a className="btn btn-wa press rise" href={waLink(sel.phone, `Marking ${sel.code} sudah dikonfirmasi. Resi sudah bisa diinput di aplikasi APL Cargo. Pakai marking ini di akhir alamat gudang saat checkout.`)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Kabari customer</a>}
           {sel.phone && <a className="btn btn-wa press" href={waLink(sel.phone)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Chat customer</a>}
           <span className="b" style={{ fontSize: 14, paddingTop: 8, borderTop: '1px solid var(--line)' }}>Password</span>
-          {!pw ? <button className="btn press" disabled={busy} onClick={reset}>Buat password sementara</button> : (
+          {!pw ? <button className="btn press" disabled={busy} onClick={reset}>Reset password ke marking</button> : (
             <div className="stack rise" style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: 12, gap: 8 }}>
-              <span className="small muted">Password sementara. Minta customer menggantinya di Profil setelah masuk.</span>
-              <span className="head" style={{ fontSize: 22, fontWeight: 800, letterSpacing: '.06em' }}>{pw}</span>
-              <div className="row"><button className="btn btn-sm press" onClick={async () => { await copyText(pw); say('Tersalin'); }}>Salin</button>
-                {sel.phone && <a className="btn btn-sm btn-wa press" href={waLink(sel.phone, `Password sementara akun APL Cargo Anda: ${pw}\nMasuk dengan nomor HP ini, lalu ganti password di menu Profil.`)} target="_blank" rel="noreferrer">Kirim lewat WhatsApp</a>}</div>
+              <span className="small muted">Password sekarang sama dengan marking:</span>
+              <span className="head" style={{ fontSize: 22, fontWeight: 800, letterSpacing: '.04em' }}>{pw}</span>
+              {sel.phone && <a className="btn btn-sm btn-wa press" href={waLink(sel.phone, loginText(sel.full_name, sel.phone, pw))} target="_blank" rel="noreferrer"><Icon name="wa" size={16} color="#fff" />Kirim info login</a>}
             </div>)}
           <span className="b" style={{ fontSize: 14, paddingTop: 8, borderTop: '1px solid var(--line)' }}>Marking</span>
           {ren === null ? <button className="btn press" onClick={() => setRen('APL/')}>Ganti marking</button> : (
             <div className="stack rise">
               <input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={ren} onChange={(e) => check(cleanMarking(e.target.value))} aria-label="Marking baru" />
               <span className="small" style={{ color: avail ? 'var(--green)' : MARKING_RE.test(nm) && avail === false ? 'var(--red)' : 'var(--muted)' }}>{!MARKING_RE.test(nm) ? 'Format APL/ lalu 3–6 huruf.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai.'}</span>
-              <span className="small muted" style={{ lineHeight: 1.5 }}>Resi aktif ikut pindah. Customer perlu mengganti marking di alamat tersimpan aplikasi belanja.</span>
+              <span className="small muted" style={{ lineHeight: 1.5 }}>Resi aktif ikut pindah. Customer perlu mengganti marking di alamat tersimpan aplikasi belanja. Password tidak ikut berubah: setelah ganti, tekan Reset password ke marking.</span>
               <div className="row"><button className="btn press grow" onClick={() => setRen(null)}>Batal</button><button className="btn btn-dark press grow" disabled={!avail || busy} onClick={saveRen}>Simpan</button></div>
             </div>)}
+        </>}
+      </Sheet>
+      <Sheet open={add} onClose={() => setAdd(false)} label="Tambah customer">
+        {!made ? <>
+          <h2 className="head" style={{ fontSize: 20, fontWeight: 800 }}>Tambah customer</h2>
+          <label className="field">Nama<input className="input" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} placeholder="Nama lengkap" /></label>
+          <label className="field">Nomor HP (WhatsApp)<input className="input" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="0812xxxxxxxx" /></label>
+          <label className="field">Marking<input className="input head" style={{ fontWeight: 800, textTransform: 'uppercase' }} value={f.marking} onChange={(e) => checkNew(cleanMarking(e.target.value))} autoCapitalize="characters" />
+            <span className="small" style={{ fontWeight: 400, color: fAvail ? 'var(--green)' : MARKING_RE.test(fm) && fAvail === false ? 'var(--red)' : 'var(--muted)' }}>{!MARKING_RE.test(fm) ? 'APL/ lalu 3–6 huruf, misalnya APL/BUDI.' : fAvail === null ? 'Mengecek…' : fAvail ? 'Tersedia. Ini juga jadi password customer.' : 'Sudah dipakai.'}</span>
+          </label>
+          <button className="btn btn-primary btn-block press" disabled={busy || !fAvail || !f.full_name.trim() || f.phone.replace(/\D/g, '').length < 9} onClick={create}>{busy ? 'Membuat akun…' : 'Buat akun'}</button>
+        </> : <>
+          <h2 className="head" style={{ fontSize: 20, fontWeight: 800 }}>Akun dibuat</h2>
+          <div className="kv"><div><span>Nama</span><span>{made.name}</span></div><div><span>Nomor HP</span><span>{prettyPhone(made.phone)}</span></div><div><span>Marking</span><span>{made.marking}</span></div><div><span>Password</span><span>{made.marking}</span></div></div>
+          <a className="btn btn-wa btn-block press" href={waLink(made.phone, loginText(made.name, made.phone, made.marking))} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Kirim info login ke customer</a>
+          <button className="btn btn-block press" onClick={async () => { await copyText(loginText(made.name, made.phone, made.marking)); say('Info login tersalin'); }}>Salin info login</button>
+          <button className="btn btn-block press" onClick={openAdd}>Tambah customer lain</button>
         </>}
       </Sheet>
     </AdminShell>
@@ -507,7 +545,7 @@ export function Lainnya() {
   const items: [string, string, string, string][] = [
     ['/admin/tak-dikenal', 'alert', 'Paket tak dikenal', unk ? unk + ' paket menunggu dicocokkan' : 'Tidak ada yang menunggu'],
     ['/admin/riwayat', 'list', 'Riwayat scan', 'Scan hari ini, batalkan scan'],
-    ['/admin/customer', 'users', 'Customer & marking', pm ? pm + ' marking menunggu konfirmasi' : 'Konfirmasi marking, reset password'],
+    ['/admin/customer', 'users', 'Customer & marking', pm ? pm + ' marking menunggu konfirmasi' : 'Tambah customer, reset password'],
     ['/admin/info', 'mega', 'Info gudang', 'Pengumuman di Beranda customer'],
     ...(sa ? [['/admin/pengguna', 'shield', 'Pengguna & peran', 'Akun admin'] as [string, string, string, string]] : []),
   ];
