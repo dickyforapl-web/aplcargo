@@ -16,7 +16,7 @@ Teknologi: Vite + React + TypeScript, Supabase (Postgres, Auth, Row Level Securi
 
 1. Buat project di supabase.com, region **Southeast Asia (Singapore)**.
 2. **Authentication → Sign In / Providers → Email**: matikan **Confirm email**. Login customer memakai nomor HP yang diubah menjadi alamat internal `62xxxx@hp.aplcargo.asia`, jadi tidak ada email yang dikirim.
-3. **SQL Editor → New query**: tempel seluruh isi `supabase/migrations/20261209000000_init.sql`, lalu **Run**.
+3. **SQL Editor → New query**: jalankan berurutan isi `supabase/migrations/20261209000000_init.sql` lalu `20261209000100_grants.sql`.
 4. Pasang Edge Function `admin-users`, yang dipakai untuk password sementara dan akun staf. Pilih salah satu:
    - **Dashboard → Edge Functions → Deploy a new function → Via editor**: beri nama `admin-users`, tempel isi `supabase/functions/admin-users/index.ts`, lalu Deploy.
    - **Atau lewat CLI**: `npx supabase functions deploy admin-users --project-ref <ref>`.
