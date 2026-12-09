@@ -7,3 +7,4 @@ dist
 supabase/.temp
 .wrangler
 .dev.vars*
+public/zxing_reader.wasm

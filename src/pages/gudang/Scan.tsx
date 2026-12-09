@@ -4,6 +4,7 @@ import { errText, supabase } from '../../lib/supabase';
 import { TRACKING_RE, dt, normTracking } from '../../lib/format';
 import { Icon, Shell, Spinner, type NavItem } from '../../components/ui';
 import { extractCandidates } from '../customer/AddResi';
+import { readFrame, readImageFile } from '../../lib/barcode';
 
 type Res = { result: 'ok' | 'dup' | 'unk'; scan_id: number; tracking_no: string; marking?: string | null; customer?: string; item?: string | null; koli?: number; received?: number; total?: number; first_at?: string; unknown?: boolean };
 
@@ -32,6 +33,10 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
   const [count, setCount] = useState(0);
   const [ocr, setOcr] = useState<string[] | null>(null);
   const [ocrBusy, setOcrBusy] = useState(false);
+  const [zoomCap, setZoomCap] = useState<{ min: number; max: number } | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [rawHint, setRawHint] = useState<string | null>(null);
+  const [imgBusy, setImgBusy] = useState(false);
 
   const loadCount = useCallback(async () => {
     const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -58,24 +63,27 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     let stop = false; let timer = 0;
     (async () => {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
         if (stop) { s.getTracks().forEach((t) => t.stop()); return; }
         stream.current = s;
+        const track = s.getVideoTracks()[0];
+        try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] }); } catch { /* tidak didukung */ }
+        const caps = (track.getCapabilities?.() || {}) as { zoom?: { min: number; max: number } };
+        if (caps.zoom && caps.zoom.max > 1) setZoomCap({ min: caps.zoom.min, max: caps.zoom.max });
         if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); }
         setCam('on');
-        const { BarcodeDetector } = await import('barcode-detector/ponyfill');
-        const det = new BarcodeDetector({ formats: ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'itf', 'qr_code', 'data_matrix', 'pdf417'] });
+        let step = 0;
         const tick = async () => {
           if (stop) return;
           const v = video.current;
           if (v && v.readyState >= 2 && !busyRef.current) {
             try {
-              const found = await det.detect(v);
-              const val = found.map((b) => normTracking(b.rawValue)).find((x) => TRACKING_RE.test(x));
-              if (val) await submit(val);
+              const r = await readFrame(v, step++);
+              if (r.tracking) { setRawHint(null); await submit(r.tracking); }
+              else if (r.raw.length) setRawHint(r.raw[0]);
             } catch { /* frame dilewati */ }
           }
-          timer = window.setTimeout(tick, 250);
+          timer = window.setTimeout(tick, 150);
         };
         tick();
       } catch (e) {
@@ -90,6 +98,20 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     const t = stream.current?.getVideoTracks()[0];
     try { await t?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); }
     catch { setErr('Senter tidak didukung di perangkat ini.'); }
+  }
+  async function setZoomTo(z: number) {
+    const t = stream.current?.getVideoTracks()[0];
+    try { await t?.applyConstraints({ advanced: [{ zoom: z } as MediaTrackConstraintSet] }); setZoom(z); } catch { setErr('Zoom tidak didukung di perangkat ini.'); }
+  }
+  async function readImage(file: File) {
+    setImgBusy(true); setErr(''); setRawHint(null);
+    try {
+      const r = await readImageFile(file);
+      if (r.tracking) { last.current = { code: '', at: 0 }; await submit(r.tracking); }
+      else if (r.raw.length) setRawHint(r.raw[0]);
+      else setErr('Barcode tidak terbaca dari gambar. Pastikan barcode utuh dan tidak buram, atau pakai Baca teks / Ketik.');
+    } catch (e) { setErr(errText(e)); }
+    setImgBusy(false);
   }
   async function readText() {
     const v = video.current; if (!v || cam !== 'on') return;
@@ -130,11 +152,26 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
             {cam === 'start' && <div className="msg"><Spinner /></div>}
             {cam === 'error' && <div className="msg">{camErr}</div>}
           </div>
-          <div className="grid3" style={{ padding: '12px 16px', gap: 10 }}>
+          <div className="grid3" style={{ padding: '12px 16px', gap: 8, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
             <button className="glass-dark press" style={{ height: 60, borderRadius: 16, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: cam === 'on' ? 1 : .4 }} onClick={toggleTorch} disabled={cam !== 'on'} aria-pressed={torch}><Icon name="bolt" size={20} />{torch ? 'Senter nyala' : 'Senter'}</button>
             <button className="glass-dark press" style={{ height: 60, borderRadius: 16, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: cam === 'on' ? 1 : .4 }} onClick={readText} disabled={cam !== 'on' || ocrBusy}>{ocrBusy ? <Spinner /> : <Icon name="text" size={20} />}Baca teks</button>
+            <label className="glass-dark press" style={{ height: 60, borderRadius: 16, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer' }}>{imgBusy ? <Spinner /> : <Icon name="image" size={20} />}Gambar
+              <input type="file" accept="image/*" className="hide" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) readImage(f); }} /></label>
             <button className="glass-dark press" style={{ height: 60, borderRadius: 16, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }} onClick={() => setManual(!manual)}><Icon name="key" size={20} />Ketik</button>
           </div>
+          {zoomCap && cam === 'on' && (
+            <div className="row" style={{ margin: '0 16px 8px', gap: 6 }}>
+              <span className="small" style={{ color: '#A3A3A3' }}>Zoom</span>
+              {[1, 2, 3].filter((z) => z >= zoomCap.min && z <= zoomCap.max).map((z) => (
+                <button key={z} className="btn btn-sm press" onClick={() => setZoomTo(z)} style={{ height: 32, borderRadius: 999, background: zoom === z ? 'var(--yellow)' : 'rgba(255,255,255,.1)', color: zoom === z ? 'var(--ink)' : '#fff', borderColor: 'rgba(255,255,255,.2)' }}>{z}×</button>
+              ))}
+            </div>
+          )}
+          {rawHint && !res && (
+            <div className="glass-dark card" style={{ margin: '0 16px 8px', fontSize: 13 }}>
+              Terbaca: <b style={{ wordBreak: 'break-all' }}>{rawHint.slice(0, 80)}</b><br /><span className="small" style={{ color: '#A3A3A3' }}>Isi barcode ini bukan nomor resi. Coba barcode lain di label, atau ketik nomornya.</span>
+            </div>
+          )}
           {err && <div className="note-red" style={{ margin: '0 16px', color: '#fff', background: 'rgba(220,38,38,.25)' }}>{err}</div>}
           {ocr && (
             <div className="glass-dark card" style={{ margin: '8px 16px 0' }}>
@@ -172,7 +209,7 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
             </div>
           ) : (
             <div className="result" style={{ background: 'rgba(255,255,255,.08)', color: '#D4D4D4' }}>
-              <span className="sm">Arahkan kamera ke barcode label paket. Hasil scan muncul di sini. Kalau barcode rusak, pakai Baca teks atau Ketik.</span>
+              <span className="sm">Arahkan kamera ke barcode label paket, sekitar 15–20 cm. Barcode dari WhatsApp: simpan gambarnya lalu tekan Gambar. Kalau barcode rusak, pakai Baca teks atau Ketik.</span>
             </div>
           )}
         </div>
