@@ -6,6 +6,7 @@ import { LATE_DAYS, STATUS, boxTotals, copyText, daysSince, dt, num } from '../.
 import type { Announcement, Box, Resi, ResiStatus, Shipment } from '../../lib/types';
 import { Avatar, Content, Icon, Loading, Pill, Shell, useLive, useLoad, useToast, must } from '../../components/ui';
 import { CUST_NAV } from '../../components/navs';
+import { PhotoGrid } from '../../components/Photos';
 
 export function CustShell({ children }: { children: React.ReactNode }) {
   const { profile, marking } = useAuth();
@@ -128,6 +129,7 @@ export function ShipmentCard({ sh }: { sh: ShipWithBoxes }) {
           <button className="btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(!open)}>{open ? 'Tutup rincian' : 'Rincian per kardus'}</button>
         </>
       )}
+      <PhotoGrid shipmentId={sh.id} />
       {sh.stage === 'selesai' && <span className="small muted">Menunggu jadwal kirim. Tagihan dihitung dari data di atas.</span>}
     </section>
   );

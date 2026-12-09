@@ -7,6 +7,7 @@ import type { ScanEvent, Shipment, Summary, Unknown } from '../../lib/types';
 import { Avatar, Content, Empty, Icon, Loading, Pill, Sheet, Shell, must, useLive, useLoad, useToast } from '../../components/ui';
 import { useGudangNav } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
+import { PhotoGrid } from '../../components/Photos';
 
 export function GudangShell({ children }: { children: ReactNode }) {
   const nav = useGudangNav();
@@ -183,10 +184,9 @@ export function Repack() {
       {!!r.data?.done.length && <>
         <h2 style={{ fontSize: 15 }}>Selesai, menunggu dikirim</h2>
         <div className="list">{r.data.done.map((s) => { const t = boxTotals(s.shipment_boxes as never[]); return (
-          <div key={s.id} className="glass item"><span className="stack" style={{ gap: 2 }}><span className="head" style={{ fontSize: 16, fontWeight: 800 }}>{s.marking_code} <span className="small muted">kiriman {s.seq}</span></span><span className="small muted">{t.n} kardus · {t.kgT} · {t.cbmT}</span></span><span className="small muted">{dt(s.packed_at)}</span></div>); })}</div>
+          <button key={s.id} className="glass item lift press" onClick={() => setCur({ code: s.marking_code, full_name: '', received: 0, ship: s } as unknown as Ready)}><span className="stack" style={{ gap: 2 }}><span className="head" style={{ fontSize: 16, fontWeight: 800 }}>{s.marking_code} <span className="small muted">kiriman {s.seq}</span></span><span className="small muted">{t.n} kardus · {t.kgT} · {t.cbmT}</span></span><span className="small muted">{dt(s.packed_at)} · ubah/foto ›</span></button>); })}</div>
       </>}
-      <span className="small muted">{''}</span>
-    </GudangShell>
+          </GudangShell>
   );
 }
 
@@ -235,7 +235,7 @@ function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
     <>
       <button className="row press" onClick={onBack} style={{ border: 0, background: 'none', padding: '4px 0', fontWeight: 600, fontSize: 14, gap: 4, alignSelf: 'flex-start' }}><Icon name="back" size={18} />Daftar repack</button>
       <section className="glass-dark card-lg between rise">
-        <span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 24, fontWeight: 800, color: 'var(--yellow)' }}>{item.code}</span><span className="sm" style={{ color: '#D4D4D4' }}>{item.full_name} · {resiN} resi{ship ? ' · kiriman ' + ship.seq : ''}</span></span>
+        <span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 24, fontWeight: 800, color: 'var(--yellow)' }}>{item.code}</span><span className="sm" style={{ color: '#D4D4D4' }}>{[item.full_name, resiN ? resiN + ' resi' : '', ship ? 'kiriman ' + ship.seq : ''].filter(Boolean).join(' · ')}</span></span>
       </section>
       {!ship && (
         <div className="glass card-lg stack">
@@ -262,6 +262,7 @@ function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
             <span className="stack" style={{ gap: 2 }}><span className="small muted">Berat total</span><span className="head" style={{ fontSize: 18, fontWeight: 800 }}>{t.kgT}</span></span>
             <span className="stack" style={{ gap: 2 }}><span className="small muted">Volume</span><span className="head" style={{ fontSize: 18, fontWeight: 800 }}>{t.cbmT}</span></span>
           </div>
+          <div className="glass card"><PhotoGrid shipmentId={ship.id} editable /></div>
           <label className="field" style={{ fontWeight: 400 }}>Catatan untuk admin (opsional)<input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Contoh: 2 resi digabung ke kardus 1" /></label>
           <button className="btn btn-primary press" disabled={busy || !ready} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan hasil repack'}</button>
         </div>
@@ -270,7 +271,8 @@ function RepackForm({ item, onBack }: { item: Ready; onBack: () => void }) {
         <section className="glass card-lg stack rise" style={{ borderLeft: '4px solid var(--green)', maxWidth: 640 }}>
           <span className="b" style={{ fontSize: 16, color: 'var(--green)' }}>Tersimpan {saved}</span>
           <span style={{ fontSize: 14 }}>{t.n} kardus · {t.kgT} · {num(t.cbm, 3)} CBM</span>
-          <span className="sm muted" style={{ lineHeight: 1.5 }}>Data ini sudah tampil di akun customer {item.code} dan di menu Repack &amp; kirim admin.</span>
+          <span className="sm muted" style={{ lineHeight: 1.5 }}>Data dan foto ini sudah tampil di akun customer {item.code} dan di menu Repack &amp; kirim admin.</span>
+          <PhotoGrid shipmentId={ship!.id} editable />
           <button className="btn press" onClick={onBack}>Kembali ke daftar</button>
         </section>
       )}

@@ -8,6 +8,7 @@ import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, St
 import { useAdminNav, useUnknownCount } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
 import { UnknownCard } from '../gudang/Gudang';
+import { PhotoGrid } from '../../components/Photos';
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const nav = useAdminNav();
@@ -407,6 +408,7 @@ export function RepackAdmin() {
             <div style={{ borderRadius: 14, overflow: 'hidden', background: 'rgba(255,255,255,.75)' }}><table className="tbl" style={{ fontSize: 13 }}><thead><tr><th>#</th><th>P × L × T cm</th><th className="r">kg</th><th className="r">CBM</th></tr></thead>
               <tbody>{boxes.map((b) => <tr key={b.id}><td className="b">{b.idx}</td><td>{num(Number(b.length_cm))} × {num(Number(b.width_cm))} × {num(Number(b.height_cm))}</td><td className="r">{num(Number(b.weight_kg), 1)}</td><td className="r">{num(Number(b.length_cm) * Number(b.width_cm) * Number(b.height_cm) / 1e6, 3)}</td></tr>)}</tbody></table></div>
             <div className="grid3">{[['Berat asli', t.kgT], ['Berat volume', t.volT], ['Volume', t.cbmT]].map(([a, b]) => <span key={a} className="stack" style={{ gap: 2 }}><span className="small muted">{a}</span><span className="head b" style={{ fontSize: 16 }}>{b}</span></span>)}</div>
+            <PhotoGrid shipmentId={cur.ship!.id} editable={cur.stage !== 'dikirim'} />
             {cur.stage === 'selesai' && <>
               <span className="sm b">Jalur kirim (sesuai permintaan customer)</span>
               <div className="seg glass"><button className={route === 'laut' ? 'active' : ''} onClick={() => setRoute('laut')}>Laut</button><button className={route === 'udara' ? 'active' : ''} onClick={() => setRoute('udara')}>Udara</button></div>
