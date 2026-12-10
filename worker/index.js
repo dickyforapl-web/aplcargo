@@ -1,4 +1,5 @@
-// Router aplcargo.asia/konsolidasi
+// Router aplcargo.asia
+// - / = halaman coming soon (dist/index.html dari site/)
 // - file yang ada di dist/ disajikan langsung oleh static assets (Worker tidak dipanggil)
 // - /konsolidasi/<halaman> yang bukan file -> index.html aplikasi (SPA)
 // - alamat lama tanpa /konsolidasi (mis. /masuk) -> dialihkan ke /konsolidasi/...
