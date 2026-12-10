@@ -1,6 +1,6 @@
 // Router aplcargo.asia
 // - / = halaman coming soon (dist/index.html dari site/)
-// - file yang ada di dist/ disajikan langsung oleh static assets (Worker tidak dipanggil)
+// - www.aplcargo.asia dialihkan ke aplcargo.asia
 // - /konsolidasi/<halaman> yang bukan file -> index.html aplikasi (SPA)
 // - alamat lama tanpa /konsolidasi (mis. /masuk) -> dialihkan ke /konsolidasi/...
 const BASE = '/konsolidasi';
@@ -8,6 +8,8 @@ const BASE = '/konsolidasi';
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // www.aplcargo.asia -> aplcargo.asia
+    if (url.hostname === 'www.aplcargo.asia') { url.hostname = 'aplcargo.asia'; return Response.redirect(url.toString(), 301); }
     const path = url.pathname;
     const isFile = /\.[a-z0-9]+$/i.test(path);
 
@@ -16,7 +18,9 @@ export default {
       if (isFile) return env.ASSETS.fetch(request);
       return env.ASSETS.fetch(new Request(new URL(BASE + '/', url), request));
     }
-    if (!isFile) return Response.redirect(url.origin + BASE + (path === '/' ? '/' : path) + url.search, 302);
-    return new Response('Tidak ditemukan', { status: 404 });
+    // halaman depan (coming soon) dan filenya
+    if (path === '/' || isFile) return env.ASSETS.fetch(request);
+    // alamat lama tanpa /konsolidasi
+    return Response.redirect(url.origin + BASE + path + url.search, 302);
   },
 };

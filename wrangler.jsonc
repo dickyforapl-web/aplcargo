@@ -7,10 +7,14 @@
   "workers_dev": true,
   "preview_urls": true,
   // domain utama: / = halaman coming soon (site/), /konsolidasi = aplikasi
-  "routes": [{ "pattern": "aplcargo.asia/*", "zone_name": "aplcargo.asia" }],
+  "routes": [
+    { "pattern": "aplcargo.asia/*", "zone_name": "aplcargo.asia" },
+    { "pattern": "www.aplcargo.asia/*", "zone_name": "aplcargo.asia" }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "run_worker_first": true
   }
 }
