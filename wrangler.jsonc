@@ -6,6 +6,8 @@
   // alamat publik aplcargo.dickyforapl.workers.dev/konsolidasi
   "workers_dev": true,
   "preview_urls": true,
+  // domain utama: hanya /konsolidasi yang ditangani Worker ini
+  "routes": [{ "pattern": "aplcargo.asia/konsolidasi*", "zone_name": "aplcargo.asia" }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
