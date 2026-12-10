@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../../lib/auth';
 import { REMEMBER_KEY, errText } from '../../lib/supabase';
-import { ADMIN_WA, waLink } from '../../lib/format';
+import { ADMIN_WA, asset, waLink } from '../../lib/format';
 
 /** Format pesan pendaftaran yang dikirim calon customer ke admin. */
 const SIGNUP_TEXT = `Halo admin APL, saya mau daftar akun APL Cargo.
@@ -31,7 +31,7 @@ export function Login() {
   const forgot = ADMIN_WA ? waLink(ADMIN_WA, `Halo admin APL, saya lupa password. Nomor HP akun: ${id || '...'}`) : '';
   return (
     <div className="login-wrap bg">
-      <img className="login-logo rise" src="/logo.png" alt="APL Trading and Logistics" />
+      <img className="login-logo rise" src={asset('logo.png')} alt="APL Trading and Logistics" />
       <form className="auth-card glass rise" onSubmit={submit} style={{ animationDelay: '.08s' }}>
         <h1 className="head" style={{ fontSize: 28, fontWeight: 800, textAlign: 'center' }}>Masuk</h1>
         <label className="field">Nomor HP
@@ -66,7 +66,7 @@ export function NotConfigured() {
   return (
     <div className="auth-wrap bg">
       <div className="auth-card glass">
-        <img className="logo" src="/logo.png" alt="APL Trading and Logistics" />
+        <img className="logo" src={asset('logo.png')} alt="APL Trading and Logistics" />
         <h1 className="head" style={{ fontSize: 22, fontWeight: 800 }}>Koneksi Supabase belum diisi</h1>
         <span className="sm">Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> di file <code>.env.local</code> (lokal) atau di pengaturan Environment variables Cloudflare Pages, lalu build ulang.</span>
       </div>

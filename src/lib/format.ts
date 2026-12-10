@@ -84,3 +84,8 @@ export async function copyText(t: string) {
 /** Keterangan singkat resi: nama barang (kalau ada), ekspedisi, koli. */
 export const resiMeta = (r: { item_name?: string | null; courier?: string | null; koli?: number | null }) =>
   [r.item_name, r.courier, (r.koli || 1) + ' koli'].filter(Boolean).join(' · ');
+
+/** Alamat file di folder public, mengikuti base path (/konsolidasi/). */
+export const asset = (p: string) => import.meta.env.BASE_URL + p.replace(/^\//, '');
+/** Alamat lengkap halaman aplikasi, mis. appUrl('masuk'). */
+export const appUrl = (p = '') => location.origin + import.meta.env.BASE_URL + p.replace(/^\//, '');

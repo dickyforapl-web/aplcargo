@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errText, supabase } from '../../lib/supabase';
-import { TRACKING_RE, dt, normTracking } from '../../lib/format';
+import { TRACKING_RE, asset, dt, normTracking } from '../../lib/format';
 import { Icon, Shell, Spinner, type NavItem } from '../../components/ui';
 import { extractCandidates } from '../../lib/tracking';
 import { readFrame, readImageFile } from '../../lib/barcode';
@@ -140,7 +140,7 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
       <div className="scanner">
         <div className="wrapc">
           <header className="glass-dark between" style={{ margin: '10px 10px 0', borderRadius: 22, padding: '10px 12px' }}>
-            <div className="row"><img src="/logo-dark.png" alt="APL Trading and Logistics" style={{ height: 34 }} /><span className="stack" style={{ gap: 0 }}><h1 style={{ fontSize: 16 }}>Scan paket masuk</h1><span className="small" style={{ color: '#A3A3A3' }}>Gudang Guangzhou</span></span></div>
+            <div className="row"><img src={asset('logo-dark.png')} alt="APL Trading and Logistics" style={{ height: 34 }} /><span className="stack" style={{ gap: 0 }}><h1 style={{ fontSize: 16 }}>Scan paket masuk</h1><span className="small" style={{ color: '#A3A3A3' }}>Gudang Guangzhou</span></span></div>
             <span className="head" style={{ fontSize: 14, fontWeight: 800, background: 'rgba(255,255,255,.1)', padding: '7px 12px', borderRadius: 999 }}>{count} hari ini</span>
           </header>
           <div className="cam">

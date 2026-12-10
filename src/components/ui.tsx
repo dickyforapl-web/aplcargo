@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { STATUS } from '../lib/format';
+import { STATUS, asset } from '../lib/format';
 import type { ResiStatus } from '../lib/types';
 import { supabase } from '../lib/supabase';
 
@@ -95,7 +95,7 @@ export function Shell({ nav, right, children, dark }: { nav: NavItem[]; right?: 
     <div className={dark ? 'app' : 'app bg'}>
       {!dark && (
         <header className="topbar glass">
-          <Link to={nav[0]?.to || '/'} aria-label="Beranda"><img className="logo" src="/logo.png" alt="APL Trading and Logistics" /></Link>
+          <Link to={nav[0]?.to || '/'} aria-label="Beranda"><img className="logo" src={asset('logo.png')} alt="APL Trading and Logistics" /></Link>
           <nav className="topnav" aria-label="Menu">
             {nav.filter((n) => n.desktop !== false).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => 'navpill press' + (isActive ? ' active' : '')}>

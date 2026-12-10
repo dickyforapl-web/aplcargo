@@ -18,7 +18,7 @@ export function getDetector(): Promise<Det> {
     }
     const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill');
     prepareZXingModule({
-      overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? new URL('/zxing_reader.wasm', location.href).href : prefix + path) },
+      overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? new URL(import.meta.env.BASE_URL + 'zxing_reader.wasm', location.href).href : prefix + path) },
     });
     return new BarcodeDetector({ formats: FORMATS as never }) as unknown as Det;
   })();

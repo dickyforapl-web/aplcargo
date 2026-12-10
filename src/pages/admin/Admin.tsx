@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { adminUsers, errText, supabase } from '../../lib/supabase';
-import { MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
+import { MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
 import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, Unknown } from '../../lib/types';
 import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast } from '../../components/ui';
 import { useAdminNav, usePendingMarkingCount, useUnknownCount } from '../../components/navs';
@@ -263,7 +263,7 @@ export function TakDikenalAdmin() {
 type Cust = Profile & { code: string | null; total: number; pending: boolean };
 /** Pesan WA berisi info login customer (password = marking). */
 const loginText = (name: string, phone: string | null, code: string) =>
-  `Halo ${name}, akun APL Cargo Anda sudah aktif.\n\nMasuk di: ${location.origin}/masuk\nNomor HP: ${prettyPhone(phone)}\nPassword: ${code}\n\nMarking Anda ${code}. Tulis marking ini di akhir alamat gudang saat checkout. Nomor resi cukup disalin ke menu Tambah resi.`;
+  `Halo ${name}, akun APL Cargo Anda sudah aktif.\n\nMasuk di: ${appUrl('masuk')}\nNomor HP: ${prettyPhone(phone)}\nPassword: ${code}\n\nMarking Anda ${code}. Tulis marking ini di akhir alamat gudang saat checkout. Nomor resi cukup disalin ke menu Tambah resi.`;
 
 export function CustomerAdmin() {
   const say = useToast();

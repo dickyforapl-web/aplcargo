@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/copy-wasm.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-wasm.mjs",
+    "prebuild": "node scripts/copy-wasm.mjs && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
