@@ -59,7 +59,8 @@ Deno.serve(async (req) => {
         let password = tempPassword();
         if (target.role === 'customer') {
           const { data: mk } = await service.from('markings').select('code').eq('customer_id', id).maybeSingle();
-          if (mk?.code) password = mk.code;
+          if (!mk?.code) return json({ error: 'Customer ini belum punya marking. Isi marking dulu, password otomatis sama dengan marking.' }, 400);
+          password = mk.code;
         }
         const { error } = await service.auth.admin.updateUserById(id, { password });
         if (error) throw error;
@@ -82,6 +83,24 @@ Deno.serve(async (req) => {
         if (error) throw /already|registered|exists/i.test(error.message) ? new Error('Nomor HP ini sudah punya akun') : error;
         await service.from('markings').update({ approved_at: new Date().toISOString(), approved_by: u.user.id }).eq('code', code);
         return json({ user_id: data.user.id, phone, marking: code, password: code });
+      }
+      case 'set_customer_marking': {
+        // customer tanpa marking (mis. dibuat lewat menu Pengguna): beri marking, password = marking
+        const id = String(body.user_id ?? '');
+        const code = 'APL/' + String(body.marking ?? '').toUpperCase().replace(/^APL\/?/, '').replace(/[^A-Z]/g, '');
+        if (!/^APL\/[A-Z]{3,6}$/.test(code)) return json({ error: 'Marking APL/ lalu 3–6 huruf' }, 400);
+        const { data: target } = await service.from('profiles').select('role').eq('id', id).single();
+        if (!target) return json({ error: 'Akun tidak ditemukan' }, 404);
+        if (target.role !== 'customer') return json({ error: 'Akun ini bukan customer' }, 400);
+        const { data: own } = await service.from('markings').select('code').eq('customer_id', id).maybeSingle();
+        if (own) return json({ error: `Customer ini sudah punya marking ${own.code}. Ganti lewat menu Customer & marking.` }, 400);
+        const { data: taken } = await service.from('markings').select('code').eq('code', code).maybeSingle();
+        if (taken) return json({ error: `Marking ${code} sudah dipakai` }, 400);
+        const { error: e1 } = await service.from('markings').insert({ code, customer_id: id, approved_at: new Date().toISOString(), approved_by: u.user.id });
+        if (e1) throw e1;
+        const { error: e2 } = await service.auth.admin.updateUserById(id, { password: code });
+        if (e2) throw e2;
+        return json({ marking: code, password: code });
       }
       case 'create_staff': {
         if (!isSA) return json({ error: 'Hanya Super Admin' }, 403);

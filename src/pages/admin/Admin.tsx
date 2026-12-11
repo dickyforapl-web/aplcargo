@@ -357,6 +357,7 @@ export function CustomerAdmin() {
             </div>)}
           {approved && sel.phone && sel.code && <a className="btn btn-wa press rise" href={waLink(sel.phone, `Marking ${sel.code} sudah dikonfirmasi. Resi sudah bisa diinput di aplikasi APL Cargo. Pakai marking ini di akhir alamat gudang saat checkout.`)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Kabari customer</a>}
           {sel.phone && <a className="btn btn-wa press" href={waLink(sel.phone)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Chat customer</a>}
+          {!sel.code ? <CustomerLogin sel={sel} busy={busy} call={async (b, ok) => { try { const d = await adminUsers(b); say(ok); r.reload(); return d; } catch (e) { say(errText(e)); } }} /> : <>
           <span className="b" style={{ fontSize: 14, paddingTop: 8, borderTop: '1px solid var(--line)' }}>Password</span>
           {!pw ? <button className="btn press" disabled={busy} onClick={reset}>Reset password ke marking</button> : (
             <div className="stack rise" style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: 12, gap: 8 }}>
@@ -372,6 +373,7 @@ export function CustomerAdmin() {
               <span className="small muted" style={{ lineHeight: 1.5 }}>Resi aktif ikut pindah. Customer perlu mengganti marking di alamat tersimpan aplikasi belanja. Password tidak ikut berubah: setelah ganti, tekan Reset password ke marking.</span>
               <div className="row"><button className="btn press grow" onClick={() => setRen(null)}>Batal</button><button className="btn btn-dark press grow" disabled={!avail || busy} onClick={saveRen}>Simpan</button></div>
             </div>)}
+          </>}
         </>}
       </Sheet>
       <Sheet open={add} onClose={() => setAdd(false)} label="Tambah customer">
@@ -570,6 +572,34 @@ export function Lainnya() {
 
 // ======================= Pengguna (Super Admin) =======================
 const ROLE_LABEL: Record<string, string> = { customer: 'Customer', warehouse: 'Admin', admin: 'Admin', super_admin: 'Super Admin' };
+/** Di menu Pengguna: login customer selalu nomor HP + marking sebagai password. */
+function CustomerLogin({ sel, busy, call }: { sel: Profile; busy: boolean; call: (b: Record<string, unknown>, ok: string) => Promise<unknown> }) {
+  const r = useLoad(async () => (await supabase.from('markings').select('code').eq('customer_id', sel.id).maybeSingle()).data?.code as string | undefined, [sel.id]);
+  const [m, setM] = useState('APL/');
+  const [avail, setAvail] = useState<boolean | null>(null);
+  const [done, setDone] = useState('');
+  async function check(v: string) {
+    const c = cleanMarking(v); setM(c); setAvail(null);
+    if (MARKING_RE.test(c)) { const { data } = await supabase.rpc('marking_available', { p_code: c }); setAvail(Boolean(data)); }
+  }
+  if (r.loading) return <Loading />;
+  const code = done || r.data;
+  if (code) return (
+    <div className="stack" style={{ gap: 10 }}>
+      <div className="kv"><div><span>Marking</span><span className="b">{code}</span></div><div><span>Password</span><span className="b">{code}</span></div></div>
+      {!done && <button className="btn press" disabled={busy} onClick={async () => { if (await call({ action: 'reset_password', user_id: sel.id }, 'Password dikembalikan ke ' + code)) setDone(code); }}>Reset password ke marking</button>}
+      <a className="btn btn-wa press" href={waLink(sel.phone || '', loginText(sel.full_name, sel.phone, code))} target="_blank" rel="noreferrer">Kirim info login ke customer</a>
+    </div>);
+  return (
+    <div className="stack" style={{ gap: 10 }}>
+      <span className="note-yellow">Customer ini belum punya marking. Isi marking-nya. Password customer otomatis sama dengan marking.</span>
+      <label className="field">Marking<input className="input" value={m} autoCapitalize="characters" onChange={(e) => check(e.target.value)} />
+        <span className="small" style={{ fontWeight: 400, color: avail ? 'var(--green)' : avail === false ? 'var(--red)' : 'var(--muted)' }}>{!MARKING_RE.test(m) ? 'APL/ lalu 3–6 huruf, misalnya APL/BUDI.' : avail === null ? 'Mengecek…' : avail ? 'Tersedia.' : 'Sudah dipakai.'}</span>
+      </label>
+      <button className="btn btn-dark press" disabled={busy || !avail} onClick={async () => { const d = await call({ action: 'set_customer_marking', user_id: sel.id, marking: m }, 'Marking disimpan. Password = ' + m) as { marking: string } | undefined; if (d) setDone(d.marking); }}>Simpan marking dan jadikan password</button>
+    </div>);
+}
+
 export function Pengguna() {
   const say = useToast();
   const { profile: me } = useAuth();
@@ -603,7 +633,7 @@ export function Pengguna() {
           <span className="row"><Avatar name={x.full_name} /><span className="stack" style={{ gap: 2 }}><span className="b">{x.full_name || '(tanpa nama)'}</span><span className="small muted">{prettyPhone(x.phone)} · {dt(x.created_at, false)}</span></span></span>
           <span className="row" style={{ gap: 6 }}>{!x.active && <Pill fg="var(--red)" bg="rgba(220,38,38,.1)">Nonaktif</Pill>}<Pill fg="var(--ink)" bg="rgba(20,20,20,.07)">{ROLE_LABEL[x.role]}</Pill></span>
         </button>))}</div>}
-      <Sheet open={!!sel} onClose={() => setSel(null)} label="Detail pengguna">
+      <Sheet open={!!sel} onClose={() => { setSel(null); setCreated(null); }} label="Detail pengguna">
         {sel && <>
           <div className="row"><Avatar name={sel.full_name} /><span className="stack" style={{ gap: 2 }}><span className="b" style={{ fontSize: 18 }}>{sel.full_name}</span><span className="sm muted">{prettyPhone(sel.phone)}</span></span></div>
           <label className="field">Peran
@@ -612,8 +642,10 @@ export function Pengguna() {
             </select>
             {sel.role === 'customer' && <span className="hint">Mengubah customer jadi staf tidak menghapus marking-nya.</span>}
           </label>
-          <button className="btn press" disabled={busy} onClick={async () => { const d = await call({ action: 'reset_password', user_id: sel.id }, 'Password sementara dibuat') as { password: string } | undefined; if (d) setCreated({ email: prettyPhone(sel.phone), password: d.password }); }}>Buat password sementara</button>
-          {created && <div className="note-yellow">Password sementara: <b className="head" style={{ letterSpacing: '.06em' }}>{created.password}</b></div>}
+          {sel.role === 'customer' ? <CustomerLogin sel={sel} busy={busy} call={call} /> : <>
+            <button className="btn press" disabled={busy} onClick={async () => { const d = await call({ action: 'reset_password', user_id: sel.id }, 'Password sementara dibuat') as { password: string } | undefined; if (d) setCreated({ email: prettyPhone(sel.phone), password: d.password }); }}>Buat password sementara</button>
+            {created && <div className="note-yellow">Password sementara: <b className="head" style={{ letterSpacing: '.06em' }}>{created.password}</b></div>}
+          </>}
           {sel.id !== me?.id && <button className={'btn press ' + (sel.active ? 'btn-danger' : '')} disabled={busy} onClick={async () => { if (await call({ action: 'set_active', user_id: sel.id, active: !sel.active }, sel.active ? 'Akun dinonaktifkan' : 'Akun diaktifkan')) setSel({ ...sel, active: !sel.active }); }}>{sel.active ? 'Nonaktifkan akun' : 'Aktifkan lagi'}</button>}
         </>}
       </Sheet>
