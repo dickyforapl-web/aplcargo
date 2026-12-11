@@ -149,13 +149,13 @@ const home = layout({
 
   <section class="sec" id="layanan">
     <div class="sec-head"><h2>Layanan APL Cargo</h2><p>Setiap layanan punya penanggung jawab sendiri, jadi pertanyaan Anda langsung ke orang yang tepat.</p></div>
-    <div class="grid-2">${SERVICES.map((s) => `
+    <div class="svcs">${SERVICES.map((s) => `
       <a class="svc glass" href="/${s.slug}/">
         <span class="n">${s.n}</span>
         <h3>${s.title}</h3>
         <p class="muted" style="font-size:15px">${s.short}</p>
         <ul>${s.points.map((p) => `<li>${p}</li>`).join('')}</ul>
-        <span class="foot"><span class="muted">Hubungi ${PEOPLE[s.who].name}</span><span class="go">Lihat detail →</span></span>
+        <span class="svc-foot"><span class="muted">Hubungi ${PEOPLE[s.who].name}</span><span class="go">Lihat detail →</span></span>
       </a>`).join('')}
     </div>
   </section>

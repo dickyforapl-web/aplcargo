@@ -72,7 +72,7 @@ h1, h2, h3, p { margin: 0; }
 .svc h3 { font-size: 22px; font-weight: 800; }
 .svc ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
 .svc li::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: var(--orange); margin: 0 8px 2px 0; }
-.svc .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.svc .svc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .svc .go { font-weight: 700; }
 .pick { display: grid; gap: 8px; }
 .pick a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; text-decoration: none; font-weight: 600; }
@@ -158,3 +158,4 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .card > .tag { justify-self: start; }
 .dark .tag-y { background: var(--yellow); color: var(--ink); }
+.svcs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
