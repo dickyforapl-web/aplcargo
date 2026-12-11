@@ -600,6 +600,33 @@ function CustomerLogin({ sel, busy, call }: { sel: Profile; busy: boolean; call:
     </div>);
 }
 
+const randomPw = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => c[n % c.length]).join(''); };
+const staffLoginText = (name: string, phone: string | null, pw: string) =>
+  `Halo ${name}, ini data masuk admin APL Cargo.\n\nMasuk di: ${appUrl('masuk')}\nNomor HP: ${prettyPhone(phone)}\nPassword: ${pw}\n\nSetelah masuk, password bisa diganti di menu Lainnya.`;
+/** Super Admin mengisi password akun admin / super admin. */
+function StaffPassword({ sel, busy, call }: { sel: Profile; busy: boolean; call: (b: Record<string, unknown>, ok: string) => Promise<unknown> }) {
+  const { profile: me } = useAuth();
+  const [pw, setPw] = useState('');
+  const [saved, setSaved] = useState('');
+  return (
+    <div className="stack" style={{ gap: 10, paddingTop: 8, borderTop: '1px solid var(--line)' }}>
+      <span className="b" style={{ fontSize: 14 }}>Password</span>
+      <label className="field">Password baru
+        <div className="row" style={{ gap: 8 }}>
+          <input className="input grow" value={pw} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => { setPw(e.target.value); setSaved(''); }} placeholder="Minimal 6 karakter" />
+          <button className="btn press" type="button" onClick={() => { setPw(randomPw()); setSaved(''); }}>Acak</button>
+        </div>
+        {sel.id === me?.id && <span className="hint">Ini akun Anda sendiri. Setelah disimpan, pakai password baru ini untuk masuk.</span>}
+      </label>
+      <button className="btn btn-dark press" disabled={busy || pw.length < 6} onClick={async () => { if (await call({ action: 'set_password', user_id: sel.id, password: pw }, 'Password disimpan')) setSaved(pw); }}>Simpan password</button>
+      {saved && sel.id !== me?.id && <div className="stack rise" style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: 12, gap: 8 }}>
+        <span className="small muted">Password {sel.full_name} sekarang:</span>
+        <span className="head" style={{ fontSize: 20, fontWeight: 800 }}>{saved}</span>
+        {sel.phone && <a className="btn btn-sm btn-wa press" href={waLink(sel.phone, staffLoginText(sel.full_name, sel.phone, saved))} target="_blank" rel="noreferrer"><Icon name="wa" size={16} color="#fff" />Kirim info login</a>}
+      </div>}
+    </div>);
+}
+
 export function Pengguna() {
   const say = useToast();
   const { profile: me } = useAuth();
@@ -607,7 +634,7 @@ export function Pengguna() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Profile | null>(null);
   const [form, setForm] = useState(false);
-  const [nf, setNf] = useState({ full_name: '', phone: '', email: '', role: 'admin' });
+  const [nf, setNf] = useState({ full_name: '', phone: '', email: '', role: 'admin', password: '' });
   const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const r = useLoad(async () => must(await supabase.from('profiles').select('*').order('created_at', { ascending: false })) as Profile[]);
@@ -619,7 +646,7 @@ export function Pengguna() {
   }
   async function create() {
     const d = await call({ action: 'create_staff', ...nf }, 'Akun dibuat.') as { email: string; password: string } | undefined;
-    if (d) { setCreated(d); setNf({ full_name: '', phone: '', email: '', role: 'admin' }); }
+    if (d) setCreated(d);
   }
   return (
     <AdminShell>
@@ -642,10 +669,7 @@ export function Pengguna() {
             </select>
             {sel.role === 'customer' && <span className="hint">Mengubah customer jadi staf tidak menghapus marking-nya.</span>}
           </label>
-          {sel.role === 'customer' ? <CustomerLogin sel={sel} busy={busy} call={call} /> : <>
-            <button className="btn press" disabled={busy} onClick={async () => { const d = await call({ action: 'reset_password', user_id: sel.id }, 'Password sementara dibuat') as { password: string } | undefined; if (d) setCreated({ email: prettyPhone(sel.phone), password: d.password }); }}>Buat password sementara</button>
-            {created && <div className="note-yellow">Password sementara: <b className="head" style={{ letterSpacing: '.06em' }}>{created.password}</b></div>}
-          </>}
+          {sel.role === 'customer' ? <CustomerLogin sel={sel} busy={busy} call={call} /> : <StaffPassword key={sel.id} sel={sel} busy={busy} call={call} />}
           {sel.id !== me?.id && <button className={'btn press ' + (sel.active ? 'btn-danger' : '')} disabled={busy} onClick={async () => { if (await call({ action: 'set_active', user_id: sel.id, active: !sel.active }, sel.active ? 'Akun dinonaktifkan' : 'Akun diaktifkan')) setSel({ ...sel, active: !sel.active }); }}>{sel.active ? 'Nonaktifkan akun' : 'Aktifkan lagi'}</button>}
         </>}
       </Sheet>
@@ -656,13 +680,15 @@ export function Pengguna() {
           <label className="field">Nomor HP<input className="input" inputMode="tel" value={nf.phone} onChange={(e) => setNf({ ...nf, phone: e.target.value })} /><span className="hint">Dipakai untuk masuk. Atau isi email di bawah.</span></label>
           <label className="field">Email (opsional)<input className="input" type="email" value={nf.email} onChange={(e) => setNf({ ...nf, email: e.target.value })} /></label>
           <label className="field">Peran<select className="input" value={nf.role} onChange={(e) => setNf({ ...nf, role: e.target.value })}><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
-          <button className="btn btn-dark press" disabled={busy || !nf.full_name.trim() || !(nf.phone.trim() || nf.email.trim())} onClick={create}>{busy ? 'Membuat…' : 'Buat akun'}</button>
+          <label className="field">Password<input className="input" value={nf.password} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setNf({ ...nf, password: e.target.value })} placeholder="Minimal 6 karakter" /><span className="hint">Kosongkan kalau mau dibuat otomatis.</span></label>
+          <button className="btn btn-dark press" disabled={busy || !nf.full_name.trim() || !(nf.phone.trim() || nf.email.trim()) || (nf.password.length > 0 && nf.password.length < 6)} onClick={create}>{busy ? 'Membuat…' : 'Buat akun'}</button>
         </> : (
           <div className="stack rise">
-            <span className="sm">Berikan data masuk ini ke staf. Minta dia mengganti password setelah masuk.</span>
-            <div className="kv"><div><span>Masuk dengan</span><span>{nf.phone ? prettyPhone(nf.phone) : created.email}</span></div><div><span>Password</span><span className="head" style={{ letterSpacing: '.06em' }}>{created.password}</span></div></div>
-            <button className="btn press" onClick={async () => { await copyText(`Login: ${created.email}\nPassword: ${created.password}`); say('Tersalin'); }}>Salin</button>
-            <button className="btn btn-primary press" onClick={() => { setForm(false); setCreated(null); }}>Selesai</button>
+            <span className="sm">Berikan data masuk ini ke admin. Password bisa diganti sendiri di menu Lainnya.</span>
+            <div className="kv"><div><span>Masuk dengan</span><span>{nf.phone ? prettyPhone(nf.phone) : created.email}</span></div><div><span>Password</span><span className="head" style={{ letterSpacing: '.04em' }}>{created.password}</span></div></div>
+            {nf.phone ? <a className="btn btn-wa press" href={waLink(nf.phone, staffLoginText(nf.full_name, nf.phone, created.password))} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Kirim info login</a>
+              : <button className="btn press" onClick={async () => { await copyText(`Login: ${created.email}\nPassword: ${created.password}`); say('Tersalin'); }}>Salin</button>}
+            <button className="btn btn-primary press" onClick={() => { setForm(false); setCreated(null); setNf({ full_name: '', phone: '', email: '', role: 'admin', password: '' }); }}>Selesai</button>
           </div>)}
       </Sheet>
     </AdminShell>

@@ -110,7 +110,9 @@ Deno.serve(async (req) => {
         const email = String(body.email ?? '').trim().toLowerCase() || (phone ? phoneToEmail(phone) : '');
         if (!STAFF_ROLES.includes(role)) return json({ error: 'Peran tidak valid' }, 400);
         if (!full_name || !email) return json({ error: 'Nama dan email atau nomor HP wajib diisi' }, 400);
-        const password = tempPassword();
+        const custom = String(body.password ?? '');
+        if (custom && custom.length < 6) return json({ error: 'Password minimal 6 karakter' }, 400);
+        const password = custom || tempPassword();
         const { data, error } = await service.auth.admin.createUser({
           email, password, email_confirm: true, user_metadata: { full_name, phone },
         });
@@ -119,6 +121,19 @@ Deno.serve(async (req) => {
         const { error: e2 } = await service.from('profiles').update({ role, phone: phone || null }).eq('id', data.user.id);
         if (e2) throw e2;
         return json({ user_id: data.user.id, email, password });
+      }
+      case 'set_password': {
+        // Super Admin menentukan password akun admin / super admin
+        if (!isSA) return json({ error: 'Hanya Super Admin' }, 403);
+        const id = String(body.user_id ?? '');
+        const password = String(body.password ?? '');
+        if (password.length < 6) return json({ error: 'Password minimal 6 karakter' }, 400);
+        const { data: target } = await service.from('profiles').select('role').eq('id', id).single();
+        if (!target) return json({ error: 'Akun tidak ditemukan' }, 404);
+        if (target.role === 'customer') return json({ error: 'Password customer selalu sama dengan marking' }, 400);
+        const { error } = await service.auth.admin.updateUserById(id, { password });
+        if (error) throw error;
+        return json({ password });
       }
       case 'set_role': {
         if (!isSA) return json({ error: 'Hanya Super Admin' }, 403);
