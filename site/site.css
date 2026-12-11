@@ -159,3 +159,6 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .card > .tag { justify-self: start; }
 .dark .tag-y { background: var(--yellow); color: var(--ink); }
 .svcs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.steps li > b { align-self: center; }
+.final h2 { margin: 0; }
+.foot .links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
