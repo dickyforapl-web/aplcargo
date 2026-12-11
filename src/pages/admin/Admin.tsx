@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { adminUsers, errText, supabase } from '../../lib/supabase';
-import { MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
+import { FREE_RESI, MAX_RESI, RESI_FEE_RMB, extraResi, MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
 import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, Unknown } from '../../lib/types';
 import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast } from '../../components/ui';
 import { useAdminNav, usePendingMarkingCount, useUnknownCount } from '../../components/navs';
@@ -111,6 +111,7 @@ export function MarkingDetail() {
       {s && <div className="glass card stack" style={{ gap: 8 }}>
         <div className="between sm"><span className="b">{s.received} dari {s.total} resi diterima gudang</span><span className="muted">{s.total ? Math.round(s.received / s.total * 100) : 0}%</span></div>
         <div className="bar"><span style={{ width: (s.total ? s.received / s.total * 100 : 0) + '%' }} /></div>
+        <span className="small" style={{ color: extraResi(all.length) ? 'var(--orange-text)' : 'var(--muted)' }}>Trip ini {all.length} dari {MAX_RESI} resi.{extraResi(all.length) ? ` Biaya resi tambahan: ${extraResi(all.length)} × ${RESI_FEE_RMB} RMB = ${extraResi(all.length) * RESI_FEE_RMB} RMB.` : ` ${FREE_RESI} resi pertama gratis.`}</span>
       </div>}
       <Chips opts={[['all', 'Semua ' + all.length], ['wait', 'Belum ' + all.filter((x) => x.status === 'menunggu').length], ['recv', 'Diterima ' + all.filter((x) => x.status !== 'menunggu').length]]} cur={tab} set={setTab} />
       {r.loading ? <Loading /> : <ResiList rows={rows} onOpen={setSel} sel={sel} />}
@@ -465,7 +466,7 @@ export function RepackAdmin() {
       </>}
       <Sheet open={!!cur} onClose={() => { setSel(null); setEditBoxes(false); r.reload(); }} label="Detail repack">
         {cur && <>
-          <div className="between" style={{ alignItems: 'flex-start' }}><span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 22, fontWeight: 800 }}>{cur.code}</span><span className="sm muted">{cur.name} · {cur.resiN} resi{cur.ship ? ' · kiriman ' + cur.ship.seq : ''}</span></span><Pill fg={STAGE[cur.stage].fg} bg={STAGE[cur.stage].bg}>{STAGE[cur.stage].label}</Pill></div>
+          <div className="between" style={{ alignItems: 'flex-start' }}><span className="stack" style={{ gap: 3 }}><span className="head" style={{ fontSize: 22, fontWeight: 800 }}>{cur.code}</span><span className="sm muted">{cur.name} · {cur.resiN} resi{cur.ship ? ' · kiriman ' + cur.ship.seq : ''}</span>{extraResi(cur.resiN) > 0 && <span className="small b" style={{ color: 'var(--orange-text)' }}>Tagihkan resi tambahan: {extraResi(cur.resiN)} × {RESI_FEE_RMB} RMB = {extraResi(cur.resiN) * RESI_FEE_RMB} RMB</span>}</span><Pill fg={STAGE[cur.stage].fg} bg={STAGE[cur.stage].bg}>{STAGE[cur.stage].label}</Pill></div>
           <span className="small muted">{cur.info}{cur.ship?.note ? ' · catatan gudang: ' + cur.ship.note : ''}</span>
           {(cur.stage === 'siap' || cur.stage === 'proses' || editBoxes) && (
             <RepackForm key={cur.key} embedded item={{ code: cur.code, full_name: cur.name, received: cur.resiN, ship: cur.ship } as unknown as RepackItem}

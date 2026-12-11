@@ -1,20 +1,22 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
-import { ADMIN_WA, LATE_DAYS, STATUS, VOL_DIVISOR, WAREHOUSE, copyText, fullAddress, num, waLink } from '../../lib/format';
+import { ADMIN_WA, FREE_RESI, LATE_DAYS, MAX_RESI, RESI_FEE_RMB, STATUS, VOL_DIVISOR, WAREHOUSE, copyText, fullAddress, num, waLink } from '../../lib/format';
 import { Icon, Pill, useToast } from '../../components/ui';
 import { CustShell } from './Home';
 
 const TOPICS: [string, string, string][] = [
   ['alamat', 'Alamat gudang', 'Salin per kolom untuk formulir alamat'],
+  ['aturan', 'Aturan konsolidasi', `${FREE_RESI} resi gratis per trip, maksimal ${MAX_RESI}`],
   ['cara', 'Cara mengisi alamat saat belanja', 'Taobao, 1688, Pinduoduo'],
   ['foto', 'Cara salin nomor resi', 'Dari aplikasi belanja ke Tambah resi'],
   ['status', 'Arti status resi', 'Dari Menunggu sampai Dikirim'],
   ['waktu', 'Perkiraan waktu', 'Dari penjual sampai Indonesia'],
-  ['tarif', 'Tarif dan cara hitung', 'Laut per CBM, udara per kg'],
+  ['tarif', 'Tarif dan cara hitung', 'Laut per kg atau CBM, udara per kg'],
   ['larangan', 'Barang yang tidak bisa dikirim', 'Cek sebelum checkout'],
   ['masalah', 'Kalau paket bermasalah', 'Belum tiba, tanpa marking, rusak'],
   ['penjual', 'Pesan untuk penjual', 'Teks Mandarin siap salin'],
+  ['syarat', 'Syarat dan ketentuan', 'Mengirim berarti paham dan setuju'],
   ['faq', 'Pertanyaan umum', 'Lupa password, paket lebih dulu tiba'],
 ];
 
@@ -48,6 +50,21 @@ function Address({ m }: { m: string }) {
       <button className="btn btn-primary press" style={{ marginTop: 6 }} onClick={async () => { await copyText(fullAddress(m)); say('Alamat lengkap tersalin'); }}>Salin alamat lengkap</button>
       <span className="note-yellow" style={{ marginTop: 6, color: 'var(--ink)' }}>{m} wajib ada di akhir alamat detail. Tanpa marking, paket masuk antrean paket tak dikenal.</span>
     </section>
+  );
+}
+
+const Dot = ({ children, c = 'var(--yellow)' }: { children: ReactNode; c?: string }) => (
+  <div className="row" style={{ alignItems: 'flex-start' }}><span style={{ width: 8, height: 8, borderRadius: 4, background: c, marginTop: 6, flexShrink: 0 }} /><span style={{ fontSize: 14, lineHeight: 1.5 }}>{children}</span></div>
+);
+function PriceTable({ title, unit, rows, foot, eta }: { title: string; unit: string; rows: [string, string][]; foot: string; eta: string }) {
+  return (
+    <Sec title={title}>
+      <div className="stack" style={{ gap: 0 }}>{rows.map(([a, b], i) => (
+        <div key={a} className="between" style={{ padding: '10px 0', borderTop: i ? '1px solid var(--line)' : 0, gap: 12, alignItems: 'flex-start' }}>
+          <span className="sm" style={{ lineHeight: 1.45 }}>{a}</span><span className="head b" style={{ fontSize: 15, flexShrink: 0, textAlign: 'right' }}>{b}<span className="small muted" style={{ fontWeight: 500 }}> /{unit}</span></span>
+        </div>))}</div>
+      <div className="between wrap small muted" style={{ gap: 8 }}><span>{foot}</span><span className="b" style={{ color: 'var(--ink)' }}>ETA {eta}</span></div>
+    </Sec>
   );
 }
 
@@ -92,6 +109,31 @@ function Topic({ k, m }: { k: string; m: string }) {
   const msg = `您好，请在每个包裹外箱写上唛头 ${m}。发货后请把快递单号发给我。谢谢！`;
   switch (k) {
     case 'alamat': return <Address m={m} />;
+    case 'aturan': return <div className="stack">
+      <section className="glass-dark sheen card-lg stack" style={{ gap: 6 }}>
+        <span className="small" style={{ color: '#D4D4D4' }}>Berlaku untuk kirim laut (KG/CBM)</span>
+        <span className="head" style={{ fontSize: 22, fontWeight: 800, color: 'var(--yellow)' }}>Konsolidasi gratis</span>
+        <span className="sm" style={{ color: '#E5E5E5', lineHeight: 1.5 }}>Gudang bantu repack dan menyatukan barang. Tidak bisa ball press.</span>
+      </section>
+      <Sec title="Konsolidasi marketplace">
+        <span className="small muted">Taobao, 1688, Pinduoduo. 1 trip = semua resi yang digabung dalam satu kiriman.</span>
+        <Steps items={[
+          [`Maksimal ${FREE_RESI} resi per trip, gratis`, `Resi ke-1 sampai ke-${FREE_RESI} tidak dikenakan biaya konsolidasi.`],
+          [`Resi ke-${FREE_RESI + 1} dan seterusnya ${RESI_FEE_RMB} RMB per resi`, `Maksimal ${MAX_RESI} resi dalam 1 trip. Aplikasi menolak resi ke-${MAX_RESI + 1}.`],
+          ['Wajib input resi', 'Setelah belanja, masukkan nomor resi di menu Tambah resi.'],
+          ['Resi yang tidak diinput tidak bisa dikomplain', 'Gudang hanya mencocokkan paket dengan resi yang ada di aplikasi.'],
+          ['Hanya untuk kirim via APL (KG/CBM)', 'Kalau setelah konsolidasi dan hitung ongkir Anda tidak setuju lalu ingin menarik barang ke gudang lain, biayanya 250 RMB per 10 resi.'],
+        ]} />
+        <Link to="/resi/tambah" className="btn btn-primary press">Tambah resi</Link>
+      </Sec>
+      <Sec title="Mengirim berarti setuju">
+        <Dot>Barang diterima di gudang berarti siap repack dan kirim.</Dot>
+        <Dot>Tidak melayani return.</Dot>
+        <Dot>Gudang tidak bisa membuka dan menghitung jumlah PCS barang.</Dot>
+      </Sec>
+      <span className="note-red">Pastikan barang sudah sesuai sebelum dikirim ke gudang. Dengan mengirim barang ke gudang APL, Anda dianggap sudah membaca, memahami, dan menyetujui seluruh ketentuan konsolidasi ini.</span>
+    </div>;
+
     case 'cara': return <Sec title="Cara mengisi alamat saat belanja"><Steps items={[
       ['Buka alamat pengiriman', 'Di Taobao, 1688, atau Pinduoduo: menu akun, lalu Alamat pengiriman (收货地址), lalu tambah alamat baru.'],
       ['Isi penerima dan telepon', `Penerima ${WAREHOUSE.name}, telepon ${WAREHOUSE.phone}.`],
@@ -107,21 +149,27 @@ function Topic({ k, m }: { k: string; m: string }) {
     case 'status': return <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>{Object.values(STATUS).map((s) => (
       <div key={s.label} className="glass card stack rise" style={{ gap: 6 }}><Pill fg={s.fg} bg={s.bg}>{s.label}</Pill><span className="sm muted" style={{ lineHeight: 1.5 }}>{s.desc}</span></div>))}</div>;
     case 'waktu': return <Sec title="Perkiraan waktu">
-      {([['Penjual ke gudang Guangzhou', '[X–Y] hari', 'Tergantung penjual dan ekspedisi di China.'], ['Menunggu semua resi tiba', 'Bervariasi', 'Repack dimulai setelah semua resi di marking lengkap.'], ['Repack', '[X] hari kerja', 'Paket digabung, ditimbang, dan diukur.'], ['Guangzhou ke Indonesia, laut', '[X–Y] hari', ''], ['Guangzhou ke Indonesia, udara', '[X–Y] hari', '']] as const).map(([a, b, c]) => (
+      {([['Penjual ke gudang Guangzhou', 'Bervariasi', 'Tergantung penjual dan ekspedisi di China.'], ['Menunggu semua resi tiba', 'Bervariasi', 'Repack dimulai setelah semua resi di marking lengkap.'], ['Laut per kg', '3–6 minggu', 'Sampai Sumatra dan Jawa.'], ['Laut per CBM', '4–7 minggu', 'Sampai Jakarta.'], ['Udara', '7–14 hari', 'Sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta.']] as const).map(([a, b, c]) => (
         <div key={a} className="between" style={{ padding: '10px 0', borderTop: '1px solid var(--line)', alignItems: 'flex-start' }}><span className="stack" style={{ gap: 2 }}><span className="b" style={{ fontSize: 14 }}>{a}</span>{c && <span className="small muted">{c}</span>}</span><span className="head b" style={{ fontSize: 15, flexShrink: 0 }}>{b}</span></div>))}
-      <span className="note-yellow">Libur nasional China seperti Imlek dan Golden Week (1–7 Oktober) membuat penjual dan ekspedisi berhenti beberapa hari.</span></Sec>;
+      <span className="note-yellow">ETA bisa berubah kalau terjadi redline atau terkena random check. Libur nasional China seperti Imlek dan Golden Week (1–7 Oktober) juga membuat penjual dan ekspedisi berhenti beberapa hari.</span></Sec>;
     case 'tarif': return <div className="stack">
-      <div className="grid2">{(['Laut|per CBM (m³), minimum [MIN] CBM', 'Udara|per kg, minimum [MIN] kg']).map((x) => { const [a, b] = x.split('|'); return (
-        <div key={a} className="glass-dark card stack" style={{ gap: 4 }}><span className="small" style={{ color: '#D4D4D4' }}>{a}</span><span className="head" style={{ fontSize: 18, fontWeight: 800, color: 'var(--yellow)' }}>Rp [TARIF]</span><span className="small" style={{ color: '#E5E5E5' }}>{b}</span></div>); })}</div>
+      <PriceTable title="Laut per kg" unit="kg" rows={[['30 kg (bisa gabung baju, sepatu, dll)', 'Rp 75.000'], ['30–350 kg (bisa gabung baju, sepatu, dll)', 'Rp 70.000']]} foot="Bersih se-Pulau Sumatra dan Jawa. Minimal 30 kg." eta="3–6 minggu" />
+      <PriceTable title="Udara" unit="kg" rows={[['3–200 kg (bisa gabung baju, sepatu, dll)', 'Rp 220.000']]} foot="Bersih sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta. Minimal 3 kg." eta="7–14 hari" />
+      <PriceTable title="Laut per CBM" unit="CBM" rows={[
+        ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas berat (contoh: makanan)', 'Rp 7.600.000'], ['Lartas ringan (contoh: tas)', 'Rp 6.600.000'],
+        ['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Semi garment (handuk, sarung tangan, kaos kaki, pakaian dalam)', 'Rp 8.300.000'],
+        ['Hot item (kosmetik, obat)', 'Rp 8.600.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000'],
+      ]} foot="Bersih sampai Jakarta. Minimal 0,3 CBM non garment, 0,5 CBM garment per sekali masuk gudang." eta="4–7 minggu" />
       <Calc />
-      <Sec title="Pembayaran"><span className="sm" style={{ lineHeight: 1.6 }}>Tagihan dikirim admin setelah repack, karena berat dan ukuran baru pasti setelah paket digabung. Hasil repack (jumlah kardus, berat, volume) tampil di Beranda.</span></Sec>
+      <Sec title="Pembayaran"><span className="sm" style={{ lineHeight: 1.6 }}>Tagihan dikirim admin setelah repack, karena berat dan ukuran baru pasti setelah paket digabung. Hasil repack (jumlah kardus, berat, volume) tampil di Beranda. Resi ke-{FREE_RESI + 1} dan seterusnya dalam satu trip ditagih {RESI_FEE_RMB} RMB per resi.</span></Sec>
+      <span className="small muted">Harga bisa berubah tanpa pemberitahuan sebelumnya. Harga terbaru selalu bisa ditanyakan ke admin.</span>
     </div>;
     case 'larangan': return <Sec title="Barang yang tidak bisa dikirim">
       <span className="sm b" style={{ color: 'var(--red)' }}>Tidak diterima</span>
-      {['Senjata, amunisi, dan replikanya', 'Narkotika dan obat terlarang', 'Bahan mudah terbakar atau meledak, termasuk korek gas dan kembang api', 'Uang dan dokumen palsu'].map((b) => <span key={b} className="sm" style={{ padding: '9px 12px', borderRadius: 10, background: 'rgba(220,38,38,.07)' }}>{b}</span>)}
+      {['Battery dan powerbank', 'Senjata, amunisi, dan replikanya', 'Narkotika dan obat terlarang', 'Bahan mudah terbakar atau meledak, termasuk korek gas dan kembang api', 'Uang dan dokumen palsu', 'Barang project yang punya deadline (tanggal batas waktu tertentu)'].map((b) => <span key={b} className="sm" style={{ padding: '9px 12px', borderRadius: 10, background: 'rgba(220,38,38,.07)' }}>{b}</span>)}
       <span className="sm b" style={{ color: 'var(--orange-text)' }}>Tanya admin sebelum checkout</span>
-      <div className="row wrap" style={{ gap: 6 }}>{['Barang dengan baterai, power bank', 'Cairan, pasta, kosmetik', 'Makanan, minuman, suplemen', 'Obat dan alat kesehatan', 'Barang bermerek', 'Magnet dan serbuk'].map((b) => <span key={b} className="sm" style={{ padding: '7px 11px', borderRadius: 999, background: 'rgba(244,81,30,.1)', border: '1px solid rgba(244,81,30,.25)' }}>{b}</span>)}</div>
-      <span className="note-yellow">Contoh umum. Daftar resmi APL: [DAFTAR BARANG TERLARANG].</span></Sec>;
+      <div className="row wrap" style={{ gap: 6 }}>{['Barang dengan baterai bawaan', 'Cairan, pasta, kosmetik', 'Makanan, minuman, suplemen', 'Obat dan alat kesehatan', 'Barang bermerek', 'Magnet dan serbuk'].map((b) => <span key={b} className="sm" style={{ padding: '7px 11px', borderRadius: 999, background: 'rgba(244,81,30,.1)', border: '1px solid rgba(244,81,30,.25)' }}>{b}</span>)}</div>
+      <span className="note-yellow">Ragu dengan barang tertentu? Tanya admin sebelum checkout. Gudang tidak menerima permintaan ukur ulang barang.</span></Sec>;
     case 'masalah': return <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>{([
       [`Resi belum tiba lebih dari ${LATE_DAYS} hari`, 'Tanyakan ke penjual apakah paket sudah dikirim, lalu cocokkan nomor resi dengan yang ada di aplikasi belanja.', 'Gudang hanya bisa mencatat paket yang sudah tiba.'],
       ['Paket tiba tanpa marking', 'Input nomor resinya. Kalau sudah diinput tapi belum cocok, kirim screenshot pesanan ke admin.', 'Paket disimpan sebagai paket tak dikenal, lalu dicocokkan dengan resi yang diinput.'],
@@ -140,6 +188,25 @@ function Topic({ k, m }: { k: string; m: string }) {
       </section>
       <Sec title="Yang perlu diperhatikan">{[`Minta marking ${m} ditulis juga di kardus, bukan hanya di alamat.`, 'Satu pesanan bisa dikirim dalam beberapa paket. Input semua nomor resinya.', 'Cek lagi alamat tersimpan di aplikasi belanja setiap kali checkout.', 'Simpan screenshot halaman pengiriman sampai paket diterima gudang.'].map((t) => (
         <div key={t} className="row" style={{ alignItems: 'flex-start' }}><span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--yellow)', marginTop: 6, flexShrink: 0 }} /><span style={{ fontSize: 14, lineHeight: 1.5 }}>{t}</span></div>))}</Sec>
+    </div>;
+    case 'syarat': return <div className="stack">
+      <Sec title="Syarat dan ketentuan">
+        <span className="small muted">Mengirim berarti paham dan setuju.</span>
+        <Steps items={[
+          ['Konfirmasi admin', 'Wajib konfirmasi admin APL sebelum mengirim ke gudang.'],
+          ['ETA bisa berubah', 'Kalau terjadi redline dan terkena random check.'],
+          ['Minimal CBM', 'Non garment 0,3 CBM dan garment 0,5 CBM, per sekali masuk gudang.'],
+          ['Minimal laut per kg', '30 kg.'],
+          ['Minimal udara', '3 kg.'],
+          ['Harga door to door', 'Harga tertera sudah terima bersih door to door untuk dalam Jakarta.'],
+          ['Barang project', 'Tidak menerima barang project yang punya deadline (tanggal batas waktu tertentu).'],
+          ['Ukur ulang', 'Tidak menerima ukur ulang barang.'],
+          ['Battery dan powerbank', 'Tidak diterima.'],
+          ['Kerusakan dan kehilangan', 'APL tidak bertanggung jawab atas kerusakan atau kehilangan selama pengiriman kalau barang rawan pecah atau penyok, kemasannya tidak baik, atau tidak sesuai standar dari supplier atau shipper.'],
+        ]} />
+      </Sec>
+      <Link to="/panduan/aturan" className="glass card between press" style={{ textDecoration: 'none' }}><span className="stack" style={{ gap: 2 }}><span className="b" style={{ fontSize: 14 }}>Aturan konsolidasi</span><span className="small muted">{FREE_RESI} resi gratis per trip, maksimal {MAX_RESI}</span></span><Icon name="chev" size={16} color="#525252" /></Link>
+      <span className="small muted">Syarat dan ketentuan lengkap dilampirkan sebelum pengiriman dan bisa berubah tanpa pemberitahuan sebelumnya.</span>
     </div>;
     case 'faq': return <Faq />;
     default: return null;

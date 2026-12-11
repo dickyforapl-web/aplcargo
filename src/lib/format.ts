@@ -68,6 +68,11 @@ export const prettyPhone = (p: string | null) => {
   return d.startsWith('62') ? '+62 ' + d.slice(2).replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3') : p;
 };
 export const waLink = (phone: string, text = '') => `https://wa.me/${normPhone(phone)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+/** Aturan konsolidasi marketplace: per trip (satu kiriman) */
+export const FREE_RESI = 10;
+export const MAX_RESI = 25;
+export const RESI_FEE_RMB = 10;
+export const extraResi = (n: number) => Math.max(0, n - FREE_RESI);
 export const MARKING_RE = /^APL\/[A-Z]{3,6}$/;
 /** Ketikan marking: selalu diawali APL/, hanya huruf, maksimal 6. */
 export const cleanMarking = (v: string) => 'APL/' + v.toUpperCase().replace(/^APL\/?/, '').replace(/[^A-Z]/g, '').slice(0, 6);

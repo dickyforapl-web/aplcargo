@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
-import { LATE_DAYS, STATUS, boxTotals, copyText, daysSince, dt, num, resiMeta } from '../../lib/format';
+import { LATE_DAYS, STATUS, boxTotals, copyText, daysSince, dt, num, resiMeta, FREE_RESI, MAX_RESI, RESI_FEE_RMB, extraResi } from '../../lib/format';
 import type { Announcement, Box, Resi, ResiStatus, Shipment } from '../../lib/types';
 import { Avatar, Content, Icon, Loading, Pill, Shell, useLive, useLoad, useToast, must } from '../../components/ui';
 import { CUST_NAV } from '../../components/navs';
@@ -67,6 +67,7 @@ export default function Home() {
             <div className="between sm"><span className="b">Kiriman {nextSeq} · {atGudang} dari {s.total} resi di gudang</span><span className="muted">{pct}%</span></div>
             <div className="bar"><span style={{ width: pct + '%' }} /></div>
             <span className="small muted">Repack dimulai setelah semua resi di marking ini tiba.</span>
+            <span className="small" style={{ color: extraResi(s.total) ? 'var(--orange-text)' : 'var(--muted)', lineHeight: 1.5 }}>{s.total} dari {MAX_RESI} resi per trip. {extraResi(s.total) ? `${extraResi(s.total)} resi di atas ${FREE_RESI} gratis, ${extraResi(s.total) * RESI_FEE_RMB} RMB.` : `${FREE_RESI} resi pertama gratis.`}</span>
           </div>
         </div>
       </div>
@@ -114,7 +115,7 @@ export function ShipmentCard({ sh }: { sh: ShipWithBoxes }) {
     <section className="glass card rise stack" style={{ gap: 10, borderLeft: '4px solid ' + color[0] }}>
       <div className="between"><span style={{ fontSize: 15, fontWeight: 700 }}>Kiriman {sh.seq}</span><Pill fg={color[0]} bg={color[1]}>{label}</Pill></div>
       <span className="small muted">
-        {sh.resi?.[0]?.count ?? 0} resi · {sh.stage === 'proses' ? 'mulai dikemas ' + dt(sh.started_at) : 'direpack ' + dt(sh.packed_at)} di gudang Guangzhou{sh.route ? ' · jalur ' + sh.route : ''}{sh.shipped_at ? ' · dikirim ' + dt(sh.shipped_at, false) : ''}
+        {sh.resi?.[0]?.count ?? 0} resi{extraResi(sh.resi?.[0]?.count ?? 0) ? ` (${extraResi(sh.resi?.[0]?.count ?? 0)} berbayar, ${extraResi(sh.resi?.[0]?.count ?? 0) * RESI_FEE_RMB} RMB)` : ''} · {sh.stage === 'proses' ? 'mulai dikemas ' + dt(sh.started_at) : 'direpack ' + dt(sh.packed_at)} di gudang Guangzhou{sh.route ? ' · jalur ' + sh.route : ''}{sh.shipped_at ? ' · dikirim ' + dt(sh.shipped_at, false) : ''}
       </span>
       {boxes.length > 0 && (
         <>
