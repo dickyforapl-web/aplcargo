@@ -94,6 +94,7 @@ function Faq() {
   const items: [string, string][] = [
     ['Paket sampai sebelum resi diinput?', 'Paket tetap dicatat gudang. Begitu resi diinput, statusnya langsung berubah jadi Diterima.'],
     ['Lupa menulis marking di alamat?', 'Segera input resinya dan hubungi admin. Paket tanpa marking masuk antrean paket tak dikenal sampai dicocokkan.'],
+    ['Satu resi isinya beberapa kardus?', 'Buka resinya di menu Resi, lalu isi Jumlah koli selama paket belum tiba. Gudang men-scan setiap kardus. Kalau baru sebagian yang tiba, statusnya Diterima sebagian, dan repack menunggu sampai semua kardus lengkap.'],
     ['Satu pesanan dikirim dalam beberapa paket?', 'Setiap paket biasanya punya nomor resi sendiri. Input semua nomornya supaya jumlah koli di marking cocok.'],
     ['Lupa password?', 'Tekan Lupa password? di halaman masuk untuk chat admin. Password akan dikembalikan ke marking.'],
   ];

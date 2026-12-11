@@ -2,9 +2,9 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { adminUsers, errText, supabase } from '../../lib/supabase';
-import { FREE_RESI, MAX_RESI, RESI_FEE_RMB, extraResi, MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink } from '../../lib/format';
+import { FREE_RESI, MAX_RESI, RESI_FEE_RMB, extraResi, MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink, isPartial, koliText, PARTIAL } from '../../lib/format';
 import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, Unknown } from '../../lib/types';
-import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast } from '../../components/ui';
+import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast, Stepper } from '../../components/ui';
 import { useAdminNav, usePendingMarkingCount, useUnknownCount } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
 import { RepackForm, UnknownCard, type RepackItem } from '../gudang/Gudang';
@@ -128,13 +128,13 @@ function ResiList({ rows, onOpen, sel, showMarking }: { rows: Resi[]; onOpen: (r
           <tbody>{rows.map((x) => (
             <tr key={x.id} className={'click' + (sel?.id === x.id ? ' sel' : '')} onClick={() => onOpen(x)}>
               <td className="no">{x.tracking_no}</td>{showMarking && <td className="head b">{x.marking_code}</td>}<td>{x.item_name || '—'}{x.marketplace ? <span className="muted"> · {x.marketplace}</span> : null}</td>
-              <td className="r">{x.koli}</td><td><StatusPill s={x.status} /></td><td className="muted sm">{dt(x.created_at, false)}</td><td className="muted sm">{dt(x.received_at)}</td>
+              <td className="r" style={isPartial(x) ? { color: 'var(--orange-text)', fontWeight: 700 } : undefined}>{isPartial(x) ? `${x.koli_in}/${x.koli}` : x.koli}</td><td><StatusPill s={x.status} partial={isPartial(x)} /></td><td className="muted sm">{dt(x.created_at, false)}</td><td className="muted sm">{dt(x.received_at)}</td>
             </tr>))}</tbody></table>
       </section>
       <div className="list only-m">{rows.map((x) => (
         <button key={x.id} className="item glass lift press" onClick={() => onOpen(x)}>
-          <span className="stack" style={{ gap: 3, minWidth: 0 }}><span className="no">{x.tracking_no}</span><span className="small muted">{showMarking && <b style={{ color: 'var(--ink)' }}>{x.marking_code} · </b>}{x.item_name || 'Tanpa nama'} · {x.koli} koli</span></span>
-          <StatusPill s={x.status} />
+          <span className="stack" style={{ gap: 3, minWidth: 0 }}><span className="no">{x.tracking_no}</span><span className="small muted">{showMarking && <b style={{ color: 'var(--ink)' }}>{x.marking_code} · </b>}{x.item_name || 'Tanpa nama'} · {koliText(x)}</span></span>
+          <StatusPill s={x.status} partial={isPartial(x)} />
         </button>))}</div>
       {rows.length === 0 && <Empty>Tidak ada resi.</Empty>}
     </>
@@ -153,11 +153,14 @@ function AdminResiDetail({ r, onChanged }: { r: Resi; onChanged: () => void }) {
   }
   return (
     <>
-      <div className="between" style={{ alignItems: 'flex-start' }}><span className="stack" style={{ gap: 3, minWidth: 0 }}><span className="no" style={{ fontSize: 20, fontWeight: 800 }}>{r.tracking_no}</span><span className="sm muted">{r.item_name || 'Tanpa nama barang'} · {r.koli} koli</span></span><StatusPill s={r.status} /></div>
+      <div className="between" style={{ alignItems: 'flex-start' }}><span className="stack" style={{ gap: 3, minWidth: 0 }}><span className="no" style={{ fontSize: 20, fontWeight: 800 }}>{r.tracking_no}</span><span className="sm muted">{r.item_name || 'Tanpa nama barang'} · {koliText(r)}</span></span><StatusPill s={r.status} partial={isPartial(r)} /></div>
       <div className="kv">
         <div><span>Marking</span><span>{r.marking_code}</span></div><div><span>Diinput customer</span><span>{dt(r.created_at)}</span></div>
         <div><span>Tiba di gudang</span><span>{dt(r.received_at)}</span></div><div><span>Ekspedisi</span><span>{r.courier || '—'}</span></div>
+        <div><span>Koli tiba</span><span style={isPartial(r) ? { color: 'var(--orange-text)' } : undefined}>{r.status === 'menunggu' ? 'Belum tiba' : `${r.koli_in} dari ${r.koli}`}</span></div>
       </div>
+      {!r.shipment_id && r.status !== 'dikirim' && r.status !== 'repacked' && <div className="between"><span className="sm b">Jumlah koli seharusnya</span><Stepper value={r.koli} min={Math.max(1, r.koli_in)} disabled={busy} label="Jumlah koli seharusnya" onChange={(n) => run('set_koli', { p_resi_id: r.id, p_total: n }, 'Jumlah koli jadi ' + n + '.')} /></div>}
+      {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Scan koli berikutnya di menu Scan.</div>}
       {r.status === 'menunggu' && daysSince(r.created_at) > 7 && <div className="note-warn">Belum tiba setelah {daysSince(r.created_at)} hari.</div>}
       {r.status === 'bermasalah' && <>
         <div className="note-red"><b style={{ color: 'var(--red)' }}>Catatan untuk customer</b><br />{r.problem_note}</div>
@@ -169,7 +172,7 @@ function AdminResiDetail({ r, onChanged }: { r: Resi; onChanged: () => void }) {
             <label className="field">Catatan untuk customer<textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Contoh: Baru tiba 1 dari 2 koli. Mohon cek ke penjual." /></label>
             <div className="row"><button className="btn press grow" onClick={() => setFlag(false)}>Batal</button><button className="btn btn-red press grow" disabled={busy || !note.trim()} onClick={() => run('flag_problem', { p_resi_id: r.id, p_note: note }, 'Status Bermasalah dan catatan tampil di akun ' + r.marking_code + '.')}>Simpan &amp; kirim</button></div>
           </div>)}
-      <span className="small muted">{STATUS[r.status].desc}</span>
+      <span className="small muted">{isPartial(r) ? PARTIAL.desc : STATUS[r.status].desc}</span>
     </>
   );
 }

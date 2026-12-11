@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { STATUS, asset } from '../lib/format';
+import { STATUS, asset, PARTIAL } from '../lib/format';
 import type { ResiStatus } from '../lib/types';
 import { supabase } from '../lib/supabase';
 
@@ -42,7 +42,7 @@ export function Icon({ name, size = 22, color = 'currentColor', sw = 2 }: { name
 export const Pill = ({ fg, bg, children }: { fg: string; bg: string; children: ReactNode }) => (
   <span className="pill" style={{ color: fg, background: bg }}>{children}</span>
 );
-export const StatusPill = ({ s }: { s: ResiStatus }) => <Pill fg={STATUS[s].fg} bg={STATUS[s].bg}>{STATUS[s].label}</Pill>;
+export const StatusPill = ({ s, partial }: { s: ResiStatus; partial?: boolean }) => partial ? <Pill fg={PARTIAL.fg} bg={PARTIAL.bg}>{PARTIAL.label}</Pill> : <Pill fg={STATUS[s].fg} bg={STATUS[s].bg}>{STATUS[s].label}</Pill>;
 export const Spinner = () => <span className="spinner" role="status" aria-label="Memuat" />;
 export const Empty = ({ children }: { children: ReactNode }) => <div className="empty glass">{children}</div>;
 export const Loading = () => <div className="row" style={{ justifyContent: 'center', padding: 30 }}><Spinner /></div>;
@@ -171,5 +171,16 @@ export function Timeline({ steps }: { steps: { t: string; d?: string; done: bool
         </div>
       ))}
     </div>
+  );
+}
+
+/** Pengatur angka kecil: [-] n [+] */
+export function Stepper({ value, min = 1, max = 99, onChange, disabled, label }: { value: number; min?: number; max?: number; onChange: (n: number) => void; disabled?: boolean; label: string }) {
+  return (
+    <span className="row" style={{ gap: 6 }} role="group" aria-label={label}>
+      <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value <= min} onClick={() => onChange(value - 1)} aria-label="Kurangi">−</button>
+      <span className="head" style={{ minWidth: 28, textAlign: 'center', fontWeight: 800, fontSize: 17 }}>{value}</span>
+      <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} aria-label="Tambah">+</button>
+    </span>
   );
 }

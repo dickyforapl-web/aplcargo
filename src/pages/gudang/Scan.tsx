@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errText, supabase } from '../../lib/supabase';
 import { TRACKING_RE, asset, dt, normTracking } from '../../lib/format';
-import { Icon, Shell, Spinner, type NavItem } from '../../components/ui';
+import { Icon, Shell, Spinner, Stepper, type NavItem } from '../../components/ui';
 import { extractCandidates } from '../../lib/tracking';
 import { readFrame, readImageFile } from '../../lib/barcode';
 
-type Res = { result: 'ok' | 'dup' | 'unk'; scan_id: number; tracking_no: string; marking?: string | null; customer?: string; item?: string | null; koli?: number; received?: number; total?: number; first_at?: string; unknown?: boolean };
+type Res = { result: 'ok' | 'dup' | 'unk'; scan_id: number; resi_id?: number; tracking_no: string; marking?: string | null; customer?: string; item?: string | null; koli?: number; koli_in?: number; can_add?: boolean; added?: boolean; received?: number; total?: number; first_at?: string; unknown?: boolean };
 
 function beep(ok: boolean) {
   try {
@@ -125,6 +125,20 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     } catch (e) { setErr(errText(e)); }
     setOcrBusy(false);
   }
+  async function addKoli() {
+    if (!res?.resi_id) return;
+    setErr('');
+    const { data, error } = await supabase.rpc('add_koli', { p_resi_id: res.resi_id });
+    if (error) { setErr(errText(error)); beep(false); return; }
+    setRes(data as Res); beep(true); loadCount();
+  }
+  async function setTotal(n: number) {
+    if (!res?.resi_id) return;
+    const prev = res.koli;
+    setRes({ ...res, koli: n });
+    const { error } = await supabase.rpc('set_koli', { p_resi_id: res.resi_id, p_total: n });
+    if (error) { setErr(errText(error)); setRes((r) => r && { ...r, koli: prev }); }
+  }
   async function cancel() {
     if (!res) return;
     const { error } = await supabase.rpc('cancel_scan', { p_scan_id: res.scan_id });
@@ -132,7 +146,10 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     setRes(null); last.current = { code: '', at: 0 }; loadCount();
   }
 
-  const look = res?.result === 'ok' ? { t: 'Diterima', i: '✓', c: '#15803D' } : res?.result === 'dup' ? { t: 'Sudah di-scan', i: '!', c: '#A16207' } : res ? { t: 'Tidak dikenal', i: '?', c: '#DC2626' } : null;
+  const kIn = res?.koli_in ?? 0, kTot = res?.koli ?? 1;
+  const look = res?.result === 'ok'
+    ? (kIn < kTot ? { t: res.added ? `Koli ke-${kIn} diterima` : 'Diterima sebagian', i: '✓', c: '#C2410C' } : { t: res.added ? `Koli ke-${kIn} diterima, lengkap` : 'Diterima', i: '✓', c: '#15803D' })
+    : res?.result === 'dup' ? { t: res.can_add ? 'Resi ini sudah di-scan' : 'Sudah di-scan', i: '!', c: '#A16207' } : res ? { t: 'Tidak dikenal', i: '?', c: '#DC2626' } : null;
   const color = look?.c || '#FBC22D';
 
   return (
@@ -190,8 +207,14 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
               <div className="row" style={{ gap: 12 }}>
                 <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 21, background: look.c, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 18 }}>{look.i}</span>
                 <span className="stack" style={{ gap: 2, minWidth: 0 }}><span style={{ fontSize: 17, fontWeight: 700, color: look.c }}>{look.t}</span>
-                  <span className="small muted" style={{ wordBreak: 'break-all' }}>{res.tracking_no}{res.result === 'ok' ? ` · ${res.koli} koli` : res.result === 'dup' && res.first_at ? ' · scan pertama ' + dt(res.first_at) : res.unknown ? ' · sudah tercatat tak dikenal' : ' · belum diinput customer'}</span></span>
+                  <span className="small muted" style={{ wordBreak: 'break-all' }}>{res.tracking_no}{res.result === 'dup' && res.first_at ? ' · scan terakhir ' + dt(res.first_at) : res.unknown ? ' · sudah tercatat tak dikenal' : res.result === 'unk' ? ' · belum diinput customer' : ''}</span></span>
               </div>
+              {res.resi_id && res.result !== 'unk' && (
+                <div className="between" style={{ background: kIn < kTot ? 'rgba(244,81,30,.1)' : 'rgba(20,20,20,.05)', borderRadius: 14, padding: '10px 14px', gap: 10 }}>
+                  <span className="stack" style={{ gap: 0 }}><span className="head" style={{ fontSize: 22, fontWeight: 800, color: kIn < kTot ? '#C2410C' : 'var(--ink)' }}>{kIn}/{kTot} koli</span><span className="small muted">{kIn < kTot ? `Kurang ${kTot - kIn} koli` : 'Koli lengkap'}</span></span>
+                  {res.can_add && <span className="stack" style={{ gap: 2, alignItems: 'flex-end' }}><span className="small muted">Jumlah seharusnya</span><Stepper value={kTot} min={Math.max(1, kIn)} onChange={setTotal} label="Jumlah koli seharusnya" /></span>}
+                </div>
+              )}
               {res.marking ? (
                 <div className="between" style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: '12px 14px' }}>
                   <span className="stack" style={{ gap: 2 }}><span className="head" style={{ fontSize: 24, fontWeight: 800 }}>{res.marking}</span><span className="sm muted">{res.customer}{res.item ? ' · ' + res.item : ''}</span></span>
@@ -202,9 +225,10 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
               )}
               <div className="grid2" style={{ gap: 10 }}>
                 {res.result === 'ok' && <button className="btn press" onClick={cancel}>Batalkan scan</button>}
-                {res.result === 'dup' && <button className="btn press" onClick={() => setRes(null)}>Tutup</button>}
+                {res.result === 'dup' && res.can_add && <button className="btn btn-primary press" onClick={addKoli} style={{ gridColumn: '1 / -1' }}>Tambah koli ke-{kIn + 1}</button>}
+                {res.result === 'dup' && <button className="btn press" onClick={() => { setRes(null); last.current = { code: '', at: 0 }; }} style={res.can_add ? { gridColumn: '1 / -1' } : undefined}>{res.can_add ? 'Bukan koli baru, scan ulang saja' : 'Tutup'}</button>}
                 {res.result === 'unk' && <button className="btn btn-primary press" onClick={() => go(unknownPath + '?no=' + res.tracking_no)}>Catat paket</button>}
-                <button className="btn btn-dark press" onClick={() => { setRes(null); last.current = { code: '', at: 0 }; }}>Scan berikutnya</button>
+                {!(res.result === 'dup' && res.can_add) && <button className="btn btn-dark press" onClick={() => { setRes(null); last.current = { code: '', at: 0 }; }}>Scan berikutnya</button>}
               </div>
             </div>
           ) : (
