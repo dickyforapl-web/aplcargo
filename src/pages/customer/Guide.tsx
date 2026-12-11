@@ -153,7 +153,7 @@ function Topic({ k, m }: { k: string; m: string }) {
         <div key={a} className="between" style={{ padding: '10px 0', borderTop: '1px solid var(--line)', alignItems: 'flex-start' }}><span className="stack" style={{ gap: 2 }}><span className="b" style={{ fontSize: 14 }}>{a}</span>{c && <span className="small muted">{c}</span>}</span><span className="head b" style={{ fontSize: 15, flexShrink: 0 }}>{b}</span></div>))}
       <span className="note-yellow">ETA bisa berubah kalau terjadi redline atau terkena random check. Libur nasional China seperti Imlek dan Golden Week (1–7 Oktober) juga membuat penjual dan ekspedisi berhenti beberapa hari.</span></Sec>;
     case 'tarif': return <div className="stack">
-      <PriceTable title="Laut per kg" unit="kg" rows={[['30 kg (bisa gabung baju, sepatu, dll)', 'Rp 75.000'], ['30–350 kg (bisa gabung baju, sepatu, dll)', 'Rp 70.000']]} foot="Bersih se-Pulau Sumatra dan Jawa. Minimal 30 kg." eta="3–6 minggu" />
+      <PriceTable title="Laut per kg" unit="kg" rows={[['30 kg (bisa gabung baju, sepatu, dll)', 'Rp 75.000'], ['31–350 kg (bisa gabung baju, sepatu, dll)', 'Rp 70.000']]} foot="Bersih se-Pulau Sumatra dan Jawa. Minimal 30 kg." eta="3–6 minggu" />
       <PriceTable title="Udara" unit="kg" rows={[['3–200 kg (bisa gabung baju, sepatu, dll)', 'Rp 220.000']]} foot="Bersih sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta. Minimal 3 kg." eta="7–14 hari" />
       <PriceTable title="Laut per CBM" unit="CBM" rows={[
         ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas berat (contoh: makanan)', 'Rp 7.600.000'], ['Lartas ringan (contoh: tas)', 'Rp 6.600.000'],
