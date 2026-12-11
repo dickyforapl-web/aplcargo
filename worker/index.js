@@ -1,5 +1,5 @@
 // Router aplcargo.asia
-// - / = halaman coming soon (dist/index.html dari site/)
+// - / dan /<layanan>/ = situs publik (halaman statis dari site/build.mjs)
 // - www.aplcargo.asia dialihkan ke aplcargo.asia
 // - /konsolidasi/<halaman> yang bukan file -> index.html aplikasi (SPA)
 // - alamat lama tanpa /konsolidasi (mis. /masuk) -> dialihkan ke /konsolidasi/...
@@ -18,8 +18,9 @@ export default {
       if (isFile) return env.ASSETS.fetch(request);
       return env.ASSETS.fetch(new Request(new URL(BASE + '/', url), request));
     }
-    // halaman depan (coming soon) dan filenya
-    if (path === '/' || isFile) return env.ASSETS.fetch(request);
+    // situs publik: halaman dan filenya
+    const res = await env.ASSETS.fetch(request);
+    if (res.status !== 404 || isFile) return res;
     // alamat lama tanpa /konsolidasi
     return Response.redirect(url.origin + BASE + path + url.search, 302);
   },
