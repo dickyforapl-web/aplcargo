@@ -1,6 +1,6 @@
 // Situs publik aplcargo.asia: halaman statis, dibuat dari data di file ini.
 // Jalankan: node site/build.mjs  -> menulis ke dist/ (index.html + folder per layanan)
-import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -135,18 +135,20 @@ const home = layout({
   title: 'APL Cargo · Kirim barang China ke Indonesia',
   desc: 'Kirim pakaian dan barang lain dari China ke Indonesia lewat laut atau udara, gabung paket belanja online, tukar RMB, guide, dan QC di China.',
   body: `
-  <section class="hero">
+  <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">APL Cargo · One step solution</span>
     <h1>Barang dari China, sampai ke Indonesia.</h1>
     <p class="lead">Kirim lewat laut atau udara, gabung paket belanja online, sampai urusan di China seperti tukar RMB, guide, dan cek barang. Pilih layanan sesuai kebutuhan Anda.</p>
     <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>
+  </div>
+  <figure class="hero-img"><img src="/img/home-1200.webp" srcset="/img/home-720.webp 720w, /img/home-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kapal kontainer dan pesawat kargo di pelabuhan" width="1200" height="800" fetchpriority="high"></figure>
   </section>
 
   <section class="sec" id="layanan">
     <div class="sec-head"><h2>Layanan APL Cargo</h2><p>Pilih layanan sesuai kebutuhan Anda.</p></div>
     <div class="svcs">${SERVICES.map((s) => `
       <a class="svc glass" href="/${s.slug}/">
-        <span class="n">${s.n}</span>
+        <span class="svc-top"><span class="n">${s.n}</span><img class="svc-img" src="/img/${s.slug}-card.webp" alt="" width="480" height="480" loading="lazy"></span>
         <h3>${s.title}</h3>
         <p class="muted" style="font-size:15px">${s.short}</p>
         <ul>${s.points.map((p) => `<li>${p}</li>`).join('')}</ul>
@@ -178,12 +180,14 @@ const p1 = layout({
   slug: s1.slug, title: 'Kirim pakaian China ke Indonesia · APL Cargo',
   desc: 'Kirim baju, sepatu, dan barang campur dari China lewat laut. Per kg mulai Rp 70.000, bersih se-Pulau Sumatra dan Jawa, 3–6 minggu.',
   body: `
-  <section class="hero">
+  <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 1 · Laut</span>
     <h1>Kirim pakaian</h1>
     <p class="lead">Baju, sepatu, dan barang campur dari China ke Indonesia lewat laut. Barang campur dihitung per kg. Kalau hanya satu jenis pakaian, bisa dihitung per CBM.</p>
     <div class="facts"><span class="fact">Per kg mulai Rp 70.000</span><span class="fact">Minimal 30 kg</span><span class="fact">3–6 minggu</span><span class="fact">Bersih se-Sumatra dan Jawa</span></div>
     ${person('zaka', s1.ask)}
+  </div>
+  <figure class="hero-img"><img src="/img/kirim-pakaian-1200.webp" srcset="/img/kirim-pakaian-720.webp 720w, /img/kirim-pakaian-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kardus berisi baju, celana, dan sepatu di samping timbangan" width="1200" height="800"></figure>
   </section>
   <nav class="subnav" aria-label="Isi halaman"><a href="#tarif">Tarif</a><a href="#pilih">Per kg atau CBM?</a><a href="#hitung">Hitung ongkir</a><a href="#pickup">Pick up</a><a href="#syarat">Syarat</a></nav>
   <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2><p>Harga sudah bersih sampai tujuan yang tertulis di setiap tabel.</p></div>
@@ -208,12 +212,14 @@ const p2 = layout({
   slug: s2.slug, title: 'Kirim udara dan barang non pakaian China ke Indonesia · APL Cargo',
   desc: 'Kirim udara Rp 220.000/kg, 7–14 hari. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum mulai Rp 6.200.000.',
   body: `
-  <section class="hero">
+  <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 2 · Udara dan laut per CBM</span>
     <h1>Kirim udara dan barang lain</h1>
     <p class="lead">Udara untuk barang yang perlu cepat sampai. Laut per CBM untuk barang selain pakaian: tas, sepatu, kosmetik, makanan, dan barang umum.</p>
     <div class="facts"><span class="fact">Udara Rp 220.000/kg</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM mulai Rp 6.200.000</span><span class="fact">Laut 4–7 minggu</span></div>
     ${person('rizal', s2.ask)}
+  </div>
+  <figure class="hero-img"><img src="/img/kirim-udara-1200.webp" srcset="/img/kirim-udara-720.webp 720w, /img/kirim-udara-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Palet barang campuran di depan pesawat kargo" width="1200" height="800"></figure>
   </section>
   <nav class="subnav" aria-label="Isi halaman"><a href="#tarif">Tarif</a><a href="#udara">Aturan udara</a><a href="#hitung">Hitung ongkir</a><a href="#pickup">Pick up</a><a href="#syarat">Syarat</a></nav>
   <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2><p>Harga sudah bersih sampai tujuan yang tertulis di setiap tabel.</p></div>
@@ -242,12 +248,14 @@ const p3 = layout({
   slug: s3.slug, title: 'Gabung paket belanja Taobao, 1688, Pinduoduo · APL Cargo',
   desc: 'Konsolidasi gratis 10 resi per trip. Paket belanja online dikumpulkan di gudang Guangzhou, direpack, lalu dikirim ke Indonesia. Status resi bisa dicek dari HP.',
   body: `
-  <section class="hero">
+  <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 3 · Konsolidasi</span>
     <h1>Gabung paket belanja online</h1>
     <p class="lead">Belanja dari banyak toko di Taobao, 1688, atau Pinduoduo. Semua paket dikirim ke gudang APL di Guangzhou, digabung, ditimbang, lalu dikirim ke Indonesia dalam satu kiriman.</p>
     <div class="facts"><span class="fact">Konsolidasi gratis</span><span class="fact">10 resi per trip gratis</span><span class="fact">Maksimal 25 resi per trip</span><span class="fact">Status resi di aplikasi</span></div>
     <div class="actions">${contactBtn('dicky', 'Halo admin APL, saya mau daftar akun konsolidasi APL.\n\nNama: \nNomor HP (WhatsApp): \nMarking yang diinginkan (3-6 huruf): APL/\nKota: ')}<a class="btn btn-w" href="${APP}masuk">Masuk aplikasi</a></div>
+  </div>
+  <figure class="hero-img"><img src="/img/belanja-online-1200.webp" srcset="/img/belanja-online-720.webp 720w, /img/belanja-online-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Paket belanja online digabung dalam satu kardus besar" width="1200" height="800"></figure>
   </section>
   <nav class="subnav" aria-label="Isi halaman"><a href="#alur">Alur</a><a href="#aturan">Aturan</a><a href="#kirim">Cara kirim</a><a href="#faq">Tanya jawab</a></nav>
   <section class="sec" id="alur"><div class="sec-head"><h2>Alur konsolidasi</h2></div>
@@ -296,12 +304,14 @@ const p4 = layout({
   slug: s4.slug, title: 'Jasa di China: tukar RMB, guide, VC belanja, QC, checkout 1688 · APL Cargo',
   desc: 'Tukar RMB dengan kurs harian, guide ke pasar dan pabrik di Guangzhou mulai 800 yuan/hari, belanja lewat video call, QC barang, dan jasa checkout 1688/Taobao.',
   body: `
-  <section class="hero">
+  <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 4 · Di China</span>
     <h1>Jasa di China</h1>
     <p class="lead">Semua urusan bisnis Anda di China: tukar RMB, ditemani guide ke pasar dan pabrik, belanja lewat video call, cek barang di supplier, sampai checkout 1688 dan Taobao.</p>
     <div class="facts"><span class="fact">Kurs RMB update harian</span><span class="fact">Guide dan VC mulai 800 yuan/hari</span><span class="fact">Checkout 450 RMB</span></div>
     ${person('dicky', s4.ask)}
+  </div>
+  <figure class="hero-img"><img src="/img/jasa-china-1200.webp" srcset="/img/jasa-china-720.webp 720w, /img/jasa-china-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Video call dengan supplier dan pengecekan barang di China" width="1200" height="800"></figure>
   </section>
   <nav class="subnav" aria-label="Isi halaman"><a href="#rmb">Tukar RMB</a><a href="#guide">Guide ke China</a><a href="#vc">VC belanja dan QC</a><a href="#checkout">Jasa checkout</a><a href="#booking">Booking</a></nav>
 
@@ -377,6 +387,8 @@ for (const [slug, html] of Object.entries(pages)) {
   writeFileSync(f, html);
 }
 for (const f of ['site.css', 'site.js', 'logo.png']) copyFileSync(join(SRC, f), join(OUT, f));
+mkdirSync(join(OUT, 'img'), { recursive: true });
+for (const f of readdirSync(join(SRC, 'img'))) copyFileSync(join(SRC, 'img', f), join(OUT, 'img', f));
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).map((s) => `<url><loc>${SITE}/${s ? s + '/' : ''}</loc></url>`).join('')}</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /konsolidasi/\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log('site: ' + Object.keys(pages).length + ' halaman');

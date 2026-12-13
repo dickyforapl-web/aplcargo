@@ -159,3 +159,16 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .card > .tag { justify-self: start; }
 .dark .tag-y { background: var(--yellow); color: var(--ink); }
 .svcs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+
+/* hero dengan gambar di samping teks */
+.hero-split { align-items: center; }
+.hero-text { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.hero-img { margin: 0; border-radius: 26px; overflow: hidden; aspect-ratio: 3 / 2; box-shadow: 0 24px 60px rgba(20, 20, 20, .18); border: 1px solid rgba(255, 255, 255, .7); }
+.hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (min-width: 861px) {
+  .hero-split { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 44px; }
+  .hero-split h1 { max-width: 13ch; }
+}
+.svc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.svc-img { width: 112px; height: 112px; border-radius: 18px; object-fit: cover; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 20, 20, .08); }
+@media (max-width: 860px) { .svc-img { width: 92px; height: 92px; } }
