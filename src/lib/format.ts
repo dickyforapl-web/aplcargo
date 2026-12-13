@@ -87,8 +87,15 @@ export async function copyText(t: string) {
 }
 
 /** Keterangan singkat resi: nama barang (kalau ada), ekspedisi, koli. */
-export const resiMeta = (r: { item_name?: string | null; courier?: string | null; koli?: number | null }) =>
-  [r.item_name, r.courier, (r.koli || 1) + ' koli'].filter(Boolean).join(' · ');
+export const resiMeta = (r: { item_name?: string | null; courier?: string | null; koli?: number | null; koli_in?: number | null; status?: string }) =>
+  [r.item_name, r.courier, koliText(r)].filter(Boolean).join(' · ');
+/** Resi diterima tapi belum semua koli (kardus) tiba. */
+export const isPartial = (r: { status?: string; koli?: number | null; koli_in?: number | null }) =>
+  r.status === 'diterima' && (r.koli_in ?? 0) < (r.koli || 1);
+/** "3 koli" sebelum tiba, "2/3 koli" kalau sebagian, "3 koli" kalau lengkap. */
+export const koliText = (r: { status?: string; koli?: number | null; koli_in?: number | null }) =>
+  isPartial(r) ? `${r.koli_in ?? 0}/${r.koli || 1} koli` : `${r.koli || 1} koli`;
+export const PARTIAL = { label: 'Diterima sebagian', fg: '#C2410C', bg: 'rgba(244,81,30,.12)', desc: 'Sebagian koli sudah tiba di gudang. Repack menunggu semua koli lengkap.' };
 
 /** Alamat file di folder public, mengikuti base path (/konsolidasi/). */
 export const asset = (p: string) => import.meta.env.BASE_URL + p.replace(/^\//, '');

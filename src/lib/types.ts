@@ -8,7 +8,7 @@ export interface Profile {
 }
 export interface Resi {
   id: number; tracking_no: string; marking_code: string; customer_id: string; item_name: string | null;
-  marketplace: string | null; courier: string | null; koli: number; status: ResiStatus; problem_note: string | null;
+  marketplace: string | null; courier: string | null; koli: number; koli_in: number; status: ResiStatus; problem_note: string | null;
   received_at: string | null; shipment_id: number | null; created_at: string; updated_at: string;
 }
 export interface StatusLog { id: number; resi_id: number; from_status: ResiStatus | null; to_status: ResiStatus; note: string | null; at: string }

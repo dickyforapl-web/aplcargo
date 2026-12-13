@@ -42,7 +42,7 @@ export function Riwayat({ shell: S }: { shell: (p: { children: ReactNode }) => R
             <div key={s.id} className="glass" style={{ borderRadius: 16, overflow: 'hidden' }}>
               <button className="press" onClick={() => setOpen(open === s.id ? null : s.id)} style={{ width: '100%', border: 0, background: 'transparent', padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left' }}>
                 <span className="sm b muted" style={{ width: 40, flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>{time(s.scanned_at)}</span>
-                <span className="grow stack" style={{ gap: 2 }}><span className="no">{s.tracking_no}</span><span className="small muted">{s.marking_code || 'Tanpa marking'}{s.note ? ' · ' + s.note : ''}</span></span>
+                <span className="grow stack" style={{ gap: 2 }}><span className="no">{s.tracking_no}</span><span className="small muted">{s.marking_code || 'Tanpa marking'}{s.note ? ' · ' + (s.note === 'koli' ? 'koli tambahan' : s.note) : ''}</span></span>
                 <Pill fg={KIND[s.result].fg} bg={KIND[s.result].bg}>{KIND[s.result].label}</Pill>
               </button>
               {open === s.id && (

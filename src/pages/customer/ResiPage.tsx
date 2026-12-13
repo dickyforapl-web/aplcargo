@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { errText, supabase } from '../../lib/supabase';
-import { ADMIN_WA, LATE_DAYS, STATUS, copyText, daysSince, dt, resiMeta, waLink } from '../../lib/format';
+import { ADMIN_WA, LATE_DAYS, STATUS, copyText, daysSince, dt, resiMeta, waLink, isPartial, PARTIAL } from '../../lib/format';
 import type { Resi, ResiStatus, StatusLog } from '../../lib/types';
-import { Empty, Icon, Loading, Sheet, StatusPill, Timeline, must, useLive, useLoad, useToast } from '../../components/ui';
+import { Empty, Icon, Loading, Sheet, StatusPill, Timeline, must, useLive, useLoad, useToast, Stepper } from '../../components/ui';
 import { CustShell } from './Home';
 import { useAuth } from '../../lib/auth';
 
@@ -55,7 +55,7 @@ export default function ResiPage() {
                 <span className="small muted">{resiMeta(x)}</span>
                 <span className="small" style={{ color: late(x) ? 'var(--orange-text)' : 'var(--muted)', fontWeight: late(x) ? 700 : 400 }}>{sub(x)}</span>
               </span>
-              <StatusPill s={x.status} />
+              <StatusPill s={x.status} partial={isPartial(x)} />
             </button>
           ))}
           {rows.length === 0 && <Empty>{all.length ? 'Tidak ada resi yang cocok.' : 'Belum ada resi. Tekan tombol + untuk menambah.'}</Empty>}
@@ -103,10 +103,10 @@ function ResiDetail({ r, onClose }: { r: Resi; onClose: () => void }) {
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><span className="no" style={{ fontSize: 20, fontWeight: 800 }}>{r.tracking_no}</span>{r.item_name && <span className="sm muted">{r.item_name}</span>}</span>
         <button className="btn btn-sm press" style={{ borderRadius: 999 }} onClick={async () => { await copyText(r.tracking_no); say('Nomor resi tersalin'); }}>Salin</button>
       </div>
-      <StatusPill s={r.status} />
+      <StatusPill s={r.status} partial={isPartial(r)} />
       <div className="kv">
         <div><span>Ekspedisi China</span><span>{r.courier || '—'}</span></div>
-        <div><span>Jumlah koli</span><span>{r.koli}</span></div>
+        <div><span>Jumlah koli</span>{r.status === 'menunggu' ? <KoliEdit r={r} /> : <span>{isPartial(r) ? `${r.koli_in} dari ${r.koli} tiba` : r.koli}</span>}</div>
         <div><span>Marking</span><span>{r.marking_code}</span></div>
         <div><span>Diinput</span><span>{dt(r.created_at, false)}</span></div>
       </div>
@@ -125,7 +125,22 @@ function ResiDetail({ r, onClose }: { r: Resi; onClose: () => void }) {
       )}
       {r.status === 'bermasalah' && ADMIN_WA && <a className="btn btn-wa press" href={waLink(ADMIN_WA, `Halo admin APL, saya ${marking}. Soal resi ${r.tracking_no}:`)} target="_blank" rel="noreferrer"><Icon name="wa" size={18} color="#fff" />Chat admin soal resi ini</a>}
       {r.status !== 'menunggu' && <span className="small muted">Resi yang sudah diterima gudang tidak bisa dihapus. Hubungi admin kalau datanya salah.</span>}
-      <span className="small muted">{STATUS[r.status].desc}</span>
+      <span className="small muted">{isPartial(r) ? PARTIAL.desc : STATUS[r.status].desc}</span>
     </>
   );
+}
+
+/** Customer mengisi jumlah koli (kardus) dalam satu resi, selama paket belum tiba. */
+function KoliEdit({ r }: { r: Resi }) {
+  const say = useToast();
+  const [n, setN] = useState(r.koli || 1);
+  const [busy, setBusy] = useState(false);
+  async function save(v: number) {
+    setN(v); setBusy(true);
+    const { error } = await supabase.from('resi').update({ koli: v }).eq('id', r.id);
+    setBusy(false);
+    if (error) { setN(r.koli); return say(errText(error)); }
+    r.koli = v;
+  }
+  return <Stepper value={n} onChange={save} disabled={busy} label="Jumlah koli" />;
 }
