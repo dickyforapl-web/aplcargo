@@ -130,6 +130,9 @@ ${dock ? `<div class="dock glass">${dock}</div>` : ''}
 </html>`;
 }
 
+const SHORT = { 'kirim-pakaian': 'Lewat laut, mulai Rp 70.000/kg', 'kirim-udara': 'Udara 7–14 hari, laut per CBM', 'belanja-online': '10 resi per trip gratis', 'jasa-china': 'Tukar RMB, guide, QC, checkout' };
+const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
 // ---------- 0. halaman awal ----------
 const home = layout({
   title: 'APL Cargo · Kirim barang China ke Indonesia',
@@ -144,16 +147,9 @@ const home = layout({
   <figure class="hero-img"><img src="/img/home-1200.webp" srcset="/img/home-720.webp 720w, /img/home-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kapal kontainer dan pesawat kargo di pelabuhan" width="1200" height="800" fetchpriority="high"></figure>
   </section>
 
-  <section class="sec" id="layanan">
-    <div class="sec-head"><h2>Layanan APL Cargo</h2><p>Pilih layanan sesuai kebutuhan Anda.</p></div>
-    <div class="svcs">${SERVICES.map((s) => `
-      <a class="svc glass" href="/${s.slug}/">
-        <span class="svc-top"><span class="n">${s.n}</span><img class="svc-img" src="/img/${s.slug}-card.webp" alt="" width="480" height="480" loading="lazy"></span>
-        <h3>${s.title}</h3>
-        <p class="muted" style="font-size:15px">${s.short}</p>
-        <ul>${s.points.map((p) => `<li>${p}</li>`).join('')}</ul>
-        <span class="svc-foot"><span></span><span class="go">Lihat detail →</span></span>
-      </a>`).join('')}
+  <section class="sec" id="layanan"><div class="sec-head"><h2>Layanan APL Cargo</h2></div>
+    <div class="oc">${SERVICES.map((s, i) => `
+      <a class="oc-tile${i === 0 ? ' oc-big' : ''}" href="/${s.slug}/" style="background-image:url('/img/${s.slug}-${i === 0 ? 1200 : 720}.webp')"><span class="oc-body"><span><b>${s.title}</b><span>${SHORT[s.slug]}</span></span><i>${ARROW}</i></span></a>`).join('')}
     </div>
   </section>
 
@@ -380,8 +376,6 @@ const p4 = layout({
 });
 
 // ---------- opsi bagian Layanan (hanya untuk mockup: OPSI=1) ----------
-const SHORT = { 'kirim-pakaian': 'Lewat laut, mulai Rp 70.000/kg', 'kirim-udara': 'Udara 7–14 hari, laut per CBM', 'belanja-online': '10 resi per trip gratis', 'jasa-china': 'Tukar RMB, guide, QC, checkout' };
-const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const head3 = `<div class="sec-head"><h2>Layanan APL Cargo</h2></div>`;
 const OPSI = {
   a: { name: 'Opsi A — kartu foto', html: `<section class="sec">${head3}<div class="oa">${SERVICES.map((s) => `
