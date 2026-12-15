@@ -133,6 +133,36 @@ ${dock ? `<div class="dock glass">${dock}</div>` : ''}
 const SHORT = { 'kirim-pakaian': 'Lewat laut, mulai Rp 70.000/kg', 'kirim-udara': 'Udara 7–14 hari, laut per CBM', 'belanja-online': '10 resi per trip gratis', 'jasa-china': 'Tukar RMB, guide, QC, checkout' };
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
+// ---------- kartu harga (opsi A terpilih) ----------
+const calcCard = (mode, cls = '') => `
+    <div class="card calc ${cls}" data-calc="${mode}">
+      <div class="in">
+        <label>Panjang (cm)<input type="number" inputmode="decimal" min="0" value="60" data-k="p"></label>
+        <label>Lebar (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="l"></label>
+        <label>Tinggi (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="t"></label>
+        <label>Kardus<input type="number" inputmode="numeric" min="1" value="2" data-k="q"></label>
+        <label>Kg per kardus<input type="number" inputmode="decimal" min="0" value="18" data-k="kg"></label>
+        <label>Jenis (CBM)<select data-k="cat">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label>
+      </div>
+      <div class="out" data-out></div>
+      <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
+    </div>`;
+const bigCard = ({ dark = false, tag, title, price, unit, from = true, ticks = [], rows = [], foot = '', extra = '' }) => `
+      <div class="ta-card ${dark ? 'dark' : 'glass'}">
+        <span class="tag${dark ? ' tag-y' : ''}">${tag}</span>
+        <h3${dark ? ' style="color:#fff"' : ''}>${title}</h3>
+        <div class="ta-price">${from ? '<small>mulai</small>' : ''}<b>${price}</b><span>/${unit}</span></div>
+        ${ticks.length ? `<ul class="ticks">${ticks.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}
+        ${rows.length ? `<div class="ta-rows">${rows.map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('')}</div>` : ''}
+        ${foot ? `<span class="small" style="color:${dark ? '#A3A3A3' : 'var(--muted)'}">${foot}</span>` : ''}${extra}
+      </div>`;
+const PAKAIAN_TARIF = `
+  <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2></div>
+    <div class="ta">${bigCard({ tag: 'Barang campur', title: 'Per kg', price: 'Rp 70.000', unit: 'kg', ticks: ['31–350 kg. Sampai 30 kg: Rp 75.000/kg', 'Baju, sepatu, tas boleh digabung', 'Bersih se-Sumatra dan Jawa, 3–6 minggu'] })}
+      ${bigCard({ dark: true, tag: 'Satu jenis pakaian', title: 'Per CBM', price: 'Rp 8,3 jt', unit: 'CBM', rows: [['Semi garment', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']], foot: 'Bersih sampai Jakarta, minimal 0,5 CBM, 4–7 minggu' })}
+    </div></section>
+  <section class="sec" id="hitung"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
+
 // ---------- 0. halaman awal ----------
 const home = layout({
   title: 'APL Cargo · Kirim barang China ke Indonesia',
@@ -185,18 +215,8 @@ const p1 = layout({
   </div>
   <figure class="hero-img"><img src="/img/kirim-pakaian-1200.webp" srcset="/img/kirim-pakaian-720.webp 720w, /img/kirim-pakaian-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kardus berisi baju, celana, dan sepatu di samping timbangan" width="1200" height="800"></figure>
   </section>
-  <nav class="subnav" aria-label="Isi halaman"><a href="#tarif">Tarif</a><a href="#pilih">Per kg atau CBM?</a><a href="#hitung">Hitung ongkir</a><a href="#pickup">Pick up</a><a href="#syarat">Syarat</a></nav>
-  <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2><p>Harga sudah bersih sampai tujuan yang tertulis di setiap tabel.</p></div>
-    <div class="grid-2">
-      ${priceCard('Laut per kg', KG, 'kg', 'Bisa packing gabung baju, sepatu, dan lainnya. Bersih se-Pulau Sumatra dan Jawa.', 'ETA 3–6 minggu')}
-      ${priceCard('Laut per CBM (pakaian)', CBM_GARMENT, 'CBM', 'Bersih sampai Jakarta. Minimal 0,5 CBM garment per sekali masuk gudang.', 'ETA 4–7 minggu')}
-    </div></section>
-  <section class="sec" id="pilih"><div class="sec-head"><h2>Per kg atau per CBM?</h2></div>
-    <div class="grid-2">
-      <div class="card glass"><h3>Per kg</h3><p class="muted">Untuk barang campur: baju, sepatu, tas, aksesoris dalam satu kiriman. Barang campur wajib per kg.</p></div>
-      <div class="card glass"><h3>Per CBM</h3><p class="muted">Untuk satu kategori barang saja, misalnya semua garment. Dihitung dari volume kardus setelah repack.</p></div>
-    </div></section>
-  ${calcSection('pakaian')}
+  <nav class="subnav" aria-label="Isi halaman"><a href="#tarif">Tarif</a><a href="#hitung">Hitung ongkir</a><a href="#pickup">Pick up</a><a href="#syarat">Syarat</a></nav>
+  ${PAKAIAN_TARIF}
   ${pickupSection}
   ${skSection()}`,
   dock: contactBtn('zaka', s1.ask),
@@ -386,19 +406,6 @@ const OPSI = {
     <a class="oc-tile${i === 0 ? ' oc-big' : ''}" href="/${s.slug}/" style="background-image:url('/img/${s.slug}-${i === 0 ? 1200 : 720}.webp')"><span class="oc-body"><span><b>${s.title}</b><span>${SHORT[s.slug]}</span></span><i>${ARROW}</i></span></a>`).join('')}</div></section>` },
 };
 // opsi bagian Tarif + Per kg/CBM + Hitung ongkir (halaman Kirim pakaian)
-const calcCard = (mode, cls = '') => `
-    <div class="card calc ${cls}" data-calc="${mode}">
-      <div class="in">
-        <label>Panjang (cm)<input type="number" inputmode="decimal" min="0" value="60" data-k="p"></label>
-        <label>Lebar (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="l"></label>
-        <label>Tinggi (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="t"></label>
-        <label>Kardus<input type="number" inputmode="numeric" min="1" value="2" data-k="q"></label>
-        <label>Kg per kardus<input type="number" inputmode="decimal" min="0" value="18" data-k="kg"></label>
-        <label>Jenis (CBM)<select data-k="cat">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label>
-      </div>
-      <div class="out" data-out></div>
-      <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
-    </div>`;
 const TA = `
   <section class="sec">${'<div class="sec-head"><h2>Tarif</h2></div>'}
     <div class="ta">
@@ -451,6 +458,63 @@ Object.assign(OPSI, {
   ta: { name: 'Tarif opsi A — kartu harga', html: TA },
   tb: { name: 'Tarif opsi B — tabel dan kalkulator berdampingan', html: TB },
   tc: { name: 'Tarif opsi C — tab per kg / per CBM', html: TC },
+});
+
+// ---------- opsi: Kirim udara, Gabung paket, Jasa di China ----------
+const H2 = (t) => `<div class="sec-head"><h2>${t}</h2></div>`;
+const AIR_RULES = [['Barang siap kirim', 'Tanpa repack dan bongkar'], ['1 kali masuk gudang = 1 resi', 'Dihitung per kedatangan'], ['Padatkan packing', 'Supaya tidak kena berat volume'], ['Tidak setuju hitungan', 'Return atau tetap dijalankan'], ['Return 50 RMB/resi', 'Ditambah ongkir ke alamat'], ['Wajib marking', 'Tanpa marking, hilang bukan tanggung jawab APL']];
+const udaraCards = (extraUdara = '') => `<div class="ta">${bigCard({ tag: 'Perlu cepat', title: 'Udara', price: 'Rp 220.000', unit: 'kg', from: false, ticks: ['3–200 kg, minimal 3 kg', 'Sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta', '7–14 hari'], extra: extraUdara })}
+      ${bigCard({ dark: true, tag: 'Barang non pakaian', title: 'Laut per CBM', price: 'Rp 6,2 jt', unit: 'CBM', rows: [['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas ringan (tas)', 'Rp 6.600.000'], ['Lartas berat (makanan)', 'Rp 7.600.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']], foot: 'Bersih sampai Jakarta, minimal 0,3 CBM, 4–7 minggu' })}</div>`;
+const udaraCalc = `<section class="sec">${H2('Hitung ongkir')}${calcCard('lain', 'glass calc-row')}</section>`;
+const UA = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
+  <section class="sec">${H2('Aturan kirim udara')}<div class="tiles">${AIR_RULES.map(([t, d], i) => `<div class="tile glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>${udaraCalc}`;
+const UB = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
+  <section class="sec"><div class="strip dark"><div><span class="eyebrow" style="color:var(--yellow)">Sebelum kirim udara</span><h3 style="color:#fff;font-size:24px;margin-top:4px">6 aturan gudang udara</h3></div><ul class="ticks strip-list">${AIR_RULES.map(([t]) => `<li>${t}</li>`).join('')}</ul></div></section>${udaraCalc}`;
+const UC = `<section class="sec">${H2('Tarif')}${udaraCards(`<div class="in-rules"><b>Aturan udara</b>${AIR_RULES.map(([t, d], i) => `<span><i>${i + 1}</i>${t}<small>${d}</small></span>`).join('')}</div>`)}</section>${udaraCalc}`;
+
+const STEPS = ['Chat admin', 'Dapat marking dan alamat gudang', 'Checkout pakai marking', 'Input semua nomor resi', 'Tunggu barang tiba', 'Cek status di aplikasi', 'Repack, ukur, timbang', 'Info biaya lewat grup'];
+const KONS_RULES = ['Resi ke-11 dst 10 RMB/resi, maksimal 25', 'Wajib input resi di aplikasi', 'Resi tidak diinput tidak bisa komplain', 'Tarik ke gudang lain 250 RMB/10 resi'];
+const agree = `<div class="ta-card glass"><h3>Mengirim berarti setuju</h3><ul class="ticks"><li>Barang diterima gudang = siap repack dan kirim</li></ul><ul class="ticks no"><li>Tidak melayani return</li><li>Gudang tidak menghitung jumlah PCS</li></ul>
+        <div class="kgcbm"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></div>`;
+const BA = `<section class="sec">${H2('Alur')}<ol class="stepper">${STEPS.map((t) => `<li>${t}</li>`).join('')}</ol></section>
+  <section class="sec">${H2('Aturan')}<div class="ta"><div class="ta-card dark"><span class="tag tag-y">Konsolidasi gratis</span><div class="ta-price"><b>10 resi</b><span>/trip gratis</span></div><ul class="ticks" style="color:#E5E5E5">${KONS_RULES.map((r) => `<li>${r}</li>`).join('')}</ul><span class="small" style="color:#A3A3A3">Berlaku untuk kirim laut. Tidak bisa ball press.</span></div>
+      ${agree}</div></section>`;
+const BB = `<section class="sec">${H2('Alur')}<div class="groups">${[['Daftar', 'Chat admin, dapat marking dan alamat gudang'], ['Belanja', 'Checkout pakai marking, lalu input semua resi'], ['Di gudang', 'Barang tiba, di-scan, direpack, ditimbang'], ['Kirim', 'By KG atau CBM, biaya diinfo lewat grup']].map(([t, d], i) => `<div class="group glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
+  <section class="sec">${H2('Aturan')}<div class="three">
+      <div class="three-col glass"><span class="tag" style="background:rgba(21,128,61,.12);color:var(--green)">Gratis</span><b>10 resi per trip</b><span>Repack dan penyatuan barang</span></div>
+      <div class="three-col glass"><span class="tag tag-y">Berbayar</span><b>10 RMB/resi</b><span>Resi ke-11 dst, maksimal 25</span><b>250 RMB/10 resi</b><span>Tarik ke gudang lain</span></div>
+      <div class="three-col glass"><span class="tag" style="background:rgba(185,28,28,.1);color:var(--red)">Tidak bisa</span><b>Return</b><b>Hitung jumlah PCS</b><b>Komplain resi yang tidak diinput</b></div>
+    </div><div class="kgcbm wide"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></section>`;
+const BC = `<section class="sec">${H2('Alur dan aturan')}<div class="tb"><div class="card glass"><ol class="steps tight">${STEPS.map((t) => `<li><b>${t}</b></li>`).join('')}</ol></div>
+    <div class="stats"><div class="stat" style="background:var(--yellow)"><b>10</b><span>resi per trip gratis</span></div><div class="stat glass"><b>25</b><span>resi maksimal per trip</span></div><div class="stat glass"><b>10 RMB</b><span>per resi, mulai resi ke-11</span></div><div class="stat dark"><b style="color:#fff">250 RMB</b><span style="color:#D4D4D4">per 10 resi kalau tarik ke gudang lain</span></div>
+      <div class="note note-r" style="grid-column:1/-1">Tidak ada return, gudang tidak menghitung PCS, dan resi yang tidak diinput tidak bisa dikomplain. Barang campur wajib by KG.</div></div></div></section>`;
+
+const JASA = [
+  { k: 'rmb', t: 'Tukar RMB', price: 'Kurs harian', unit: '', items: ['Untuk bayar supplier', 'Transfer cukup pakai Rupiah'], dark: true },
+  { k: 'guide', t: 'Guide ke China', price: '800 yuan', unit: '/hari', items: ['Guangzhou, 8 jam', 'Luar Guangzhou 1.000 yuan (24 jam)', 'Maksimal 3 orang'] },
+  { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'] },
+  { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'] },
+];
+const rmbBtn = `<a class="btn btn-y btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
+const jasaInfo = `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
+const jasaDetail = `<div style="display:grid;gap:10px">
+      <details class="glass"><summary>Yang dibantu guide</summary><p>Ke pasar stock atau tujuan Anda, cari pabrik dan janji temu, itinerary, booking hotel dan tiket kereta, urusan sehari-hari, cara bayar dan kirim barang. Gratis daftar pasar, supplier, ekspedisi murah, dan mekanisme impor.</p></details>
+      <details class="glass"><summary>Teknis VC belanja dan QC</summary><p>Video call di pasar, cari supplier dan tawar harga, foto dan video barang. QC: kunjungan ke toko, gudang, atau pabrik, cek fisik dan kemasan sesuai poin yang Anda kirim, hasil lewat foto, video, atau video call.</p></details>
+      <details class="glass"><summary>Biaya yang ditanggung tamu</summary><p>Di Guangzhou: makan dan transport tamu serta guide. Luar Guangzhou: tiket dan hotel guide.</p></details>
+    </div>`;
+const JA = `<section class="sec">${H2('Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3><div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div><ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
+  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
+const JB = `<section class="sec">${H2('Layanan dan harga')}<div class="jt">${JASA.map((j, i) => `<input type="radio" name="jt" id="jt-${j.k}"${i === 1 ? ' checked' : ''}>`).join('')}
+    <div class="jt-tabs glass">${JASA.map((j) => `<label for="jt-${j.k}">${j.t}</label>`).join('')}</div>
+    ${JASA.map((j) => `<div class="jt-panel jt-${j.k} card glass"><div class="tc-big"><b>${j.price}</b><span>${j.unit}</span></div><div class="tc-facts">${j.items.map((x) => `<span>${x}</span>`).join('')}${j.k === 'rmb' ? rmbBtn : ''}</div></div>`).join('')}</div>${jasaInfo}</section>
+  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
+const JC = `<section class="sec"><div class="final dark"><div style="display:grid;gap:6px"><span class="eyebrow" style="color:var(--yellow)">Tukar RMB</span><h2 style="color:#fff">Kurs update setiap hari</h2></div>${rmbBtn}</div></section>
+  <section class="sec">${H2('Daftar harga')}<div class="card glass"><div class="plist">${[['Guide di Guangzhou', '800 yuan', '/hari · 8 jam · maks 3 orang'], ['Guide luar Guangzhou', '1.000 yuan', '/hari · 24 jam'], ['VC belanja dan QC', '800 yuan', '/hari'], ['Overtime', '100 yuan', '/jam'], ['Checkout 1688/Taobao', '450 RMB', '/checkout · berlaku 2 hari'], ['Jemput bandara pagi–siang', '350 yuan', ''], ['Jemput bandara malam', '600 yuan', ''], ['DP booking', 'Rp 2.000.000', 'minimal H-1']].map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div></div></section>
+  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
+Object.assign(OPSI, {
+  ua: { name: 'Kirim udara opsi A — aturan kotak', html: UA }, ub: { name: 'Kirim udara opsi B — aturan satu kartu', html: UB }, uc: { name: 'Kirim udara opsi C — aturan di kartu udara', html: UC },
+  ba: { name: 'Gabung paket opsi A — stepper', html: BA }, bb: { name: 'Gabung paket opsi B — 4 tahap', html: BB }, bc: { name: 'Gabung paket opsi C — angka penting', html: BC },
+  ja: { name: 'Jasa di China opsi A — kartu harga', html: JA }, jb: { name: 'Jasa di China opsi B — tab', html: JB }, jc: { name: 'Jasa di China opsi C — daftar harga', html: JC },
 });
 
 if (process.env.OPSI) {
