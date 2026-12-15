@@ -136,7 +136,7 @@ const home = layout({
   desc: 'Kirim pakaian dan barang lain dari China ke Indonesia lewat laut atau udara, gabung paket belanja online, tukar RMB, guide, dan QC di China.',
   body: `
   <section class="hero hero-split"><div class="hero-text">
-    <span class="eyebrow">APL Cargo · One step solution</span>
+    <span class="eyebrow" style="color: #525252">APL Cargo · One step solution</span>
     <h1>Barang dari China, sampai ke Indonesia.</h1>
     <p class="lead">Kirim lewat laut atau udara, gabung paket belanja online, sampai urusan di China seperti tukar RMB, guide, dan cek barang. Pilih layanan sesuai kebutuhan Anda.</p>
     <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>
@@ -378,6 +378,26 @@ const p4 = layout({
     <div class="note">Ada pertanyaan soal teknis pengiriman, detail pasar, atau kebutuhan QC? Langsung diskusikan dengan admin.</div></section>`,
   dock: contactBtn('dicky', s4.ask),
 });
+
+// ---------- opsi bagian Layanan (hanya untuk mockup: OPSI=1) ----------
+const SHORT = { 'kirim-pakaian': 'Lewat laut, mulai Rp 70.000/kg', 'kirim-udara': 'Udara 7–14 hari, laut per CBM', 'belanja-online': '10 resi per trip gratis', 'jasa-china': 'Tukar RMB, guide, QC, checkout' };
+const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const head3 = `<div class="sec-head"><h2>Layanan APL Cargo</h2></div>`;
+const OPSI = {
+  a: { name: 'Opsi A — kartu foto', html: `<section class="sec">${head3}<div class="oa">${SERVICES.map((s) => `
+    <a class="oa-card glass" href="/${s.slug}/"><img src="/img/${s.slug}-720.webp" alt="" width="720" height="480"><span class="oa-body"><span class="oa-t"><b>${s.title}</b><i>${ARROW}</i></span><span class="muted">${SHORT[s.slug]}</span></span></a>`).join('')}</div></section>` },
+  b: { name: 'Opsi B — daftar ringkas', html: `<section class="sec">${head3}<div class="ob">${SERVICES.map((s) => `
+    <a class="ob-row glass" href="/${s.slug}/"><img src="/img/${s.slug}-card.webp" alt="" width="480" height="480"><span class="ob-body"><b>${s.title}</b><span class="muted">${SHORT[s.slug]}</span></span><i>${ARROW}</i></a>`).join('')}</div></section>` },
+  c: { name: 'Opsi C — foto penuh', html: `<section class="sec">${head3}<div class="oc">${SERVICES.map((s, i) => `
+    <a class="oc-tile${i === 0 ? ' oc-big' : ''}" href="/${s.slug}/" style="background-image:url('/img/${s.slug}-${i === 0 ? 1200 : 720}.webp')"><span class="oc-body"><span><b>${s.title}</b><span>${SHORT[s.slug]}</span></span><i>${ARROW}</i></span></a>`).join('')}</div></section>` },
+};
+if (process.env.OPSI) {
+  for (const [k, o] of Object.entries(OPSI)) {
+    const f = join(OUT, '_opsi', k, 'index.html');
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(f, `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${o.name}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap"><link rel="stylesheet" href="/site.css"></head><body><main class="wrap">${o.html}</main></body></html>`);
+  }
+}
 
 // ---------- tulis ----------
 const pages = { '': home, 'kirim-pakaian': p1, 'kirim-udara': p2, 'belanja-online': p3, 'jasa-china': p4 };
