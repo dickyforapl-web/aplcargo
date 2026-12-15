@@ -177,7 +177,7 @@ const p1 = layout({
   desc: 'Kirim baju, sepatu, dan barang campur dari China lewat laut. Per kg mulai Rp 70.000, bersih se-Pulau Sumatra dan Jawa, 3–6 minggu.',
   body: `
   <section class="hero hero-split"><div class="hero-text">
-    <span class="eyebrow">Layanan 1 · Laut</span>
+    <span class="eyebrow">Layanan 1 · BY SEA</span>
     <h1>Kirim pakaian</h1>
     <p class="lead">Baju, sepatu, dan barang campur dari China ke Indonesia lewat laut. Barang campur dihitung per kg. Kalau hanya satu jenis pakaian, bisa dihitung per CBM.</p>
     <div class="facts"><span class="fact">Per kg mulai Rp 70.000</span><span class="fact">Minimal 30 kg</span><span class="fact">3–6 minggu</span><span class="fact">Bersih se-Sumatra dan Jawa</span></div>
@@ -385,11 +385,79 @@ const OPSI = {
   c: { name: 'Opsi C — foto penuh', html: `<section class="sec">${head3}<div class="oc">${SERVICES.map((s, i) => `
     <a class="oc-tile${i === 0 ? ' oc-big' : ''}" href="/${s.slug}/" style="background-image:url('/img/${s.slug}-${i === 0 ? 1200 : 720}.webp')"><span class="oc-body"><span><b>${s.title}</b><span>${SHORT[s.slug]}</span></span><i>${ARROW}</i></span></a>`).join('')}</div></section>` },
 };
+// opsi bagian Tarif + Per kg/CBM + Hitung ongkir (halaman Kirim pakaian)
+const calcCard = (mode, cls = '') => `
+    <div class="card calc ${cls}" data-calc="${mode}">
+      <div class="in">
+        <label>Panjang (cm)<input type="number" inputmode="decimal" min="0" value="60" data-k="p"></label>
+        <label>Lebar (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="l"></label>
+        <label>Tinggi (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="t"></label>
+        <label>Kardus<input type="number" inputmode="numeric" min="1" value="2" data-k="q"></label>
+        <label>Kg per kardus<input type="number" inputmode="decimal" min="0" value="18" data-k="kg"></label>
+        <label>Jenis (CBM)<select data-k="cat">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label>
+      </div>
+      <div class="out" data-out></div>
+      <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
+    </div>`;
+const TA = `
+  <section class="sec">${'<div class="sec-head"><h2>Tarif</h2></div>'}
+    <div class="ta">
+      <div class="ta-card glass">
+        <span class="tag">Barang campur</span>
+        <h3>Per kg</h3>
+        <div class="ta-price"><small>mulai</small><b>Rp 70.000</b><span>/kg</span></div>
+        <ul class="ticks"><li>31–350 kg. Sampai 30 kg: Rp 75.000/kg</li><li>Baju, sepatu, tas boleh digabung</li><li>Bersih se-Sumatra dan Jawa, 3–6 minggu</li></ul>
+      </div>
+      <div class="ta-card dark">
+        <span class="tag tag-y">Satu jenis pakaian</span>
+        <h3 style="color:#fff">Per CBM</h3>
+        <div class="ta-price"><small>mulai</small><b>Rp 8,3 jt</b><span>/CBM</span></div>
+        <div class="ta-rows"><span>Semi garment <b>Rp 8.300.000</b></span><span>Tekstil <b>Rp 10.500.000</b></span><span>Garment <b>Rp 12.000.000</b></span></div>
+        <span class="small" style="color:#A3A3A3">Bersih sampai Jakarta, minimal 0,5 CBM, 4–7 minggu</span>
+      </div>
+    </div>
+  </section>
+  <section class="sec"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
+const TB = `
+  <section class="sec"><div class="sec-head"><h2>Tarif dan hitung ongkir</h2></div>
+    <div class="tb">
+      <div class="card glass tb-table">
+        <div class="tb-h"><b>Per kg</b><span class="tag">barang campur · 3–6 minggu</span></div>
+        <div class="price"><div><span>Sampai 30 kg</span><b>Rp 75.000<small> /kg</small></b></div><div><span>31–350 kg</span><b>Rp 70.000<small> /kg</small></b></div></div>
+        <div class="tb-h" style="margin-top:8px"><b>Per CBM</b><span class="tag">satu jenis pakaian · 4–7 minggu</span></div>
+        <div class="price"><div><span>Semi garment</span><b>Rp 8.300.000<small> /CBM</small></b></div><div><span>Tekstil</span><b>Rp 10.500.000<small> /CBM</small></b></div><div><span>Garment</span><b>Rp 12.000.000<small> /CBM</small></b></div></div>
+        <span class="small muted">Per kg bersih se-Sumatra dan Jawa. Per CBM bersih sampai Jakarta, minimal 0,5 CBM.</span>
+      </div>
+      ${calcCard('pakaian', 'dark calc-dark')}
+    </div>
+  </section>`;
+const TC = `
+  <section class="sec"><div class="sec-head"><h2>Tarif</h2></div>
+    <div class="tc">
+      <input type="radio" name="tc" id="tc-kg" checked><input type="radio" name="tc" id="tc-cbm">
+      <div class="tc-tabs glass"><label for="tc-kg">Per kg <small>barang campur</small></label><label for="tc-cbm">Per CBM <small>satu jenis pakaian</small></label></div>
+      <div class="tc-panel tc-kg card glass">
+        <div class="tc-big"><small>mulai</small><b>Rp 70.000</b><span>/kg</span></div>
+        <div class="tc-facts"><span><b>Rp 75.000</b>sampai 30 kg</span><span><b>Rp 70.000</b>31–350 kg</span><span><b>3–6 minggu</b>bersih se-Sumatra dan Jawa</span></div>
+      </div>
+      <div class="tc-panel tc-cbm card glass">
+        <div class="tc-big"><small>mulai</small><b>Rp 8,3 jt</b><span>/CBM</span></div>
+        <div class="tc-facts"><span><b>Rp 8,3 jt</b>semi garment</span><span><b>Rp 10,5 jt</b>tekstil</span><span><b>Rp 12 jt</b>garment</span><span><b>4–7 minggu</b>bersih sampai Jakarta, min. 0,5 CBM</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
+Object.assign(OPSI, {
+  ta: { name: 'Tarif opsi A — kartu harga', html: TA },
+  tb: { name: 'Tarif opsi B — tabel dan kalkulator berdampingan', html: TB },
+  tc: { name: 'Tarif opsi C — tab per kg / per CBM', html: TC },
+});
+
 if (process.env.OPSI) {
   for (const [k, o] of Object.entries(OPSI)) {
     const f = join(OUT, '_opsi', k, 'index.html');
     mkdirSync(dirname(f), { recursive: true });
-    writeFileSync(f, `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${o.name}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap"><link rel="stylesheet" href="/site.css"></head><body><main class="wrap">${o.html}</main></body></html>`);
+    writeFileSync(f, `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${o.name}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap"><link rel="stylesheet" href="/site.css"></head><body><main class="wrap">${o.html}</main><script src="/site.js" defer></script></body></html>`);
   }
 }
 

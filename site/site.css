@@ -206,3 +206,48 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .oc-big .oc-body b { font-size: 28px; }
 .oc-body i { width: 38px; height: 38px; border-radius: 19px; background: var(--yellow); color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
 @media (max-width: 860px) { .oc { grid-template-columns: 1fr 1fr; grid-template-rows: 230px 170px 170px; gap: 10px; } .oc-big { grid-row: auto; grid-column: span 2; } .oc-tile:nth-child(4) { grid-column: span 2; } .oc-body { padding: 14px; } .oc-body b { font-size: 16px; } .oc-big .oc-body b { font-size: 22px; } .oc-body > span { font-size: 12.5px; } .oc-tile:not(.oc-big) .oc-body i { display: none; } }
+
+/* ---- opsi Tarif ---- */
+.ta { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; align-items: stretch; }
+.ta-card { border-radius: 26px; padding: 26px; display: grid; gap: 12px; align-content: start; }
+.ta-card .tag { justify-self: start; }
+.ta-card h3 { font-size: 22px; font-weight: 800; }
+.ta-price { display: flex; align-items: baseline; gap: 6px; }
+.ta-price small { font-size: 13px; color: var(--soft); }
+.ta-price b { font: 900 44px/1 var(--head); letter-spacing: -.02em; }
+.ta-price span { color: var(--soft); font-weight: 600; }
+.dark .ta-price small, .dark .ta-price span { color: #A3A3A3; }
+.ta-rows { display: grid; gap: 8px; }
+.ta-rows span { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); font-size: 14px; color: #E5E5E5; }
+.ta-rows b { color: #fff; font-family: var(--head); }
+.calc-row .in { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 860px) { .ta { grid-template-columns: 1fr; } .ta-price b { font-size: 36px; } .calc-row .in { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.tb { display: grid; gap: 14px; grid-template-columns: 1.1fr .9fr; align-items: start; }
+.tb-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tb-h b { font: 800 19px var(--head); }
+.calc-dark { color: #fff; gap: 14px; }
+.calc-dark label { color: #A3A3A3; }
+.calc-dark input, .calc-dark select { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #fff; }
+.calc-dark .in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calc-dark .out { grid-template-columns: 1fr; }
+.calc-dark .res { background: var(--yellow); border: 0; color: var(--ink); }
+.calc-dark .res span, .calc-dark .res small { color: rgba(20, 20, 20, .7); }
+.calc-dark .small.muted { color: #A3A3A3; }
+@media (max-width: 860px) { .tb { grid-template-columns: 1fr; } }
+
+.tc { display: grid; gap: 12px; }
+.tc > input { position: absolute; opacity: 0; pointer-events: none; }
+.tc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 20px; }
+.tc-tabs label { cursor: pointer; text-align: center; padding: 12px; border-radius: 15px; font: 800 17px var(--head); display: grid; gap: 2px; color: var(--muted); }
+.tc-tabs small { font: 500 12px Inter, sans-serif; }
+#tc-kg:checked ~ .tc-tabs label[for="tc-kg"], #tc-cbm:checked ~ .tc-tabs label[for="tc-cbm"] { background: var(--ink); color: #fff; }
+.tc-panel { display: none; border-radius: 24px; padding: 24px; gap: 18px; grid-template-columns: auto 1fr; align-items: center; }
+#tc-kg:checked ~ .tc-kg, #tc-cbm:checked ~ .tc-cbm { display: grid; }
+.tc-big { display: flex; align-items: baseline; gap: 6px; padding-right: 10px; }
+.tc-big small, .tc-big span { color: var(--soft); font-weight: 600; font-size: 14px; }
+.tc-big b { font: 900 48px/1 var(--head); letter-spacing: -.02em; }
+.tc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.tc-facts span { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.tc-facts b { font: 800 17px var(--head); color: var(--ink); }
+@media (max-width: 860px) { .tc-panel { grid-template-columns: 1fr; } .tc-big b { font-size: 38px; } }
