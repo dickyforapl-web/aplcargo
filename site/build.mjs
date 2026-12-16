@@ -163,7 +163,7 @@ const PAKAIAN_TARIF = `
 // Foto: site/img/dest-<key>-1200.webp dan -720.webp. Selama belum ada, pakai foto cadangan.
 const DEST = [
   { k: 'indonesia', name: 'Indonesia', note: 'Tarif lengkap ada di halaman layanan', fb: 'home', ll: [106.8, -6.2], lab: 'r', info: 'Laut mulai Rp 70.000/kg · udara 7–14 hari', link: ['Lihat layanan', '#layanan'] },
-  { k: 'qatar', name: 'Qatar', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara', ll: [51.5, 25.3], lab: 'b' },
+  { k: 'qatar', name: 'Qatar', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara', ll: [51.5, 25.3], lab: 't' },
   { k: 'asia-tenggara', name: 'Asia Tenggara', note: 'Udara dan laut, tarif lewat admin', fb: 'belanja-online', ll: [100.5, 13.7], lab: 'l' },
   { k: 'korea', name: 'Korea Selatan', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-pakaian', ll: [127.5, 36.5], lab: 't' },
   { k: 'taiwan', name: 'Taiwan', note: 'Udara dan laut, tarif lewat admin', fb: 'jasa-china', ll: [121.4, 24.6], lab: 'r' },
