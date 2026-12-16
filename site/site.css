@@ -516,3 +516,13 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .hook-proof li::before { grid-row: span 2; }
 @media (max-width: 860px) { .hook-proof li { grid-template-columns: 16px auto 1fr; } .hook-proof li::before { grid-row: auto; } }
 @media (max-width: 860px) { .hs-slide img { object-position: 72% center; } }
+
+/* beranda: foto negara lebih terlihat */
+.hero-home .hs-slide::after { background: linear-gradient(90deg, rgba(250, 247, 241, .94) 0%, rgba(250, 247, 241, .86) 45%, rgba(250, 247, 241, .4) 100%); }
+@media (max-width: 860px) {
+  .hero-home { padding-bottom: 236px; background: rgba(250, 247, 241, .92); }
+  .hero-home .hero-slides { top: auto; bottom: 0; height: 240px; }
+  .hero-home .hs-slide::after { background: linear-gradient(180deg, rgba(250, 247, 241, 1) 0%, rgba(250, 247, 241, .4) 22%, rgba(250, 247, 241, 0) 45%); }
+  .hero-home .hs-slide img { object-position: 70% center; }
+  .hero-home .hs-chip { display: block; top: auto; bottom: 14px; right: 14px; }
+}

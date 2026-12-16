@@ -193,7 +193,7 @@ const home = layout({
   desc: 'Kirim barang dari China ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan Eropa lewat laut atau udara. Juga gabung paket belanja online, tukar RMB, guide, dan QC di China.',
   body: `
   <section class="hero hero-split hero-home"><div class="hero-text">
-    <span class="eyebrow" style="color: #525252">APL Cargo · One step solution</span>
+    <span class="eyebrow" style="color: #525252">APL Cargo · Kirim dari China ke berbagai negara</span>
     <h1>Barang dari China, sampai ke <span class="dest-line"><span class="dest-words">${loop.map((d) => `<span>${d.name}.</span>`).join('')}</span></span></h1>
     <p class="lead">Kirim lewat laut atau udara ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan beberapa negara Eropa. Ada juga gabung paket belanja online dan urusan di China seperti tukar RMB, guide, dan cek barang.</p>
     <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>
