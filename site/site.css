@@ -515,3 +515,4 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .hook-proof li { grid-template-columns: 16px 1fr; column-gap: 6px; align-content: start; }
 .hook-proof li::before { grid-row: span 2; }
 @media (max-width: 860px) { .hook-proof li { grid-template-columns: 16px auto 1fr; } .hook-proof li::before { grid-row: auto; } }
+@media (max-width: 860px) { .hs-slide img { object-position: 72% center; } }
