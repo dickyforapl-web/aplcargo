@@ -426,3 +426,68 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .hero-split .fact { background: rgba(255, 255, 255, .85); }
   .hero-split + .subnav { margin-top: 16px; }
 }
+
+/* ---- hero halaman awal: foto negara tujuan bergeser otomatis ---- */
+.hero-slides { overflow: hidden; }
+.hs-track { display: flex; height: 100%; animation: hs-x linear infinite; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.hs-slide { position: relative; flex: 1 1 0; height: 100%; }
+.hs-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hs-chip { position: absolute; right: 22px; bottom: 22px; z-index: 2; padding: 8px 14px; border-radius: 999px; background: rgba(20, 20, 20, .78); color: #fff; font: 700 13px Inter, sans-serif; letter-spacing: .01em; }
+.hero-split .hero-slides::after { display: none; }
+.hs-slide::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(250, 247, 241, .93) 0%, rgba(250, 247, 241, .86) 50%, rgba(250, 247, 241, .6) 100%); }
+.dest-line { display: block; height: 1.08em; overflow: hidden; color: var(--orange-text); }
+.dest-words { display: flex; flex-direction: column; animation: hs-y infinite; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.dest-words span { display: block; height: 1.08em; line-height: 1.08em; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .hs-track, .dest-words { animation: none; } }
+
+/* ---- negara tujuan ---- */
+.dest-grid { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dest { border-radius: 20px; padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.dest-route { font: 700 11.5px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+.dest b { font: 800 20px var(--head); }
+.dest .muted { font-size: 13.5px; }
+.dest-link { justify-self: start; margin-top: 6px; font-weight: 700; font-size: 14px; color: var(--orange-text); text-decoration: none; }
+.dest-link::after { content: ' →'; }
+
+/* ---- footer: blok gelap supaya jelas terpisah ---- */
+.foot { margin-top: 56px; margin-bottom: 18px; padding: 34px 32px 26px; border-radius: 30px; background: #1C1C1C; color: #E5E5E5; border-top: 0; }
+.foot b { color: #fff; }
+.foot a { color: #D4D4D4; }
+.foot a:hover { color: #fff; }
+.foot .muted, .foot .small { color: #A3A3A3; }
+
+@media (max-width: 860px) {
+  .hs-slide::after { background: linear-gradient(180deg, rgba(250, 247, 241, .80), rgba(250, 247, 241, .86) 55%, rgba(250, 247, 241, .93)); }
+  .hs-chip { top: 14px; bottom: auto; right: 14px; padding: 6px 11px; font-size: 11.5px; }
+  .dest-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dest { padding: 12px 13px; border-radius: 16px; }
+  .dest b { font-size: 16px; }
+  .dest-route { font-size: 10px; }
+  .dest .muted { font-size: 12px; }
+  .dest-link { font-size: 13px; }
+  .foot { padding: 24px 18px 22px; border-radius: 24px; margin-top: 40px; margin-bottom: 96px; }
+}
+
+/* ---- pilihan bahasa ---- */
+.langs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(20, 20, 20, .05); flex-shrink: 0; }
+.langs a { text-decoration: none; font: 700 12px Inter, sans-serif; color: var(--muted); padding: 6px 8px; border-radius: 9px; }
+.langs a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 20, .12); }
+.top nav { order: 1; }
+.langs { order: 2; }
+.menu-btn { order: 3; }
+@media (max-width: 860px) {
+  .langs { margin-left: auto; }
+  .menu-btn { margin-left: 6px; }
+  .langs a { padding: 6px 7px; font-size: 11.5px; }
+  .hs-chip { display: none; }
+}
+.top nav a { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1240px) { .top nav a { padding: 8px 8px; font-size: 13px; } .top { gap: 8px; } }
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3 { letter-spacing: 0; }
+@media (min-width: 861px) and (max-width: 1060px) {
+  .top nav { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; padding: 8px; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 16px 40px rgba(20, 20, 20, .15); }
+  .top.open nav { display: flex; }
+  .top nav a { padding: 12px 14px; font-size: 15px; }
+  .menu-btn { display: block; margin-left: 6px; }
+  .langs { margin-left: auto; }
+}

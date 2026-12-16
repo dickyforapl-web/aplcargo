@@ -1,6 +1,6 @@
 // Situs publik aplcargo.asia: halaman statis, dibuat dari data di file ini.
 // Jalankan: node site/build.mjs  -> menulis ke dist/ (index.html + folder per layanan)
-import { mkdirSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, copyFileSync, readdirSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -85,7 +85,7 @@ const calcSection = (mode) => `
 // ---------- halaman ----------
 function layout({ slug = '', title, desc, body, dock }) {
   const url = SITE + '/' + (slug ? slug + '/' : '');
-  const nav = SERVICES.map((s) => `<a href="/${s.slug}/"${s.slug === slug ? ' aria-current="page"' : ''}>${s.title}</a>`).join('');
+  const nav = SERVICES.map((s) => `<a data-t="nav" href="/${s.slug}/"${s.slug === slug ? ' aria-current="page"' : ''}>${s.title}</a>`).join('');
   return `<!doctype html>
 <html lang="id">
 <head>
@@ -94,6 +94,7 @@ function layout({ slug = '', title, desc, body, dock }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
+${['id', 'en', 'zh'].map((l) => `<link rel="alternate" hreflang="${l === 'zh' ? 'zh-Hans' : l}" href="${SITE}/${l === 'id' ? '' : l + '/'}${slug ? slug + '/' : ''}">`).join('')}<link rel="alternate" hreflang="x-default" href="${url}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/logo.png"><meta property="og:locale" content="id_ID">
 <meta name="theme-color" content="#F2F1EC">
 <link rel="icon" href="/konsolidasi/favicon.png">
@@ -104,14 +105,15 @@ function layout({ slug = '', title, desc, body, dock }) {
 <body>
 <header class="top glass wrap" id="top">
   <a class="logo" href="/" aria-label="APL Cargo, ke halaman awal"><img src="/logo.png" alt="APL Trading and Logistics" width="122" height="40"></a>
+  <span class="langs">${[['id', 'ID'], ['en', 'EN'], ['zh', '中文']].map(([l, t]) => `<a data-lang="${l}" href="/${l === 'id' ? '' : l + '/'}${slug ? slug + '/' : ''}" hreflang="${l === 'zh' ? 'zh-Hans' : l}"${l === 'id' ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</span>
   <button class="menu-btn" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
-  <nav aria-label="Layanan">${nav}<a href="${APP}masuk">Masuk aplikasi</a></nav>
+  <nav aria-label="Layanan">${nav}<a data-t="nav" href="${APP}masuk">Masuk aplikasi</a></nav>
 </header>
 <main class="wrap">
 ${body}
 </main>
 <footer class="wrap foot">
-  <img src="/logo.png" alt="APL Trading and Logistics" width="134" height="44">
+  <img src="/logo-dark.png" alt="APL Trading and Logistics" width="134" height="47">
   <div class="cols">
     <div><b>Layanan</b>${SERVICES.map((s) => `<a href="/${s.slug}/">${s.title}</a>`).join('')}</div>
     <div><b>Kontak</b><a href="${esc(wa(WA_ADMIN, 'Halo admin APL'))}" target="_blank" rel="noopener">WA admin 0896-8797-4345</a><a href="${IG}" target="_blank" rel="noopener">Instagram @aplcargo</a></div>
@@ -157,18 +159,46 @@ const PAKAIAN_TARIF = `
     </div></section>
   <section class="sec" id="hitung"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
 
+// ---------- negara tujuan ----------
+// Foto: site/img/dest-<key>-1200.webp dan -720.webp. Selama belum ada, pakai foto cadangan.
+const DEST = [
+  { k: 'indonesia', name: 'Indonesia', note: 'Tarif lengkap ada di halaman layanan', fb: 'home' },
+  { k: 'qatar', name: 'Qatar', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara' },
+  { k: 'asia-tenggara', name: 'Asia Tenggara', note: 'Udara dan laut, tarif lewat admin', fb: 'belanja-online' },
+  { k: 'korea', name: 'Korea Selatan', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-pakaian' },
+  { k: 'taiwan', name: 'Taiwan', note: 'Udara dan laut, tarif lewat admin', fb: 'jasa-china' },
+  { k: 'eropa', name: 'Eropa', note: 'Beberapa negara, tarif lewat admin', fb: 'home' },
+];
+const destImg = (d, w) => existsSync(join(SRC, 'img', `dest-${d.k}-${w}.webp`)) ? `/img/dest-${d.k}-${w}.webp` : `/img/${d.fb}-${w}.webp`;
+const SLIDE_S = 5, MOVE_S = 0.9;
+const slideKeys = (() => { // geser otomatis, tanpa JavaScript
+  const n = DEST.length, T = n * SLIDE_S, step = 100 / (n + 1); let k = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i * SLIDE_S / T) * 100, b = (((i + 1) * SLIDE_S - MOVE_S) / T) * 100;
+    k += `${a.toFixed(2)}%,${b.toFixed(2)}%{transform:translate${'{AX}'}(-${(i * step).toFixed(4)}%)}`;
+  }
+  return k + `100%{transform:translate${'{AX}'}(-${(n * step).toFixed(4)}%)}`;
+})();
+const SLIDE_CSS = `<style>@keyframes hs-x{${slideKeys.replaceAll('{AX}', 'X')}}@keyframes hs-y{${slideKeys.replaceAll('{AX}', 'Y')}}.hs-track,.dest-words{animation-duration:${DEST.length * SLIDE_S}s}.hs-track{width:${(DEST.length + 1) * 100}%}</style>`;
+const loop = [...DEST, DEST[0]];
+const heroSlides = `${SLIDE_CSS}<figure class="hero-img hero-slides" aria-hidden="true"><div class="hs-track">${loop.map((d, i) => `<div class="hs-slide"><img src="${destImg(d, 1200)}" srcset="${destImg(d, 720)} 720w, ${destImg(d, 1200)} 1200w" sizes="100vw" alt="" width="1200" height="800"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="hs-chip">China → ${d.name}</span></div>`).join('')}</div></figure>`;
+const destSection = `
+  <section class="sec" id="tujuan"><div class="sec-head"><h2>Negara tujuan</h2><p>Dari gudang kami di Guangzhou, barang bisa dikirim ke negara-negara ini.</p></div>
+    <div class="dest-grid">${DEST.map((d) => `<div class="dest glass"><span class="dest-route">China → ${d.name}</span><b>${d.name}</b><span class="muted">${d.note}</span>${d.k === 'indonesia' ? '<a class="dest-link" href="#layanan">Lihat layanan</a>' : `<a class="dest-link" href="${esc(wa(WA_ADMIN, `Halo admin APL, saya mau tanya kirim barang dari China ke ${d.name}.`))}" target="_blank" rel="noopener">Tanya tarif</a>`}</div>`).join('')}</div>
+  </section>`;
+
 // ---------- 0. halaman awal ----------
 const home = layout({
-  title: 'APL Cargo · Kirim barang China ke Indonesia',
-  desc: 'Kirim pakaian dan barang lain dari China ke Indonesia lewat laut atau udara, gabung paket belanja online, tukar RMB, guide, dan QC di China.',
+  title: 'APL Cargo · Kirim barang dari China ke Indonesia dan negara lain',
+  desc: 'Kirim barang dari China ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan Eropa lewat laut atau udara. Juga gabung paket belanja online, tukar RMB, guide, dan QC di China.',
   body: `
-  <section class="hero hero-split"><div class="hero-text">
+  <section class="hero hero-split hero-home"><div class="hero-text">
     <span class="eyebrow" style="color: #525252">APL Cargo · One step solution</span>
-    <h1>Barang dari China, sampai ke Indonesia.</h1>
-    <p class="lead">Kirim lewat laut atau udara, gabung paket belanja online, sampai urusan di China seperti tukar RMB, guide, dan cek barang. Pilih layanan sesuai kebutuhan Anda.</p>
+    <h1>Barang dari China, sampai ke <span class="dest-line"><span class="dest-words">${loop.map((d) => `<span>${d.name}.</span>`).join('')}</span></span></h1>
+    <p class="lead">Kirim lewat laut atau udara ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan beberapa negara Eropa. Ada juga gabung paket belanja online dan urusan di China seperti tukar RMB, guide, dan cek barang.</p>
     <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>
   </div>
-  <figure class="hero-img"><img src="/img/home-1200.webp" srcset="/img/home-720.webp 720w, /img/home-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kapal kontainer dan pesawat kargo di pelabuhan" width="1200" height="800" fetchpriority="high"></figure>
+  ${heroSlides}
   </section>
 
   <section class="sec" id="layanan"><div class="sec-head"><h2>Layanan APL Cargo</h2></div>
@@ -176,7 +206,7 @@ const home = layout({
       <a class="oc-tile${i === 0 ? ' oc-big' : ''}" href="/${s.slug}/" style="background-image:url('/img/${s.slug}-${i === 0 ? 1200 : 720}.webp')"><span class="oc-body"><span><b>${s.title}</b><span>${SHORT[s.slug]}</span></span><i>${ARROW}</i></span></a>`).join('')}
     </div>
   </section>
-
+${destSection}
   <section class="sec">
     <div class="sec-head"><h2>Bingung pilih yang mana?</h2></div>
     <div class="pick">
@@ -426,14 +456,62 @@ if (process.env.OPSI) {
 
 // ---------- tulis ----------
 const pages = { '': home, 'kirim-pakaian': p1, 'kirim-udara': p2, 'belanja-online': p3, 'jasa-china': p4 };
-for (const [slug, html] of Object.entries(pages)) {
-  const f = join(OUT, slug, 'index.html');
-  mkdirSync(dirname(f), { recursive: true });
-  writeFileSync(f, html);
+
+// ---------- terjemahan (EN, 中文) ----------
+// Halaman Indonesia diterjemahkan per potongan teks memakai site/i18n.json.
+const I18N = JSON.parse(readFileSync(join(SRC, 'i18n.json'), 'utf8'));
+const NEUTRAL = /^[\s\d.,:;–\-+/×→·%()=~'"&;#!?*]*(Rp|RMB|CBM|kg|yuan|QC|VC|APL|PCS|ETA|DP|WA|ID|EN|中文|\d|[\s.,:;–\-+/×→·%()])*$/;
+const missing = new Map();
+const tr = (txt, lang, ctx) => {
+  const core = txt.trim();
+  if (!core || !/\p{L}/u.test(core) || NEUTRAL.test(core)) return txt;
+  const hit = (ctx && I18N[ctx + ':' + core]?.[lang]) ?? I18N[core]?.[lang];
+  if (hit == null) { missing.set(core, (missing.get(core) || 0) + 1); return txt; }
+  return txt.replace(core, hit);
+};
+const LOCALE = { en: 'en_US', zh: 'zh_CN' };
+function translate(html, lang, slug) {
+  const parts = html.split(/(<[^>]+>)/);
+  let skip = null, ctx = null;
+  return parts.map((t) => {
+    if (t.startsWith('<')) {
+      ctx = (t.match(/ data-t="([^"]+)"/) || [])[1] || null;
+      const tag = (t.match(/^<\/?([a-zA-Z0-9]+)/) || [])[1]?.toLowerCase();
+      if (skip) { if (t.toLowerCase() === `</${skip}>`) skip = null; return t; }
+      if (['script', 'style', 'svg'].includes(tag) && !t.startsWith('</') && !t.endsWith('/>')) skip = tag;
+      let out = t;
+      if (tag === 'html') out = out.replace('lang="id"', `lang="${lang === 'zh' ? 'zh-Hans' : 'en'}"`);
+      if (tag === 'meta') {
+        out = out.replace('content="id_ID"', `content="${LOCALE[lang]}"`);
+        if (/name="description"|property="og:(title|description)"/.test(out)) out = out.replace(/content="([^"]*)"/, (m, v) => `content="${tr(v, lang)}"`);
+        out = out.replace(/(property="og:url" content=")https:\/\/aplcargo\.asia\//, `$1https://aplcargo.asia/${lang}/`);
+      }
+      if (tag === 'link' && /rel="canonical"/.test(out)) out = out.replace('href="https://aplcargo.asia/', `href="https://aplcargo.asia/${lang}/`);
+      out = out.replace(/ (alt|aria-label|title)="([^"]*)"/g, (m, k, v) => ` ${k}="${tr(v, lang)}"`);
+      if (tag === 'a') {
+        if (/data-lang=/.test(out)) out = out.replace(' aria-current="true"', '').replace(`data-lang="${lang}"`, `data-lang="${lang}" aria-current="true"`);
+        else out = out.replace(/href="\/(?!konsolidasi|img\/|en\/|zh\/)([^"]*)"/, `href="/${lang}/$1"`);
+        out = out.replace(/(href="https:\/\/wa\.me\/\d+\?text=)([^"]*)"/, (m, pre, q) => `${pre}${encodeURIComponent(tr(decodeURIComponent(q), lang))}"`);
+      }
+      return out;
+    }
+    return skip ? t : tr(t, lang, ctx);
+  }).join('');
 }
-for (const f of ['site.css', 'site.js', 'logo.png']) copyFileSync(join(SRC, f), join(OUT, f));
+const LANGS = ['en', 'zh'];
+for (const [slug, html] of Object.entries(pages)) {
+  const write = (dir, h) => { const f = join(OUT, dir, slug, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, h); };
+  write('', html);
+  for (const l of LANGS) write(l, translate(html, l, slug));
+}
+rmSync('/tmp/i18n-missing.json', { force: true });
+if (missing.size) {
+  writeFileSync('/tmp/i18n-missing.json', JSON.stringify([...missing.keys()], null, 1));
+  console.warn(`terjemahan belum ada: ${missing.size} teks (lihat /tmp/i18n-missing.json)`);
+}
+for (const f of ['site.css', 'site.js', 'logo.png', 'logo-dark.png']) copyFileSync(join(SRC, f), join(OUT, f));
 mkdirSync(join(OUT, 'img'), { recursive: true });
 for (const f of readdirSync(join(SRC, 'img'))) copyFileSync(join(SRC, 'img', f), join(OUT, 'img', f));
-writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).map((s) => `<url><loc>${SITE}/${s ? s + '/' : ''}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'en/', 'zh/'].flatMap((l) => Object.keys(pages).map((s) => `<url><loc>${SITE}/${l}${s ? s + '/' : ''}</loc></url>`)).join('')}</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /konsolidasi/\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log('site: ' + Object.keys(pages).length + ' halaman');
+console.log('site: ' + Object.keys(pages).length + ' halaman x 3 bahasa');

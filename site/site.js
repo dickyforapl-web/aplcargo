@@ -7,8 +7,15 @@ if (bar && mb) {
 }
 
 // kalkulator ongkir (perkiraan)
-const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-const fmt = (n, d) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const LANG = (document.documentElement.lang || 'id').slice(0, 2);
+const T = {
+  id: { sea: 'Laut per kg', air: 'Udara', minKg: ', dihitung minimal 30 kg', over: '. Di atas 200 kg, tanya admin', counted: 'kg dihitung', vol: 'berat volume', real: 'berat asli', minCbm: ', dihitung minimal', cbmSea: 'Laut per CBM' },
+  en: { sea: 'Sea per kg', air: 'Air', minKg: ', charged at minimum 30 kg', over: '. Over 200 kg, ask admin', counted: 'kg charged', vol: 'volume weight', real: 'actual weight', minCbm: ', charged at minimum', cbmSea: 'Sea per CBM' },
+  zh: { sea: '海运按公斤', air: '空运', minKg: '，按最低 30 公斤计费', over: '。超过 200 公斤请咨询客服', counted: '公斤计费', vol: '体积重', real: '实际重量', minCbm: '，按最低', cbmSea: '海运按立方' },
+}[LANG] || {};
+const NUM = LANG === 'en' ? 'en-US' : 'id-ID';
+const rp = (n) => 'Rp ' + Math.round(n).toLocaleString(NUM);
+const fmt = (n, d) => n.toLocaleString(NUM, { minimumFractionDigits: d, maximumFractionDigits: d });
 document.querySelectorAll('[data-calc]').forEach((box) => {
   const mode = box.dataset.calc;
   const out = box.querySelector('[data-out]');
@@ -24,18 +31,18 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
     const real = kg * q;
     const minCbm = garment ? 0.5 : 0.3;
     const cbmBill = Math.max(cbm, minCbm);
-    const cbmTxt = [rp(cbmBill * rate), `${fmt(cbm, 3)} CBM${cbm < minCbm ? `, dihitung minimal ${fmt(minCbm, 1)} CBM` : ''}`];
+    const cbmTxt = [rp(cbmBill * rate), `${fmt(cbm, 3)} CBM${cbm < minCbm ? `${T.minCbm} ${fmt(minCbm, 1)} CBM` : ''}`];
     let A;
     if (mode === 'pakaian') {
       const kgBill = Math.max(real, 30);
       const r = kgBill > 30 ? 70000 : 75000;
-      A = ['Laut per kg', rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? ', dihitung minimal 30 kg' : ''} × ${rp(r)}${real > 200 ? '. Di atas 200 kg, tanya admin' : ''}`];
+      A = [T.sea, rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? T.minKg : ''} × ${rp(r)}${real > 200 ? T.over : ''}`];
     } else {
       const vol = (p * l * t * q) / 6000;
       const air = Math.max(real, vol, 3);
-      A = ['Udara', rp(air * 220000), `${fmt(air, 1)} kg dihitung (${vol > real ? 'berat volume' : 'berat asli'})`];
+      A = [T.air, rp(air * 220000), `${fmt(air, 1)} ${T.counted} (${vol > real ? T.vol : T.real})`];
     }
-    if (out) out.innerHTML = res(...A) + res('Laut per CBM · ' + sel.selectedOptions[0].text, ...cbmTxt);
+    if (out) out.innerHTML = res(...A) + res(T.cbmSea + ' · ' + sel.selectedOptions[0].text, ...cbmTxt);
     else { put('a', ...A); put('b', null, ...cbmTxt); }
   }
   box.addEventListener('input', run);
