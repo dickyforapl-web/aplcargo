@@ -200,6 +200,57 @@ const home = layout({
   dock: `<a class="btn btn-wa" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a>`,
 });
 
+// ---------- bagian halaman 2-4 (dipilih: udara B, gabung C, jasa A) ----------
+const H2 = (t) => `<div class="sec-head"><h2>${t}</h2></div>`;
+const AIR_RULES = [['Barang siap kirim', 'Tanpa repack dan bongkar'], ['1 kali masuk gudang = 1 resi', 'Dihitung per kedatangan'], ['Padatkan packing', 'Supaya tidak kena berat volume'], ['Tidak setuju hitungan', 'Return atau tetap dijalankan'], ['Return 50 RMB/resi', 'Ditambah ongkir ke alamat'], ['Wajib marking', 'Tanpa marking, hilang bukan tanggung jawab APL']];
+const udaraCards = (extraUdara = '') => `<div class="ta">${bigCard({ tag: 'Perlu cepat', title: 'Udara', price: 'Rp 220.000', unit: 'kg', from: false, ticks: ['3–200 kg, minimal 3 kg', 'Sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta', '7–14 hari'], extra: extraUdara })}
+      ${bigCard({ dark: true, tag: 'Barang non pakaian', title: 'Laut per CBM', price: 'Rp 6,2 jt', unit: 'CBM', rows: [['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas ringan (tas)', 'Rp 6.600.000'], ['Lartas berat (makanan)', 'Rp 7.600.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']], foot: 'Bersih sampai Jakarta, minimal 0,3 CBM, 4–7 minggu' })}</div>`;
+const udaraCalc = `<section class="sec" id="hitung">${H2('Hitung ongkir')}${calcCard('lain', 'glass calc-row')}</section>`;
+const UA = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
+  <section class="sec">${H2('Aturan kirim udara')}<div class="tiles">${AIR_RULES.map(([t, d], i) => `<div class="tile glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>${udaraCalc}`;
+const UB = `<section class="sec" id="tarif">${H2('Tarif')}${udaraCards()}</section>
+  <section class="sec" id="udara"><div class="strip dark"><div><span class="eyebrow" style="color:var(--yellow)">Sebelum kirim udara</span><h3 style="color:#fff;font-size:24px;margin-top:4px">6 aturan gudang udara</h3></div><ul class="ticks strip-list">${AIR_RULES.map(([t]) => `<li>${t}</li>`).join('')}</ul></div></section>${udaraCalc}`;
+const UC = `<section class="sec">${H2('Tarif')}${udaraCards(`<div class="in-rules"><b>Aturan udara</b>${AIR_RULES.map(([t, d], i) => `<span><i>${i + 1}</i>${t}<small>${d}</small></span>`).join('')}</div>`)}</section>${udaraCalc}`;
+
+const STEPS = ['Chat admin', 'Dapat marking dan alamat gudang', 'Checkout pakai marking', 'Input semua nomor resi', 'Tunggu barang tiba', 'Cek status di aplikasi', 'Repack, ukur, timbang', 'Info biaya lewat grup'];
+const KONS_RULES = ['Resi ke-11 dst 10 RMB/resi, maksimal 25', 'Wajib input resi di aplikasi', 'Resi tidak diinput tidak bisa komplain', 'Tarik ke gudang lain 250 RMB/10 resi'];
+const agree = `<div class="ta-card glass"><h3>Mengirim berarti setuju</h3><ul class="ticks"><li>Barang diterima gudang = siap repack dan kirim</li></ul><ul class="ticks no"><li>Tidak melayani return</li><li>Gudang tidak menghitung jumlah PCS</li></ul>
+        <div class="kgcbm"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></div>`;
+const BA = `<section class="sec">${H2('Alur')}<ol class="stepper">${STEPS.map((t) => `<li>${t}</li>`).join('')}</ol></section>
+  <section class="sec">${H2('Aturan')}<div class="ta"><div class="ta-card dark"><span class="tag tag-y">Konsolidasi gratis</span><div class="ta-price"><b>10 resi</b><span>/trip gratis</span></div><ul class="ticks" style="color:#E5E5E5">${KONS_RULES.map((r) => `<li>${r}</li>`).join('')}</ul><span class="small" style="color:#A3A3A3">Berlaku untuk kirim laut. Tidak bisa ball press.</span></div>
+      ${agree}</div></section>`;
+const BB = `<section class="sec">${H2('Alur')}<div class="groups">${[['Daftar', 'Chat admin, dapat marking dan alamat gudang'], ['Belanja', 'Checkout pakai marking, lalu input semua resi'], ['Di gudang', 'Barang tiba, di-scan, direpack, ditimbang'], ['Kirim', 'By KG atau CBM, biaya diinfo lewat grup']].map(([t, d], i) => `<div class="group glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
+  <section class="sec">${H2('Aturan')}<div class="three">
+      <div class="three-col glass"><span class="tag" style="background:rgba(21,128,61,.12);color:var(--green)">Gratis</span><b>10 resi per trip</b><span>Repack dan penyatuan barang</span></div>
+      <div class="three-col glass"><span class="tag tag-y">Berbayar</span><b>10 RMB/resi</b><span>Resi ke-11 dst, maksimal 25</span><b>250 RMB/10 resi</b><span>Tarik ke gudang lain</span></div>
+      <div class="three-col glass"><span class="tag" style="background:rgba(185,28,28,.1);color:var(--red)">Tidak bisa</span><b>Return</b><b>Hitung jumlah PCS</b><b>Komplain resi yang tidak diinput</b></div>
+    </div><div class="kgcbm wide"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></section>`;
+const BC = `<section class="sec" id="alur">${H2('Alur dan aturan')}<div class="tb"><div class="card glass"><ol class="steps tight">${STEPS.map((t) => `<li><b>${t}</b></li>`).join('')}</ol></div>
+    <div class="stats"><div class="stat" style="background:var(--yellow)"><b>10</b><span>resi per trip gratis</span></div><div class="stat glass"><b>25</b><span>resi maksimal per trip</span></div><div class="stat glass"><b>10 RMB</b><span>per resi, mulai resi ke-11</span></div><div class="stat dark"><b style="color:#fff">250 RMB</b><span style="color:#D4D4D4">per 10 resi kalau tarik ke gudang lain</span></div>
+      <div class="note note-r" style="grid-column:1/-1">Tidak ada return, gudang tidak menghitung PCS, dan resi yang tidak diinput tidak bisa dikomplain. Barang campur wajib by KG.</div></div></div></section>`;
+
+const JASA = [
+  { k: 'rmb', t: 'Tukar RMB', price: 'Kurs harian', unit: '', items: ['Untuk bayar supplier', 'Transfer cukup pakai Rupiah'], dark: true },
+  { k: 'guide', t: 'Guide ke China', price: '800 yuan', unit: '/hari', items: ['Guangzhou, 8 jam', 'Luar Guangzhou 1.000 yuan (24 jam)', 'Maksimal 3 orang'] },
+  { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'] },
+  { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'] },
+];
+const rmbBtn = `<a class="btn btn-y btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
+const jasaInfo = `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
+const jasaDetail = `<div style="display:grid;gap:10px">
+      <details class="glass"><summary>Yang dibantu guide</summary><p>Ke pasar stock atau tujuan Anda, cari pabrik dan janji temu, itinerary, booking hotel dan tiket kereta, urusan sehari-hari, cara bayar dan kirim barang. Gratis daftar pasar, supplier, ekspedisi murah, dan mekanisme impor.</p></details>
+      <details class="glass"><summary>Teknis VC belanja dan QC</summary><p>Video call di pasar, cari supplier dan tawar harga, foto dan video barang. QC: kunjungan ke toko, gudang, atau pabrik, cek fisik dan kemasan sesuai poin yang Anda kirim, hasil lewat foto, video, atau video call.</p></details>
+      <details class="glass"><summary>Biaya yang ditanggung tamu</summary><p>Di Guangzhou: makan dan transport tamu serta guide. Luar Guangzhou: tiket dan hotel guide.</p></details>
+    </div>`;
+const JA = `<section class="sec" id="harga">${H2('Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3><div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div><ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
+  <section class="sec" id="detail">${H2('Detail')}${jasaDetail}</section>`;
+const JB = `<section class="sec">${H2('Layanan dan harga')}<div class="jt">${JASA.map((j, i) => `<input type="radio" name="jt" id="jt-${j.k}"${i === 1 ? ' checked' : ''}>`).join('')}
+    <div class="jt-tabs glass">${JASA.map((j) => `<label for="jt-${j.k}">${j.t}</label>`).join('')}</div>
+    ${JASA.map((j) => `<div class="jt-panel jt-${j.k} card glass"><div class="tc-big"><b>${j.price}</b><span>${j.unit}</span></div><div class="tc-facts">${j.items.map((x) => `<span>${x}</span>`).join('')}${j.k === 'rmb' ? rmbBtn : ''}</div></div>`).join('')}</div>${jasaInfo}</section>
+  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
+const JC = `<section class="sec"><div class="final dark"><div style="display:grid;gap:6px"><span class="eyebrow" style="color:var(--yellow)">Tukar RMB</span><h2 style="color:#fff">Kurs update setiap hari</h2></div>${rmbBtn}</div></section>
+  <section class="sec">${H2('Daftar harga')}<div class="card glass"><div class="plist">${[['Guide di Guangzhou', '800 yuan', '/hari · 8 jam · maks 3 orang'], ['Guide luar Guangzhou', '1.000 yuan', '/hari · 24 jam'], ['VC belanja dan QC', '800 yuan', '/hari'], ['Overtime', '100 yuan', '/jam'], ['Checkout 1688/Taobao', '450 RMB', '/checkout · berlaku 2 hari'], ['Jemput bandara pagi–siang', '350 yuan', ''], ['Jemput bandara malam', '600 yuan', ''], ['DP booking', 'Rp 2.000.000', 'minimal H-1']].map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div></div></section>
+  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
 // ---------- 1. kirim pakaian ----------
 const s1 = svc('kirim-pakaian');
 const p1 = layout({
@@ -238,21 +289,7 @@ const p2 = layout({
   <figure class="hero-img"><img src="/img/kirim-udara-1200.webp" srcset="/img/kirim-udara-720.webp 720w, /img/kirim-udara-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Palet barang campuran di depan pesawat kargo" width="1200" height="800"></figure>
   </section>
   <nav class="subnav" aria-label="Isi halaman"><a href="#tarif">Tarif</a><a href="#udara">Aturan udara</a><a href="#hitung">Hitung ongkir</a><a href="#pickup">Pick up</a><a href="#syarat">Syarat</a></nav>
-  <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2><p>Harga sudah bersih sampai tujuan yang tertulis di setiap tabel.</p></div>
-    <div class="grid-2">
-      ${priceCard('Udara', AIR, 'kg', 'Bisa packing gabung. Bersih sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta. Minimal 3 kg.', 'ETA 7–14 hari')}
-      ${priceCard('Laut per CBM', CBM_OTHER, 'CBM', 'Bersih sampai Jakarta. Minimal 0,3 CBM per sekali masuk gudang.', 'ETA 4–7 minggu')}
-    </div></section>
-  <section class="sec" id="udara"><div class="sec-head"><h2>Aturan kirim udara</h2><p>Gudang udara memproses ratusan resi setiap hari dengan sistem antrian. Aturan ini supaya barang tidak tercecer.</p></div>
-    <div class="card glass"><ol class="steps">
-      <li><div><b>Hanya barang siap kirim</b><span>Tidak ada repack, tidak bongkar, dan tidak menunggu barang lain.</span></div></li>
-      <li><div><b>1 kali masuk gudang = 1 resi</b><span>Setiap kiriman yang masuk gudang udara dihitung satu resi.</span></div></li>
-      <li><div><b>Minta penjual memadatkan packing</b><span>Buang kardus yang tidak perlu supaya tidak terkena berat volume.</span></div></li>
-      <li><div><b>Tidak setuju hitungan? Dua pilihan</b><span>Barang di-return, atau tetap dijalankan.</span></div></li>
-      <li><div><b>Biaya return 50 RMB per resi</b><span>Ditambah ongkir ke alamat tujuan return.</span></div></li>
-      <li><div><b>Barang wajib diberi marking</b><span>Barang tanpa marking yang hilang bukan tanggung jawab APL.</span></div></li>
-    </ol></div></section>
-  ${calcSection('lain')}
+  ${UB}
   ${pickupSection}
   ${skSection()}`,
   dock: contactBtn('rizal', s2.ask),
@@ -273,37 +310,8 @@ const p3 = layout({
   </div>
   <figure class="hero-img"><img src="/img/belanja-online-1200.webp" srcset="/img/belanja-online-720.webp 720w, /img/belanja-online-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Paket belanja online digabung dalam satu kardus besar" width="1200" height="800"></figure>
   </section>
-  <nav class="subnav" aria-label="Isi halaman"><a href="#alur">Alur</a><a href="#aturan">Aturan</a><a href="#kirim">Cara kirim</a><a href="#faq">Tanya jawab</a></nav>
-  <section class="sec" id="alur"><div class="sec-head"><h2>Alur konsolidasi</h2></div>
-    <div class="card glass"><ol class="steps">
-      <li><div><b>Hubungi admin</b><span>Lewat WhatsApp admin APL.</span></div></li>
-      <li><div><b>Buat marking</b><span>Admin membuatkan akun, kode marking (misalnya APL/BUDI), dan memberi alamat gudang.</span></div></li>
-      <li><div><b>Isi alamat dan marking saat checkout</b><span>Marking ditulis di akhir alamat gudang, sesuai petunjuk.</span></div></li>
-      <li><div><b>Input semua nomor resi</b><span>Setelah belanja, salin dan tempel nomor resi di aplikasi. Wajib.</span></div></li>
-      <li><div><b>Tunggu barang tiba di gudang</b><span>Status resi berubah dari Menunggu jadi Diterima saat paket di-scan gudang.</span></div></li>
-      <li><div><b>Cek status di aplikasi</b><span>Kalau semua resi sudah Diterima (barang lengkap), barang mulai direpack.</span></div></li>
-      <li><div><b>Repack, ukur, dan timbang</b><span>Hasilnya (kardus, berat, volume, foto) muncul di aplikasi, lalu barang dikirim by KG atau CBM.</span></div></li>
-      <li><div><b>Info biaya lewat grup</b><span>Tagihan, pembayaran, dan pengiriman diinformasikan lewat grup WhatsApp.</span></div></li>
-    </ol></div></section>
-  <section class="sec" id="aturan"><div class="sec-head"><h2>Aturan konsolidasi</h2><p>Berlaku untuk kirim laut (KG/CBM). Gudang bantu repack dan menyatukan barang, tidak bisa ball press. 1 trip = semua resi yang digabung dalam satu kiriman.</p></div>
-    <div class="grid-2">
-      <div class="card dark"><ol class="steps">
-        <li><div><b>Maksimal 10 resi per trip, gratis</b></div></li>
-        <li><div><b>Resi ke-11 dan seterusnya 10 RMB per resi</b><span>Maksimal 25 resi dalam 1 trip.</span></div></li>
-        <li><div><b>Wajib input resi di aplikasi</b><span>Setelah belanja, langsung masukkan nomor resinya.</span></div></li>
-        <li><div><b>Resi yang tidak diinput tidak bisa dikomplain</b></div></li>
-        <li><div><b>Hanya untuk kirim via APL (KG/CBM)</b><span>Kalau setelah konsolidasi dan hitung ongkir tidak setuju lalu ingin menarik barang ke gudang lain, biayanya 250 RMB per 10 resi.</span></div></li>
-      </ol></div>
-      <div class="card glass"><h3>Mengirim berarti setuju</h3><ul class="ticks">
-        <li>Barang diterima di gudang berarti siap repack dan kirim.</li></ul><ul class="ticks no">
-        <li>Tidak melayani return.</li><li>Gudang tidak membuka dan menghitung jumlah PCS barang.</li></ul>
-        <div class="note note-r">Pastikan barang sudah sesuai sebelum dikirim penjual ke gudang. Dengan mengirim barang ke gudang APL, Anda dianggap sudah membaca, memahami, dan menyetujui seluruh ketentuan konsolidasi.</div></div>
-    </div></section>
-  <section class="sec" id="kirim"><div class="sec-head"><h2>Dikirim by KG atau CBM?</h2></div>
-    <div class="grid-2">
-      <div class="card glass"><h3>Barang campur → wajib by KG</h3><p class="muted">Baju, sepatu, tas, aksesoris, dan lainnya dalam satu kiriman. Tarif di halaman <a href="/kirim-pakaian/">Kirim pakaian</a>.</p></div>
-      <div class="card glass"><h3>Satu kategori → boleh by CBM</h3><p class="muted">Kalau isinya satu jenis barang saja. Tarif per CBM ada di <a href="/kirim-pakaian/#tarif">Kirim pakaian</a> dan <a href="/kirim-udara/#tarif">Kirim udara dan barang lain</a>.</p></div>
-    </div></section>
+  <nav class="subnav" aria-label="Isi halaman"><a href="#alur">Alur dan aturan</a><a href="#faq">Tanya jawab</a></nav>
+  ${BC}
   <section class="sec" id="faq"><div class="sec-head"><h2>Tanya jawab</h2></div>
     <div style="display:grid;gap:10px">
       <details class="glass"><summary>Apa itu marking?</summary><p>Kode untuk setiap customer, misalnya APL/BUDI. Marking ditulis di akhir alamat gudang saat checkout, supaya paket dikenali begitu tiba di Guangzhou.</p></details>
@@ -329,61 +337,9 @@ const p4 = layout({
   </div>
   <figure class="hero-img"><img src="/img/jasa-china-1200.webp" srcset="/img/jasa-china-720.webp 720w, /img/jasa-china-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Video call dengan supplier dan pengecekan barang di China" width="1200" height="800"></figure>
   </section>
-  <nav class="subnav" aria-label="Isi halaman"><a href="#rmb">Tukar RMB</a><a href="#guide">Guide ke China</a><a href="#vc">VC belanja dan QC</a><a href="#checkout">Jasa checkout</a><a href="#booking">Booking</a></nav>
+  <nav class="subnav" aria-label="Isi halaman"><a href="#harga">Layanan dan harga</a><a href="#detail">Detail</a><a href="#booking">Booking</a></nav>
 
-  <section class="sec" id="rmb"><div class="final dark">
-    <div style="display:grid;gap:6px;max-width:56ch"><span class="eyebrow" style="color:var(--yellow)">Tukar RMB</span><h2 style="color:#fff">Kurs berubah setiap hari</h2><p style="color:#D4D4D4">Untuk bayar supplier atau keperluan di China. Tanyakan kurs hari ini langsung ke admin. Pembayaran ke supplier juga bisa dibantu, Anda cukup transfer Rupiah.</p></div>
-    ${contactBtn('dicky', 'Halo admin APL, saya mau tanya kurs RMB hari ini.', 'btn btn-y')}
-  </div></section>
-
-  <section class="sec" id="fee"><div class="sec-head"><h2>Fee guide, VC, dan QC</h2><p>Satu fee untuk maksimal 3 orang.</p></div>
-    <div class="grid">
-      <div class="card glass"><span class="tag">Dalam Guangzhou</span><b class="head" style="font-size:30px">800 yuan<small class="muted" style="font:500 15px Inter"> /hari</small></b><span class="muted">8 jam, dihitung dari mulai jalan.</span></div>
-      <div class="card glass"><span class="tag">Luar Guangzhou</span><b class="head" style="font-size:30px">1.000 yuan<small class="muted" style="font:500 15px Inter"> /hari</small></b><span class="muted">24 jam penuh bersama tamu. Belum termasuk transportasi dan akomodasi guide.</span></div>
-      <div class="card glass"><span class="tag">Overtime</span><b class="head" style="font-size:30px">100 yuan<small class="muted" style="font:500 15px Inter"> /jam</small></b><span class="muted">Dibayar langsung ke guide di hari yang sama.</span></div>
-    </div></section>
-
-  <section class="sec" id="guide"><div class="sec-head"><h2>Guide ke China</h2><p>Ditemani tim APL selama di China, dari pasar grosir sampai pabrik.</p></div>
-    <div class="grid-2">
-      <div class="card glass"><h3>Yang dibantu guide</h3><ul class="ticks">
-        <li>Mengajak ke pasar stock, atau mengikuti tujuan Anda kalau sudah ada.</li>
-        <li>Mencari pabrik dan membuat janji temu setelah DP dan booking tanggal.</li>
-        <li>Menyusun itinerary, booking hotel dan tiket kereta. Anda cukup bayar Rupiah.</li>
-        <li>Urusan sehari-hari: makan, wisata, belanja, jadwal perjalanan.</li>
-        <li>Cara bayar dan kirim barang, termasuk belanja lagi dari Indonesia setelah pulang.</li>
-        <li>Gratis: daftar pasar, supplier murah, ekspedisi murah, dan mekanisme impor.</li></ul></div>
-      <div class="card glass"><h3>Biaya yang ditanggung tamu</h3><ul class="ticks">
-        <li>Di Guangzhou: makan dan transport tamu serta guide.</li>
-        <li>Ke luar Guangzhou: tiket dan hotel guide.</li></ul>
-        <h3 style="margin-top:6px">Jemput di bandara</h3>
-        <div class="price"><div><span>Landing pagi sampai siang</span><b>350 yuan</b></div><div><span>Landing malam</span><b>600 yuan</b></div></div>
-        <span class="small muted">Sudah termasuk taxi guide dan taxi dari bandara ke hotel. Malam hari tidak ada transportasi umum dan bandara sekitar 1 jam dari kami. Dibayar langsung ke guide di hari yang sama.</span></div>
-    </div></section>
-
-  <section class="sec" id="vc"><div class="sec-head"><h2>Belanja lewat video call dan QC</h2><p>Tidak perlu datang ke China. Tim APL ke pasar atau supplier, Anda ikut lewat video call.</p></div>
-    <div class="grid-2">
-      <div class="card glass"><h3>Belanja lewat video call</h3><ul class="ticks">
-        <li>Pendampingan via video call di pasar.</li>
-        <li>Cari supplier dan negosiasi harga langsung di lokasi.</li>
-        <li>Foto dan video detail barang sesuai permintaan.</li>
-        <li>Harga barang langsung dari seller, biaya belanja ditanggung klien.</li>
-        <li>Pembayaran ke supplier bisa dibantu (transfer Rupiah), opsional.</li></ul></div>
-      <div class="card glass"><h3>Cek barang (QC) dan visit</h3><ul class="ticks">
-        <li>Kunjungan ke toko, gudang, atau pabrik sesuai jadwal dan lokasi yang disepakati.</li>
-        <li>Sebelumnya Anda kirim detail pesanan dan poin cek: jenis, jumlah, warna, ukuran, spesifikasi.</li>
-        <li>Cek kondisi fisik, kesesuaian dengan pesanan, dan kemasan, sesuai akses dari supplier.</li>
-        <li>Hasil cek dikirim lewat foto, video, atau video call.</li>
-        <li>Kalau ada yang tidak sesuai atau rusak, tim APL melapor dan membantu komunikasi dengan supplier.</li></ul>
-        <span class="small muted">Keputusan terima, perbaikan, atau ganti barang tetap dari Anda dan kesepakatan dengan supplier. Pengecekan bersifat visual. Uji teknis atau laboratorium perlu dibicarakan dulu.</span></div>
-    </div></section>
-
-  <section class="sec" id="checkout"><div class="sec-head"><h2>Jasa checkout 1688 dan Taobao</h2><p>Untuk yang belum punya akun atau cara bayar di marketplace China.</p></div>
-    <div class="grid-2">
-      <div class="card dark"><span class="tag tag-y" style="justify-self:start">Fee layanan</span><b class="head" style="font-size:34px;color:#fff">450 RMB<small style="font:500 15px Inter;color:#A3A3A3"> /checkout</small></b>
-        <ul class="ticks" style="color:#E5E5E5"><li>Bebas jumlah barang dan bebas toko dalam 1 kali checkout.</li><li>Berlaku 2 hari sejak fee dibayar. Lewat dari itu fee hangus.</li><li>Kalau dikirim ke gudang APL, fee ini di luar jasa repacking.</li></ul></div>
-      <div class="card glass"><h3>Siapkan sebelum checkout</h3><ul class="ticks"><li>Link produk atau foto barang.</li><li>Detail produk: varian, ukuran, warna.</li><li>Jumlah barang yang dibeli.</li></ul>
-        <div class="note note-r">Setelah checkout, pesanan tidak bisa direvisi, dibatalkan, atau direfund. Data yang terlambat atau perubahan setelah checkout dihitung transaksi baru.</div></div>
-    </div></section>
+  ${JA}
 
   <section class="sec" id="booking"><div class="sec-head"><h2>Cara booking</h2></div>
     <div class="card glass"><ol class="steps">
@@ -460,57 +416,6 @@ Object.assign(OPSI, {
   tc: { name: 'Tarif opsi C — tab per kg / per CBM', html: TC },
 });
 
-// ---------- opsi: Kirim udara, Gabung paket, Jasa di China ----------
-const H2 = (t) => `<div class="sec-head"><h2>${t}</h2></div>`;
-const AIR_RULES = [['Barang siap kirim', 'Tanpa repack dan bongkar'], ['1 kali masuk gudang = 1 resi', 'Dihitung per kedatangan'], ['Padatkan packing', 'Supaya tidak kena berat volume'], ['Tidak setuju hitungan', 'Return atau tetap dijalankan'], ['Return 50 RMB/resi', 'Ditambah ongkir ke alamat'], ['Wajib marking', 'Tanpa marking, hilang bukan tanggung jawab APL']];
-const udaraCards = (extraUdara = '') => `<div class="ta">${bigCard({ tag: 'Perlu cepat', title: 'Udara', price: 'Rp 220.000', unit: 'kg', from: false, ticks: ['3–200 kg, minimal 3 kg', 'Sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta', '7–14 hari'], extra: extraUdara })}
-      ${bigCard({ dark: true, tag: 'Barang non pakaian', title: 'Laut per CBM', price: 'Rp 6,2 jt', unit: 'CBM', rows: [['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas ringan (tas)', 'Rp 6.600.000'], ['Lartas berat (makanan)', 'Rp 7.600.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']], foot: 'Bersih sampai Jakarta, minimal 0,3 CBM, 4–7 minggu' })}</div>`;
-const udaraCalc = `<section class="sec">${H2('Hitung ongkir')}${calcCard('lain', 'glass calc-row')}</section>`;
-const UA = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
-  <section class="sec">${H2('Aturan kirim udara')}<div class="tiles">${AIR_RULES.map(([t, d], i) => `<div class="tile glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>${udaraCalc}`;
-const UB = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
-  <section class="sec"><div class="strip dark"><div><span class="eyebrow" style="color:var(--yellow)">Sebelum kirim udara</span><h3 style="color:#fff;font-size:24px;margin-top:4px">6 aturan gudang udara</h3></div><ul class="ticks strip-list">${AIR_RULES.map(([t]) => `<li>${t}</li>`).join('')}</ul></div></section>${udaraCalc}`;
-const UC = `<section class="sec">${H2('Tarif')}${udaraCards(`<div class="in-rules"><b>Aturan udara</b>${AIR_RULES.map(([t, d], i) => `<span><i>${i + 1}</i>${t}<small>${d}</small></span>`).join('')}</div>`)}</section>${udaraCalc}`;
-
-const STEPS = ['Chat admin', 'Dapat marking dan alamat gudang', 'Checkout pakai marking', 'Input semua nomor resi', 'Tunggu barang tiba', 'Cek status di aplikasi', 'Repack, ukur, timbang', 'Info biaya lewat grup'];
-const KONS_RULES = ['Resi ke-11 dst 10 RMB/resi, maksimal 25', 'Wajib input resi di aplikasi', 'Resi tidak diinput tidak bisa komplain', 'Tarik ke gudang lain 250 RMB/10 resi'];
-const agree = `<div class="ta-card glass"><h3>Mengirim berarti setuju</h3><ul class="ticks"><li>Barang diterima gudang = siap repack dan kirim</li></ul><ul class="ticks no"><li>Tidak melayani return</li><li>Gudang tidak menghitung jumlah PCS</li></ul>
-        <div class="kgcbm"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></div>`;
-const BA = `<section class="sec">${H2('Alur')}<ol class="stepper">${STEPS.map((t) => `<li>${t}</li>`).join('')}</ol></section>
-  <section class="sec">${H2('Aturan')}<div class="ta"><div class="ta-card dark"><span class="tag tag-y">Konsolidasi gratis</span><div class="ta-price"><b>10 resi</b><span>/trip gratis</span></div><ul class="ticks" style="color:#E5E5E5">${KONS_RULES.map((r) => `<li>${r}</li>`).join('')}</ul><span class="small" style="color:#A3A3A3">Berlaku untuk kirim laut. Tidak bisa ball press.</span></div>
-      ${agree}</div></section>`;
-const BB = `<section class="sec">${H2('Alur')}<div class="groups">${[['Daftar', 'Chat admin, dapat marking dan alamat gudang'], ['Belanja', 'Checkout pakai marking, lalu input semua resi'], ['Di gudang', 'Barang tiba, di-scan, direpack, ditimbang'], ['Kirim', 'By KG atau CBM, biaya diinfo lewat grup']].map(([t, d], i) => `<div class="group glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
-  <section class="sec">${H2('Aturan')}<div class="three">
-      <div class="three-col glass"><span class="tag" style="background:rgba(21,128,61,.12);color:var(--green)">Gratis</span><b>10 resi per trip</b><span>Repack dan penyatuan barang</span></div>
-      <div class="three-col glass"><span class="tag tag-y">Berbayar</span><b>10 RMB/resi</b><span>Resi ke-11 dst, maksimal 25</span><b>250 RMB/10 resi</b><span>Tarik ke gudang lain</span></div>
-      <div class="three-col glass"><span class="tag" style="background:rgba(185,28,28,.1);color:var(--red)">Tidak bisa</span><b>Return</b><b>Hitung jumlah PCS</b><b>Komplain resi yang tidak diinput</b></div>
-    </div><div class="kgcbm wide"><span><b>Barang campur</b>wajib by KG</span><span><b>Satu kategori</b>boleh by CBM</span></div></section>`;
-const BC = `<section class="sec">${H2('Alur dan aturan')}<div class="tb"><div class="card glass"><ol class="steps tight">${STEPS.map((t) => `<li><b>${t}</b></li>`).join('')}</ol></div>
-    <div class="stats"><div class="stat" style="background:var(--yellow)"><b>10</b><span>resi per trip gratis</span></div><div class="stat glass"><b>25</b><span>resi maksimal per trip</span></div><div class="stat glass"><b>10 RMB</b><span>per resi, mulai resi ke-11</span></div><div class="stat dark"><b style="color:#fff">250 RMB</b><span style="color:#D4D4D4">per 10 resi kalau tarik ke gudang lain</span></div>
-      <div class="note note-r" style="grid-column:1/-1">Tidak ada return, gudang tidak menghitung PCS, dan resi yang tidak diinput tidak bisa dikomplain. Barang campur wajib by KG.</div></div></div></section>`;
-
-const JASA = [
-  { k: 'rmb', t: 'Tukar RMB', price: 'Kurs harian', unit: '', items: ['Untuk bayar supplier', 'Transfer cukup pakai Rupiah'], dark: true },
-  { k: 'guide', t: 'Guide ke China', price: '800 yuan', unit: '/hari', items: ['Guangzhou, 8 jam', 'Luar Guangzhou 1.000 yuan (24 jam)', 'Maksimal 3 orang'] },
-  { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'] },
-  { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'] },
-];
-const rmbBtn = `<a class="btn btn-y btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
-const jasaInfo = `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
-const jasaDetail = `<div style="display:grid;gap:10px">
-      <details class="glass"><summary>Yang dibantu guide</summary><p>Ke pasar stock atau tujuan Anda, cari pabrik dan janji temu, itinerary, booking hotel dan tiket kereta, urusan sehari-hari, cara bayar dan kirim barang. Gratis daftar pasar, supplier, ekspedisi murah, dan mekanisme impor.</p></details>
-      <details class="glass"><summary>Teknis VC belanja dan QC</summary><p>Video call di pasar, cari supplier dan tawar harga, foto dan video barang. QC: kunjungan ke toko, gudang, atau pabrik, cek fisik dan kemasan sesuai poin yang Anda kirim, hasil lewat foto, video, atau video call.</p></details>
-      <details class="glass"><summary>Biaya yang ditanggung tamu</summary><p>Di Guangzhou: makan dan transport tamu serta guide. Luar Guangzhou: tiket dan hotel guide.</p></details>
-    </div>`;
-const JA = `<section class="sec">${H2('Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3><div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div><ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
-  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
-const JB = `<section class="sec">${H2('Layanan dan harga')}<div class="jt">${JASA.map((j, i) => `<input type="radio" name="jt" id="jt-${j.k}"${i === 1 ? ' checked' : ''}>`).join('')}
-    <div class="jt-tabs glass">${JASA.map((j) => `<label for="jt-${j.k}">${j.t}</label>`).join('')}</div>
-    ${JASA.map((j) => `<div class="jt-panel jt-${j.k} card glass"><div class="tc-big"><b>${j.price}</b><span>${j.unit}</span></div><div class="tc-facts">${j.items.map((x) => `<span>${x}</span>`).join('')}${j.k === 'rmb' ? rmbBtn : ''}</div></div>`).join('')}</div>${jasaInfo}</section>
-  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
-const JC = `<section class="sec"><div class="final dark"><div style="display:grid;gap:6px"><span class="eyebrow" style="color:var(--yellow)">Tukar RMB</span><h2 style="color:#fff">Kurs update setiap hari</h2></div>${rmbBtn}</div></section>
-  <section class="sec">${H2('Daftar harga')}<div class="card glass"><div class="plist">${[['Guide di Guangzhou', '800 yuan', '/hari · 8 jam · maks 3 orang'], ['Guide luar Guangzhou', '1.000 yuan', '/hari · 24 jam'], ['VC belanja dan QC', '800 yuan', '/hari'], ['Overtime', '100 yuan', '/jam'], ['Checkout 1688/Taobao', '450 RMB', '/checkout · berlaku 2 hari'], ['Jemput bandara pagi–siang', '350 yuan', ''], ['Jemput bandara malam', '600 yuan', ''], ['DP booking', 'Rp 2.000.000', 'minimal H-1']].map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div></div></section>
-  <section class="sec">${H2('Detail')}${jasaDetail}</section>`;
 Object.assign(OPSI, {
   ua: { name: 'Kirim udara opsi A — aturan kotak', html: UA }, ub: { name: 'Kirim udara opsi B — aturan satu kartu', html: UB }, uc: { name: 'Kirim udara opsi C — aturan di kartu udara', html: UC },
   ba: { name: 'Gabung paket opsi A — stepper', html: BA }, bb: { name: 'Gabung paket opsi B — 4 tahap', html: BB }, bc: { name: 'Gabung paket opsi C — angka penting', html: BC },
