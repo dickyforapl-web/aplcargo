@@ -446,6 +446,30 @@ Object.assign(OPSI, {
   ja: { name: 'Jasa di China opsi A — kartu harga', html: JA }, jb: { name: 'Jasa di China opsi B — tab', html: JB }, jc: { name: 'Jasa di China opsi C — daftar harga', html: JC },
 });
 
+// opsi hook beranda
+const destLine = `<span class="dest-line"><span class="dest-words">${loop.map((d) => `<span>${d.name}.</span>`).join('')}</span></span>`;
+const hookBtns = `<div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>`;
+const hookWrap = (inner, v = '') => `<section class="hero hero-split hero-home hook ${v}"><div class="hero-text">${inner}</div>${heroSlides}</section>`;
+const HA = hookWrap(`
+    <span class="eyebrow" style="color:#525252">Jasa impor dari China</span>
+    <h1>Impor dari China tanpa ribet,<br>sampai ke ${destLine}</h1>
+    <p class="lead">Dari cari barang, cek kualitas, sampai kirim ke alamat Anda. Cukup satu admin untuk semua urusan.</p>
+    ${hookBtns}
+    <ul class="hook-proof"><li><b>Gudang di Guangzhou</b><span>Barang dikumpulkan dan dicek</span></li><li><b>Tarif jelas</b><span>Per kg atau per CBM</span></li><li><b>Cek status dari HP</b><span>Lewat aplikasi APL</span></li></ul>`, 'hook-a');
+const HB = hookWrap(`
+    <span class="eyebrow" style="color:#525252">Untuk pebisnis, reseller, dan pembeli online</span>
+    <h1>Anda belanja di China. Kami kirim sampai ke ${destLine}</h1>
+    <ol class="hook-steps"><li><b>Belanja</b><span>Di supplier, pasar, Taobao, atau 1688</span></li><li><b>Masuk gudang APL</b><span>Dikumpulkan dan dicek di Guangzhou</span></li><li><b>Dikirim</b><span>Lewat laut atau udara ke negara Anda</span></li></ol>
+    ${hookBtns}`);
+const HC = hookWrap(`
+    <span class="eyebrow" style="color:#525252">APL Cargo · Impor dari China</span>
+    <h1>Barang dari China, sampai ke ${destLine}</h1>
+    <p class="lead">Kirim laut atau udara, gabung paket belanja online, dan urusan di China. Semua lewat satu admin.</p>
+    <div class="hook-stats"><span><b>Rp 70.000</b>mulai per kg, laut</span><span><b>7–14 hari</b>kirim udara</span><span><b>10 resi</b>gratis gabung paket per trip</span><span><b>6 wilayah</b>tujuan pengiriman</span></div>
+    ${hookBtns}`);
+Object.assign(OPSI, {
+  ha: { name: 'Hook beranda opsi A — tanpa ribet + 3 alasan', html: HA }, hb: { name: 'Hook beranda opsi B — Anda belanja, kami kirim + 3 langkah', html: HB }, hc: { name: 'Hook beranda opsi C — angka penting', html: HC },
+});
 if (process.env.OPSI) {
   for (const [k, o] of Object.entries(OPSI)) {
     const f = join(OUT, '_opsi', k, 'index.html');
