@@ -599,7 +599,8 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .rh-side .lead { font-size: 13.5px; line-height: 1.45; }
   .rhero .actions .btn { padding: 11px 15px; font-size: 14px; }
   .rscroll { margin: 0 -14px; padding: 22px 14px 18px; }
-  .rmap { width: 640px; }
+  .rscroll { overflow: hidden; }
+  .rmap { width: 140%; transition: transform .8s ease; }
   .rchips { display: none; }
   .rinfo .ri { padding: 10px 12px; border-radius: 14px; }
   .ri-route { font-size: 10px; }
@@ -607,3 +608,5 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .ri-note { font-size: 12px; }
   .ri-btn { padding: 8px 11px; font-size: 12px; }
 }
+.rmap > img { opacity: .26; }
+@media (max-width: 860px) { .rmap > img { opacity: .4; } }

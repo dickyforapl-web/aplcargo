@@ -208,7 +208,16 @@ const routeCss = `@keyframes rtOn{0%{stroke:var(--rt-on);stroke-width:3.4;stroke
     const t = `${CYC}s step-end ${i * STEP}s infinite`;
     return `#${RID}-${r.k}:checked~.rbg .bg-${r.k}{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:3.4;stroke-dasharray:none}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .plane{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .dst{fill:var(--rt-on)}#${RID}-${r.k}:checked~.rbox label[for=${RID}-${r.k}]{background:var(--rt-on);color:#fff;border-color:transparent}#${RID}-${r.k}:checked~.rbox .ri-${r.k}{display:grid}`
       + `${AUTO} .rt-${r.k} .arc{animation:rt-flow 1.1s linear infinite,rtOn ${t}}${AUTO} .rt-${r.k} .plane{animation:rtShow ${t}}${AUTO} .rt-${r.k} .dst{animation:rtDst ${t}}${AUTO} label[for=${RID}-${r.k}]{animation:rtLab ${t}}${AUTO} .ri-${r.k}{animation:rtVis ${t}}${AUTO} .bg-${r.k}{animation:rtBg ${CYC}s linear ${i * STEP}s infinite}`;
-  }).join('');
+  }).join('')
+  + (() => { // HP: peta lebih lebar dari layar, digeser supaya rute aktif terlihat
+    const W = 1.4, v = 1 / W, ox = ORIGIN[0] / MAP.w;
+    const tx = DEST.map((r) => { const mid = (ox + xy(r.ll)[0] / MAP.w) / 2; return -Math.min(Math.max(mid - v / 2, 0), 1 - v) * 100; });
+    let k = '';
+    tx.forEach((t, i) => { const a = (i / NN) * 100, b = ((i + 1) / NN) * 100 - 100 / NN * 0.22; k += `${a.toFixed(2)}%,${b.toFixed(2)}%{transform:translateX(${t.toFixed(2)}%)}`; });
+    k += `100%{transform:translateX(${tx[0].toFixed(2)}%)}`;
+    return `@keyframes rtPan{${k}}@media (max-width:860px){${AUTO} .rmap{animation:rtPan ${CYC}s ease-in-out infinite}`
+      + DEST.map((r, i) => `#${RID}-${r.k}:checked~.rbox .rmap{transform:translateX(${tx[i].toFixed(2)}%)}`).join('') + '}';
+  })();
 const routeHero = `<style>${routeCss}</style>
   <section class="hero rhero" data-routes>
     ${DEST.map((r) => `<input type="radio" name="${RID}" id="${RID}-${r.k}">`).join('')}
