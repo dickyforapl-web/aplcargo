@@ -470,6 +470,54 @@ const HC = hookWrap(`
 Object.assign(OPSI, {
   ha: { name: 'Hook beranda opsi A — tanpa ribet + 3 alasan', html: HA }, hb: { name: 'Hook beranda opsi B — Anda belanja, kami kirim + 3 langkah', html: HB }, hc: { name: 'Hook beranda opsi C — angka penting', html: HC },
 });
+// ---------- peta rute interaktif (opsi) ----------
+const MAP = { lon0: -12, lat0: 62, k: 1000 / 162, w: 1000, h: 469 };
+const xy = (lon, lat) => [(lon - MAP.lon0) * MAP.k, (MAP.lat0 - lat) * MAP.k];
+const ORIGIN = xy(113.3, 23.1); // Guangzhou
+const ROUTES = [
+  { k: 'indonesia', name: 'Indonesia', at: xy(106.8, -6.2), lab: 'r', info: 'Laut mulai Rp 70.000/kg · udara 7–14 hari', link: ['Lihat layanan', '#layanan'] },
+  { k: 'qatar', name: 'Qatar', at: xy(51.5, 25.3), lab: 'b' },
+  { k: 'asia-tenggara', name: 'Asia Tenggara', at: xy(100.5, 13.7), lab: 'l' },
+  { k: 'korea', name: 'Korea Selatan', at: xy(127.5, 36.5), lab: 't' },
+  { k: 'taiwan', name: 'Taiwan', at: xy(121.4, 24.6), lab: 'r' },
+  { k: 'eropa', name: 'Eropa', at: xy(5, 51), lab: 'b' },
+];
+const arcD = ([x0, y0], [x1, y1]) => {
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  const bend = Math.max(28, len * 0.32), nx = dy / len, ny = -dx / len, sgn = ny < 0 ? 1 : -1; // selalu melengkung ke atas
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${(mx + nx * bend * sgn).toFixed(1)} ${(my + ny * bend * sgn).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+};
+const pct = ([x, y]) => `left:${(x / MAP.w * 100).toFixed(2)}%;top:${(y / MAP.h * 100).toFixed(2)}%`;
+const routeHero = (v) => {
+  const id = `r${v}`;
+  const css = ROUTES.map((r) => `#${id}-${r.k}:checked~.rmap .rt-${r.k}{opacity:1}#${id}-${r.k}:checked~.rmap .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:4;stroke-dasharray:none}#${id}-${r.k}:checked~.rmap .rt-${r.k} .mover{opacity:1}#${id}-${r.k}:checked~.rmap label[for=${id}-${r.k}],#${id}-${r.k}:checked~.rchips label[for=${id}-${r.k}]{background:var(--rt-on);color:var(--rt-on-ink);border-color:transparent}#${id}-${r.k}:checked~.rinfo .ri-${r.k}{display:grid}`).join('');
+  return `<style>${css}</style>
+  <section class="hero rhero rhero-${v}"><div class="rh-text">
+    <span class="eyebrow">APL Cargo · Import &amp; Export</span>
+    <h1>Kirim barang dari China ke <em>berbagai negara.</em></h1>
+    <p class="lead">Lewat laut atau udara, langsung dari gudang kami di Guangzhou. Pilih negara untuk melihat rutenya.</p>
+    ${hookBtns}
+  </div>
+  <div class="rbox" data-routes>
+    ${ROUTES.map((r, i) => `<input type="radio" name="${id}" id="${id}-${r.k}"${i === 0 ? ' checked' : ''}>`).join('')}
+    <div class="rmap">
+      <img src="/img/map-dots.svg" alt="" width="1000" height="469">
+      <svg viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true">
+        ${ROUTES.map((r) => { const d = arcD(ORIGIN, r.at); return `<g class="rt rt-${r.k}"><path class="arc" d="${d}"/><circle class="mover" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="${d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle><circle class="dst" cx="${r.at[0].toFixed(1)}" cy="${r.at[1].toFixed(1)}" r="6"/></g>`; }).join('')}
+        <circle class="org-pulse" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="8"/><circle class="org" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="7"/>
+      </svg>
+      <span class="rlab rlab-org" style="${pct(ORIGIN)}">Guangzhou</span>
+      ${ROUTES.map((r) => `<label class="rlab rlab-${r.lab}" for="${id}-${r.k}" style="${pct(r.at)}">${r.name}</label>`).join('')}
+    </div>
+    <div class="rchips">${ROUTES.map((r) => `<label for="${id}-${r.k}">${r.name}</label>`).join('')}</div>
+    <div class="rinfo">${ROUTES.map((r) => `<div class="ri ri-${r.k}"><span class="ri-route">Guangzhou → ${r.name}</span><b>${r.name}</b><span class="ri-note">${r.info || 'Udara dan laut, tarif lewat admin'}</span>${r.link ? `<a class="ri-btn" href="${r.link[1]}">${r.link[0]}</a>` : `<a class="ri-btn" href="${esc(wa(WA_ADMIN, `Halo admin APL, saya mau tanya kirim barang dari China ke ${r.name}.`))}" target="_blank" rel="noopener">${WA_ICON}Tanya tarif</a>`}</div>`).join('')}</div>
+  </div></section>`;
+};
+Object.assign(OPSI, {
+  ra: { name: 'Pembuka beranda opsi A — peta rute terang', html: routeHero('a') },
+  rb: { name: 'Pembuka beranda opsi B — peta rute gelap', html: routeHero('b') },
+});
+
 if (process.env.OPSI) {
   for (const [k, o] of Object.entries(OPSI)) {
     const f = join(OUT, '_opsi', k, 'index.html');

@@ -48,3 +48,16 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
   box.addEventListener('input', run);
   run();
 });
+
+// peta rute: berganti negara otomatis, berhenti sebentar kalau pengunjung memilih sendiri
+document.querySelectorAll('[data-routes]').forEach((box) => {
+  const radios = [...box.querySelectorAll('input[type=radio]')];
+  if (radios.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let pauseUntil = 0;
+  box.addEventListener('click', (e) => { if (e.target.closest('label')) pauseUntil = Date.now() + 15000; });
+  setInterval(() => {
+    if (Date.now() < pauseUntil || document.hidden) return;
+    const i = radios.findIndex((r) => r.checked);
+    radios[(i + 1) % radios.length].checked = true;
+  }, 3500);
+});
