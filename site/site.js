@@ -51,13 +51,29 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
 
 // peta rute: berganti negara otomatis, berhenti sebentar kalau pengunjung memilih sendiri
 document.querySelectorAll('[data-routes]').forEach((box) => {
-  const radios = [...box.querySelectorAll('input[type=radio]')];
+  const radios = [...box.querySelectorAll(':scope > input[type=radio]')];
+  const scroller = box.querySelector('.rscroll');
+  const map = box.querySelector('.rmap');
+  const org = box.querySelector('.rlab-org');
+  const focus = () => {
+    if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 4) return;
+    const r = radios.find((x) => x.checked);
+    const lab = r && map.querySelector(`label[for="${r.id}"]`);
+    if (!lab) return;
+    const ox = parseFloat(org.style.left) / 100, dx = parseFloat(lab.dataset.x);
+    const mid = ((ox + dx) / 2) * map.offsetWidth + map.offsetLeft;
+    scroller.scrollTo({ left: Math.max(0, mid - scroller.clientWidth / 2) });
+  };
+  radios.forEach((r) => r.addEventListener('change', focus));
+  focus();
   if (radios.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let pauseUntil = 0;
   box.addEventListener('click', (e) => { if (e.target.closest('label')) pauseUntil = Date.now() + 15000; });
+  scroller && scroller.addEventListener('touchstart', () => { pauseUntil = Date.now() + 15000; }, { passive: true });
   setInterval(() => {
     if (Date.now() < pauseUntil || document.hidden) return;
     const i = radios.findIndex((r) => r.checked);
     radios[(i + 1) % radios.length].checked = true;
-  }, 3500);
+    focus();
+  }, 4000);
 });

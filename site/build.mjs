@@ -162,12 +162,13 @@ const PAKAIAN_TARIF = `
 // ---------- negara tujuan ----------
 // Foto: site/img/dest-<key>-1200.webp dan -720.webp. Selama belum ada, pakai foto cadangan.
 const DEST = [
-  { k: 'indonesia', name: 'Indonesia', note: 'Tarif lengkap ada di halaman layanan', fb: 'home' },
-  { k: 'qatar', name: 'Qatar', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara' },
-  { k: 'asia-tenggara', name: 'Asia Tenggara', note: 'Udara dan laut, tarif lewat admin', fb: 'belanja-online' },
-  { k: 'korea', name: 'Korea Selatan', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-pakaian' },
-  { k: 'taiwan', name: 'Taiwan', note: 'Udara dan laut, tarif lewat admin', fb: 'jasa-china' },
-  { k: 'eropa', name: 'Eropa', note: 'Beberapa negara, tarif lewat admin', fb: 'home' },
+  { k: 'indonesia', name: 'Indonesia', note: 'Tarif lengkap ada di halaman layanan', fb: 'home', ll: [106.8, -6.2], lab: 'r', info: 'Laut mulai Rp 70.000/kg · udara 7–14 hari', link: ['Lihat layanan', '#layanan'] },
+  { k: 'qatar', name: 'Qatar', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara', ll: [51.5, 25.3], lab: 'b' },
+  { k: 'asia-tenggara', name: 'Asia Tenggara', note: 'Udara dan laut, tarif lewat admin', fb: 'belanja-online', ll: [100.5, 13.7], lab: 'l' },
+  { k: 'korea', name: 'Korea Selatan', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-pakaian', ll: [127.5, 36.5], lab: 't' },
+  { k: 'taiwan', name: 'Taiwan', note: 'Udara dan laut, tarif lewat admin', fb: 'jasa-china', ll: [121.4, 24.6], lab: 'r' },
+  { k: 'eropa', name: 'Eropa', note: 'Beberapa negara, tarif lewat admin', fb: 'home', ll: [5, 51], lab: 'b' },
+  { k: 'amerika', name: 'Amerika Serikat', note: 'Udara dan laut, tarif lewat admin', fb: 'kirim-udara', ll: [-118.2, 34], lab: 'b' },
 ];
 const destImg = (d, w) => existsSync(join(SRC, 'img', `dest-${d.k}-${w}.webp`)) ? `/img/dest-${d.k}-${w}.webp` : `/img/${d.fb}-${w}.webp`;
 const SLIDE_S = 5, MOVE_S = 0.9;
@@ -187,19 +188,50 @@ const destSection = `
     <div class="dest-grid">${DEST.map((d) => `<div class="dest glass"><span class="dest-route">China → ${d.name}</span><b>${d.name}</b><span class="muted">${d.note}</span>${d.k === 'indonesia' ? '<a class="dest-link" href="#layanan">Lihat layanan</a>' : `<a class="dest-link" href="${esc(wa(WA_ADMIN, `Halo admin APL, saya mau tanya kirim barang dari China ke ${d.name}.`))}" target="_blank" rel="noopener">Tanya tarif</a>`}</div>`).join('')}</div>
   </section>`;
 
+// ---------- pembuka beranda: peta rute interaktif ----------
+const MAP = { lon0: -15, lat0: 60, k: 1000 / 310, w: 1000, h: 239 };
+const xy = ([lon, lat]) => [((lon < -30 ? lon + 360 : lon) - MAP.lon0) * MAP.k, (MAP.lat0 - lat) * MAP.k];
+const ORIGIN = xy([113.3, 23.1]); // Guangzhou
+const arcD = ([x0, y0], [x1, y1]) => {
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  const bend = Math.max(16, len * 0.3), nx = dy / len, ny = -dx / len, sgn = ny < 0 ? 1 : -1;
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${(mx + nx * bend * sgn).toFixed(1)} ${(my + ny * bend * sgn).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+};
+const pct = ([x, y]) => `left:${(x / MAP.w * 100).toFixed(2)}%;top:${(y / MAP.h * 100).toFixed(2)}%`;
+const PLANE = 'M12 0C12 1 10.5 1.6 9 1.6H4L-2 10H-5L-1.5 1.6H-6.5L-9 4.5H-11.5L-9.8 0L-11.5 -4.5H-9L-6.5 -1.6H-1.5L-5 -10H-2L4 -1.6H9C10.5 -1.6 12 -1 12 0Z';
+const RID = 'rt';
+const routeCss = DEST.map((r) => `#${RID}-${r.k}:checked~.rbg .bg-${r.k}{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:3.4;stroke-dasharray:none}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .plane{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .dst{fill:var(--rt-on)}#${RID}-${r.k}:checked~.rbox label[for=${RID}-${r.k}]{background:var(--rt-on);color:#fff;border-color:transparent}#${RID}-${r.k}:checked~.rbox .ri-${r.k}{display:grid}`).join('');
+const routeHero = `<style>${routeCss}</style>
+  <section class="hero rhero" data-routes>
+    ${DEST.map((r, i) => `<input type="radio" name="${RID}" id="${RID}-${r.k}"${i === 0 ? ' checked' : ''}>`).join('')}
+    <div class="rbg" aria-hidden="true">${DEST.map((r, i) => `<img class="bg-${r.k}" src="${destImg(r, 1200)}" srcset="${destImg(r, 720)} 720w, ${destImg(r, 1200)} 1200w" sizes="100vw" alt="" width="1200" height="800"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join('')}</div>
+    <div class="rh-text">
+      <span class="eyebrow">APL Cargo · Import &amp; Export</span>
+      <h1>Kirim barang dari China ke <em>berbagai negara.</em></h1>
+      <div class="rh-side"><p class="lead">Lewat laut atau udara, langsung dari gudang kami di Guangzhou. Pilih negara untuk melihat rutenya.</p>
+      <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div></div>
+    </div>
+    <div class="rbox">
+      <div class="rscroll"><div class="rmap">
+        <img src="/img/map-dots.svg" alt="" width="1000" height="239">
+        <svg viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true">
+          ${DEST.map((r) => { const at = xy(r.ll), d = arcD(ORIGIN, at); return `<g class="rt rt-${r.k}"><path class="arc" d="${d}"/><g class="plane"><path d="${PLANE}"/><animateMotion dur="${(2 + Math.hypot(at[0] - ORIGIN[0], at[1] - ORIGIN[1]) / 180).toFixed(1)}s" repeatCount="indefinite" rotate="auto" path="${d}"/></g><circle class="dst" cx="${at[0].toFixed(1)}" cy="${at[1].toFixed(1)}" r="4.2"/></g>`; }).join('')}
+          <circle class="org-pulse" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="5"/><circle class="org" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="4.6"/>
+        </svg>
+        <span class="rlab rlab-org" style="${pct(ORIGIN)}">Guangzhou</span>
+        ${DEST.map((r) => `<label class="rlab rlab-${r.lab}" for="${RID}-${r.k}" data-x="${(xy(r.ll)[0] / MAP.w).toFixed(3)}" style="${pct(xy(r.ll))}">${r.name}</label>`).join('')}
+      </div></div>
+      <div class="rchips">${DEST.map((r) => `<label for="${RID}-${r.k}">${r.name}</label>`).join('')}</div>
+      <div class="rinfo">${DEST.map((r) => `<div class="ri ri-${r.k}"><span class="ri-route">Guangzhou → ${r.name}</span><b>${r.name}</b><span class="ri-note">${r.info || r.note}</span>${r.link ? `<a class="ri-btn" href="${r.link[1]}">${r.link[0]}</a>` : `<a class="ri-btn" href="${esc(wa(WA_ADMIN, `Halo admin APL, saya mau tanya kirim barang dari China ke ${r.name}.`))}" target="_blank" rel="noopener">${WA_ICON}Tanya tarif</a>`}</div>`).join('')}</div>
+    </div>
+  </section>`;
+
 // ---------- 0. halaman awal ----------
 const home = layout({
-  title: 'APL Cargo · Kirim barang dari China ke Indonesia dan negara lain',
-  desc: 'Kirim barang dari China ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan Eropa lewat laut atau udara. Juga gabung paket belanja online, tukar RMB, guide, dan QC di China.',
+  title: 'APL Cargo · Kirim barang dari China ke berbagai negara',
+  desc: 'Kirim barang dari China ke berbagai negara: Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, Eropa, dan Amerika Serikat, lewat laut atau udara. Juga gabung paket belanja online, tukar RMB, guide, dan QC di China.',
   body: `
-  <section class="hero hero-split hero-home"><div class="hero-text">
-    <span class="eyebrow" style="color: #525252">APL Cargo · Kirim dari China ke berbagai negara</span>
-    <h1>Barang dari China, sampai ke <span class="dest-line"><span class="dest-words">${loop.map((d) => `<span>${d.name}.</span>`).join('')}</span></span></h1>
-    <p class="lead">Kirim lewat laut atau udara ke Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, dan beberapa negara Eropa. Ada juga gabung paket belanja online dan urusan di China seperti tukar RMB, guide, dan cek barang.</p>
-    <div class="actions"><a class="btn btn-k" href="#layanan">Lihat layanan</a><a class="btn btn-w" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya layanan APL Cargo.'))}" target="_blank" rel="noopener">${WA_ICON}Chat admin</a></div>
-  </div>
-  ${heroSlides}
-  </section>
+  ${routeHero}
 
   <section class="sec" id="layanan"><div class="sec-head"><h2>Layanan APL Cargo</h2></div>
     <div class="oc">${SERVICES.map((s, i) => `
@@ -469,53 +501,6 @@ const HC = hookWrap(`
     ${hookBtns}`);
 Object.assign(OPSI, {
   ha: { name: 'Hook beranda opsi A — tanpa ribet + 3 alasan', html: HA }, hb: { name: 'Hook beranda opsi B — Anda belanja, kami kirim + 3 langkah', html: HB }, hc: { name: 'Hook beranda opsi C — angka penting', html: HC },
-});
-// ---------- peta rute interaktif (opsi) ----------
-const MAP = { lon0: -12, lat0: 62, k: 1000 / 162, w: 1000, h: 469 };
-const xy = (lon, lat) => [(lon - MAP.lon0) * MAP.k, (MAP.lat0 - lat) * MAP.k];
-const ORIGIN = xy(113.3, 23.1); // Guangzhou
-const ROUTES = [
-  { k: 'indonesia', name: 'Indonesia', at: xy(106.8, -6.2), lab: 'r', info: 'Laut mulai Rp 70.000/kg · udara 7–14 hari', link: ['Lihat layanan', '#layanan'] },
-  { k: 'qatar', name: 'Qatar', at: xy(51.5, 25.3), lab: 'b' },
-  { k: 'asia-tenggara', name: 'Asia Tenggara', at: xy(100.5, 13.7), lab: 'l' },
-  { k: 'korea', name: 'Korea Selatan', at: xy(127.5, 36.5), lab: 't' },
-  { k: 'taiwan', name: 'Taiwan', at: xy(121.4, 24.6), lab: 'r' },
-  { k: 'eropa', name: 'Eropa', at: xy(5, 51), lab: 'b' },
-];
-const arcD = ([x0, y0], [x1, y1]) => {
-  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
-  const bend = Math.max(28, len * 0.32), nx = dy / len, ny = -dx / len, sgn = ny < 0 ? 1 : -1; // selalu melengkung ke atas
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${(mx + nx * bend * sgn).toFixed(1)} ${(my + ny * bend * sgn).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-};
-const pct = ([x, y]) => `left:${(x / MAP.w * 100).toFixed(2)}%;top:${(y / MAP.h * 100).toFixed(2)}%`;
-const routeHero = (v) => {
-  const id = `r${v}`;
-  const css = ROUTES.map((r) => `#${id}-${r.k}:checked~.rmap .rt-${r.k}{opacity:1}#${id}-${r.k}:checked~.rmap .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:4;stroke-dasharray:none}#${id}-${r.k}:checked~.rmap .rt-${r.k} .mover{opacity:1}#${id}-${r.k}:checked~.rmap label[for=${id}-${r.k}],#${id}-${r.k}:checked~.rchips label[for=${id}-${r.k}]{background:var(--rt-on);color:var(--rt-on-ink);border-color:transparent}#${id}-${r.k}:checked~.rinfo .ri-${r.k}{display:grid}`).join('');
-  return `<style>${css}</style>
-  <section class="hero rhero rhero-${v}"><div class="rh-text">
-    <span class="eyebrow">APL Cargo · Import &amp; Export</span>
-    <h1>Kirim barang dari China ke <em>berbagai negara.</em></h1>
-    <p class="lead">Lewat laut atau udara, langsung dari gudang kami di Guangzhou. Pilih negara untuk melihat rutenya.</p>
-    ${hookBtns}
-  </div>
-  <div class="rbox" data-routes>
-    ${ROUTES.map((r, i) => `<input type="radio" name="${id}" id="${id}-${r.k}"${i === 0 ? ' checked' : ''}>`).join('')}
-    <div class="rmap">
-      <img src="/img/map-dots.svg" alt="" width="1000" height="469">
-      <svg viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true">
-        ${ROUTES.map((r) => { const d = arcD(ORIGIN, r.at); return `<g class="rt rt-${r.k}"><path class="arc" d="${d}"/><circle class="mover" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="${d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle><circle class="dst" cx="${r.at[0].toFixed(1)}" cy="${r.at[1].toFixed(1)}" r="6"/></g>`; }).join('')}
-        <circle class="org-pulse" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="8"/><circle class="org" cx="${ORIGIN[0].toFixed(1)}" cy="${ORIGIN[1].toFixed(1)}" r="7"/>
-      </svg>
-      <span class="rlab rlab-org" style="${pct(ORIGIN)}">Guangzhou</span>
-      ${ROUTES.map((r) => `<label class="rlab rlab-${r.lab}" for="${id}-${r.k}" style="${pct(r.at)}">${r.name}</label>`).join('')}
-    </div>
-    <div class="rchips">${ROUTES.map((r) => `<label for="${id}-${r.k}">${r.name}</label>`).join('')}</div>
-    <div class="rinfo">${ROUTES.map((r) => `<div class="ri ri-${r.k}"><span class="ri-route">Guangzhou → ${r.name}</span><b>${r.name}</b><span class="ri-note">${r.info || 'Udara dan laut, tarif lewat admin'}</span>${r.link ? `<a class="ri-btn" href="${r.link[1]}">${r.link[0]}</a>` : `<a class="ri-btn" href="${esc(wa(WA_ADMIN, `Halo admin APL, saya mau tanya kirim barang dari China ke ${r.name}.`))}" target="_blank" rel="noopener">${WA_ICON}Tanya tarif</a>`}</div>`).join('')}</div>
-  </div></section>`;
-};
-Object.assign(OPSI, {
-  ra: { name: 'Pembuka beranda opsi A — peta rute terang', html: routeHero('a') },
-  rb: { name: 'Pembuka beranda opsi B — peta rute gelap', html: routeHero('b') },
 });
 
 if (process.env.OPSI) {

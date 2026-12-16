@@ -1086,5 +1086,77 @@
  "APL Cargo · Kirim dari China ke berbagai negara": {
   "en": "APL Cargo · Shipping from China to many countries",
   "zh": "APL Cargo · 从中国发往多个国家"
+ },
+ "APL Cargo · Import &amp; Export": {
+  "en": "APL Cargo · Import &amp; Export",
+  "zh": "APL Cargo · 进出口"
+ },
+ "Kirim barang dari China ke": {
+  "en": "Ship goods from China to",
+  "zh": "从中国发货到"
+ },
+ "berbagai negara.": {
+  "en": "many countries.",
+  "zh": "多个国家。"
+ },
+ "Lewat laut atau udara, langsung dari gudang kami di Guangzhou. Pilih negara untuk melihat rutenya.": {
+  "en": "By sea or air, straight from our warehouse in Guangzhou. Pick a country to see the route.",
+  "zh": "海运或空运，直接从我们的广州仓库发出。选择国家查看路线。"
+ },
+ "Guangzhou": {
+  "en": "Guangzhou",
+  "zh": "广州"
+ },
+ "Amerika Serikat": {
+  "en": "United States",
+  "zh": "美国"
+ },
+ "Laut mulai Rp 70.000/kg · udara 7–14 hari": {
+  "en": "Sea from Rp 70,000/kg · air 7–14 days",
+  "zh": "海运每公斤 Rp 70.000 起 · 空运 7–14 天"
+ },
+ "Halo admin APL, saya mau tanya kirim barang dari China ke Amerika Serikat.": {
+  "en": "Hello APL admin, I'd like to ask about shipping from China to the United States.",
+  "zh": "您好，APL客服，我想咨询从中国发货到美国。"
+ },
+ "China → Amerika Serikat": {
+  "en": "China → United States",
+  "zh": "中国 → 美国"
+ },
+ "APL Cargo · Kirim barang dari China ke berbagai negara": {
+  "en": "APL Cargo · Ship from China to many countries",
+  "zh": "APL Cargo · 从中国发货到多个国家"
+ },
+ "Kirim barang dari China ke berbagai negara: Indonesia, Qatar, Asia Tenggara, Korea Selatan, Taiwan, Eropa, dan Amerika Serikat, lewat laut atau udara. Juga gabung paket belanja online, tukar RMB, guide, dan QC di China.": {
+  "en": "Ship goods from China to many countries: Indonesia, Qatar, Southeast Asia, South Korea, Taiwan, Europe, and the United States, by sea or air. We also consolidate online shopping parcels and offer RMB exchange, guides, and QC in China.",
+  "zh": "从中国海运或空运货物到多个国家：印度尼西亚、卡塔尔、东南亚、韩国、台湾、欧洲和美国。另提供网购集运、人民币兑换、陪同向导和在华验货服务。"
+ },
+ "Guangzhou → Indonesia": {
+  "en": "Guangzhou → Indonesia",
+  "zh": "广州 → 印度尼西亚"
+ },
+ "Guangzhou → Qatar": {
+  "en": "Guangzhou → Qatar",
+  "zh": "广州 → 卡塔尔"
+ },
+ "Guangzhou → Asia Tenggara": {
+  "en": "Guangzhou → Southeast Asia",
+  "zh": "广州 → 东南亚"
+ },
+ "Guangzhou → Korea Selatan": {
+  "en": "Guangzhou → South Korea",
+  "zh": "广州 → 韩国"
+ },
+ "Guangzhou → Taiwan": {
+  "en": "Guangzhou → Taiwan",
+  "zh": "广州 → 台湾"
+ },
+ "Guangzhou → Eropa": {
+  "en": "Guangzhou → Europe",
+  "zh": "广州 → 欧洲"
+ },
+ "Guangzhou → Amerika Serikat": {
+  "en": "Guangzhou → United States",
+  "zh": "广州 → 美国"
  }
 }
