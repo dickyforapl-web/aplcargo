@@ -23,8 +23,8 @@ const person = (_p, text) => `
 
 // ---------- data layanan ----------
 const SERVICES = [
-  { slug: 'kirim-pakaian', n: 1, title: 'Kirim pakaian', who: 'zaka', short: 'Khusus pakaian lewat laut, tidak bisa dicampur barang lain. Dihitung per kg atau per CBM.',
-    points: ['Laut per kg mulai Rp 70.000', 'Garment per CBM mulai Rp 8.300.000', 'Sampai 3–6 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
+  { slug: 'kirim-pakaian', n: 1, title: 'Kirim pakaian', who: 'zaka', short: 'Lewat laut. Per kg bisa packing mix, per CBM untuk satu jenis pakaian.',
+    points: ['Laut per kg mulai Rp 70.000', 'Garment per CBM mulai Rp 8.300.000', 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
   { slug: 'kirim-udara', n: 2, title: 'Kirim udara dan barang lain', who: 'rizal', short: 'Udara untuk barang yang perlu cepat, boleh dicampur. Laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum.',
     points: ['Udara Rp 220.000/kg, 7–14 hari', 'Laut per CBM mulai Rp 6.200.000', 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
   { slug: 'belanja-online', n: 3, title: 'Gabung paket belanja online', who: 'dicky', short: 'Belanja di Taobao, 1688, atau Pinduoduo. Paket dikumpulkan di gudang Guangzhou, digabung, lalu dikirim sekali.',
@@ -35,7 +35,7 @@ const SERVICES = [
 const svc = (slug) => SERVICES.find((s) => s.slug === slug);
 
 // ---------- tarif ----------
-const KG = [['Sampai 30 kg (dihitung 30 kg)', 'Rp 75.000', 'kg'], ['31–350 kg', 'Rp 70.000', 'kg']];
+const KG = [['Sampai 30 kg (dihitung 30 kg)', 'Rp 75.000', 'kg'], ['31–200 kg', 'Rp 70.000', 'kg']];
 const AIR = [['3–200 kg', 'Rp 220.000', 'kg']];
 const CBM_GARMENT = [['Semi garment (handuk, sarung tangan, kaos kaki, pakaian dalam)', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']];
 const CBM_OTHER = [['Non lartas / umum', 'Rp 6.300.000'], ['Lartas berat (contoh: makanan)', 'Rp 7.600.000'], ['Lartas ringan (contoh: tas)', 'Rp 6.600.000'], ['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']];
@@ -67,7 +67,7 @@ const pickupSection = `
         <li>Barang diletakkan di lantai 1.</li>
         <li>Kirim kartu nama hotel, nomor kamar, video lokasi barang, dan video kondisi barang.</li>
         <li>Setiap koli diberi marking atau kode.</li>
-        <li>By CBM: barang wajib dipisah per kategori (sepatu, sandal, tas, baju). Barang campur hanya bisa lewat udara.</li>
+        <li>By CBM: barang wajib dipisah per kategori (sepatu, sandal, tas, baju). By kilo: boleh digabung.</li>
         <li>Packing rapi, kuat, dan tidak mudah sobek.</li></ul></div>
     </div>
     <div class="note note-r">Barang hilang atau rusak karena packing terbuka, koyak, atau tidak layak tidak bisa diklaim.</div></section>`;
@@ -158,7 +158,7 @@ const bigCard = ({ dark = false, tag, title, price, unit, from = true, ticks = [
       </div>`;
 const PAKAIAN_TARIF = `
   <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2></div>
-    <div class="ta">${bigCard({ tag: 'Khusus pakaian', title: 'Per kg', price: 'Rp 70.000', unit: 'kg', ticks: ['31–350 kg. Sampai 30 kg: Rp 75.000/kg', 'Tidak bisa dicampur barang lain', 'Bersih se-Sumatra dan Jawa, 3–6 minggu'] })}
+    <div class="ta">${bigCard({ tag: 'Bisa packing mix', title: 'Per kg', price: 'Rp 70.000', unit: 'kg', ticks: ['31–200 kg. Sampai 30 kg: Rp 75.000/kg', 'Garment, lartas, dan hot item boleh dicampur', 'Bersih se-Sumatra dan Jawa, 4–7 minggu'] })}
       ${bigCard({ dark: true, tag: 'Satu jenis pakaian', title: 'Per CBM', price: 'Rp 8,3 jt', unit: 'CBM', rows: [['Semi garment', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']], foot: 'Bersih sampai Jakarta, minimal 0,5 CBM, 4–7 minggu' })}
     </div></section>
   <section class="sec" id="hitung"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
@@ -186,7 +186,7 @@ const home = layout({
   <section class="sec">
     <div class="sec-head"><h2>Bingung pilih yang mana?</h2></div>
     <div class="pick">
-      <a class="glass" href="/kirim-pakaian/">Saya mau kirim pakaian lewat laut <b>Kirim pakaian →</b></a>
+      <a class="glass" href="/kirim-pakaian/">Saya mau kirim pakaian atau barang campur lewat laut <b>Kirim pakaian →</b></a>
       <a class="glass" href="/kirim-udara/">Barang saya perlu cepat sampai, atau bukan pakaian <b>Kirim udara dan barang lain →</b></a>
       <a class="glass" href="/belanja-online/">Saya belanja di Taobao, 1688, atau Pinduoduo <b>Gabung paket →</b></a>
       <a class="glass" href="/jasa-china/">Saya perlu RMB, guide, cari supplier, atau cek barang <b>Jasa di China →</b></a>
@@ -255,13 +255,13 @@ const JC = `<section class="sec"><div class="final dark"><div style="display:gri
 const s1 = svc('kirim-pakaian');
 const p1 = layout({
   slug: s1.slug, title: 'Kirim pakaian China ke Indonesia · APL Cargo',
-  desc: 'Kirim pakaian dari China lewat laut, khusus pakaian. Per kg mulai Rp 70.000, bersih se-Pulau Sumatra dan Jawa, 3–6 minggu.',
+  desc: 'Kirim pakaian dan barang campur dari China lewat laut. Per kg mulai Rp 70.000, bisa packing mix, bersih se-Pulau Sumatra dan Jawa, 4–7 minggu.',
   body: `
   <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 1 · BY SEA</span>
     <h1>Kirim pakaian</h1>
-    <p class="lead">Khusus pakaian dari China ke Indonesia lewat laut, tidak bisa dicampur barang lain. Dihitung per kg, atau per CBM kalau hanya satu jenis pakaian. Mau kirim barang campur? Pakai <a href="/kirim-udara/">kirim udara</a>.</p>
-    <div class="facts"><span class="fact">Per kg mulai Rp 70.000</span><span class="fact">Minimal 30 kg</span><span class="fact">3–6 minggu</span><span class="fact">Bersih se-Sumatra dan Jawa</span></div>
+    <p class="lead">Kirim dari China ke Indonesia lewat laut. Per kg bisa packing mix: garment, lartas, dan hot item dalam satu kiriman. Per CBM khusus satu jenis pakaian.</p>
+    <div class="facts"><span class="fact">Per kg mulai Rp 70.000</span><span class="fact">Minimal 30 kg</span><span class="fact">4–7 minggu</span><span class="fact">Bersih se-Sumatra dan Jawa</span></div>
     ${person('zaka', s1.ask)}
   </div>
   <figure class="hero-img"><img src="/img/kirim-pakaian-1200.webp" srcset="/img/kirim-pakaian-720.webp 720w, /img/kirim-pakaian-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Kardus berisi baju, celana, dan sepatu di samping timbangan" width="1200" height="800"></figure>

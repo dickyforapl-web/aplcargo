@@ -27,7 +27,7 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
     if (mode === 'pakaian') {
       const kgBill = Math.max(real, 30);
       const r = kgBill > 30 ? 70000 : 75000;
-      out.innerHTML = res('Laut per kg', rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? ', dihitung minimal 30 kg' : ''} × ${rp(r)}`) + cbmRes;
+      out.innerHTML = res('Laut per kg', rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? ', dihitung minimal 30 kg' : ''} × ${rp(r)}${real > 200 ? '. Di atas 200 kg, tanya admin' : ''}`) + cbmRes;
     } else {
       const vol = (p * l * t * q) / 6000;
       const air = Math.max(real, vol, 3);
