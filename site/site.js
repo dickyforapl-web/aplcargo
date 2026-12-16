@@ -49,7 +49,7 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
   run();
 });
 
-// peta rute: berganti negara otomatis, berhenti sebentar kalau pengunjung memilih sendiri
+// peta rute: negara berganti sendiri tiap 4 detik dan bisa diklik
 document.querySelectorAll('[data-routes]').forEach((box) => {
   const radios = [...box.querySelectorAll(':scope > input[type=radio]')];
   const scroller = box.querySelector('.rscroll');
@@ -65,15 +65,19 @@ document.querySelectorAll('[data-routes]').forEach((box) => {
     scroller.scrollTo({ left: Math.max(0, mid - scroller.clientWidth / 2) });
   };
   radios.forEach((r) => r.addEventListener('change', focus));
+  if (!radios.length) return;
+  if (!radios.some((r) => r.checked)) radios[0].checked = true;
   focus();
   if (radios.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let pauseUntil = 0;
-  box.addEventListener('click', (e) => { if (e.target.closest('label')) pauseUntil = Date.now() + 15000; });
-  scroller && scroller.addEventListener('touchstart', () => { pauseUntil = Date.now() + 15000; }, { passive: true });
-  setInterval(() => {
-    if (Date.now() < pauseUntil || document.hidden) return;
-    const i = radios.findIndex((r) => r.checked);
-    radios[(i + 1) % radios.length].checked = true;
-    focus();
-  }, 4000);
+  // selalu berganti sendiri; klik pengunjung hanya mengulang hitungan 4 detik
+  let timer;
+  const next = () => { const i = radios.findIndex((r) => r.checked); radios[(i + 1) % radios.length].checked = true; focus(); };
+  const start = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) next(); }, 4000); };
+  radios.forEach((r) => r.addEventListener('change', start));
+  start();
+});
+
+// tutup pilihan bahasa kalau klik di luar
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('details.langs[open]').forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); });
 });

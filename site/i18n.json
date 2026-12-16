@@ -1158,5 +1158,21 @@
  "Guangzhou → Amerika Serikat": {
   "en": "Guangzhou → United States",
   "zh": "广州 → 美国"
+ },
+ "langcur:ID": {
+  "en": "EN",
+  "zh": "中文"
+ },
+ "Bahasa": {
+  "en": "Language",
+  "zh": "语言"
+ },
+ "Bahasa Indonesia": {
+  "en": "Bahasa Indonesia",
+  "zh": "Bahasa Indonesia"
+ },
+ "English": {
+  "en": "English",
+  "zh": "English"
  }
 }

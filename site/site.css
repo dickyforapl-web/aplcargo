@@ -466,16 +466,22 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 }
 
 /* ---- pilihan bahasa ---- */
-.langs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(20, 20, 20, .05); flex-shrink: 0; }
-.langs a { text-decoration: none; font: 700 12px Inter, sans-serif; color: var(--muted); padding: 6px 8px; border-radius: 9px; }
-.langs a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 20, .12); }
+.langs { position: relative; flex-shrink: 0; }
+.langs summary { list-style: none; display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(20, 20, 20, .05); font: 700 13px Inter, sans-serif; color: var(--ink); cursor: pointer; user-select: none; }
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary::after { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); margin-left: 2px; }
+.langs[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.langs-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; min-width: 170px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(20, 20, 20, .16); border: 1px solid rgba(20, 20, 20, .06); }
+.langs-menu a { text-decoration: none; padding: 10px 12px; border-radius: 10px; font: 600 14px Inter, sans-serif; color: var(--ink); }
+.langs-menu a:hover { background: rgba(20, 20, 20, .05); }
+.langs-menu a[aria-current] { background: rgba(251, 194, 45, .25); font-weight: 700; }
 .top nav { order: 1; }
 .langs { order: 2; }
 .menu-btn { order: 3; }
 @media (max-width: 860px) {
   .langs { margin-left: auto; }
   .menu-btn { margin-left: 6px; }
-  .langs a { padding: 6px 7px; font-size: 11.5px; }
+  .langs summary { padding: 8px 9px; font-size: 12.5px; }
   .hs-chip { display: none; }
 }
 .top nav a { white-space: nowrap; }
@@ -558,7 +564,8 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .rlab-r { transform: translate(9px, -50%); }
 .rlab-org { transform: translate(-50%, calc(-100% - 10px)); background: #141414; color: var(--yellow); cursor: default; border: 0; }
 .rchips { display: none; }
-.rinfo .ri { display: none; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; max-width: 560px; padding: 13px 16px; border-radius: 18px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 10px 26px rgba(20, 20, 20, .08); animation: ri-in .35s ease; }
+.rinfo { display: grid; }
+.rinfo .ri { grid-area: 1 / 1; display: none; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; max-width: 560px; padding: 13px 16px; border-radius: 18px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 10px 26px rgba(20, 20, 20, .08); animation: ri-in .35s ease; }
 .ri > :not(.ri-btn) { grid-column: 1; }
 .ri-route { font: 700 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); }
 .ri b { font: 800 20px var(--head); }
@@ -580,4 +587,23 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .rchips label { flex: none; padding: 8px 12px; border-radius: 999px; font: 700 13px Inter, sans-serif; background: rgba(255, 255, 255, .9); border: 1px solid rgba(20, 20, 20, .1); cursor: pointer; }
   .ri b { font-size: 17px; }
   .ri-btn { padding: 9px 12px; font-size: 12.5px; }
+}
+
+/* beranda HP: muat dalam satu layar */
+@media (max-width: 860px) {
+  .rhero { margin-top: 10px; padding: 18px 14px 12px; gap: 10px; }
+  .rh-text { gap: 9px; }
+  .rh-text .eyebrow { font-size: 10.5px; }
+  .rhero h1 { font-size: 30px; line-height: 1.04; }
+  .rh-side { gap: 11px; padding-bottom: 0; }
+  .rh-side .lead { font-size: 13.5px; line-height: 1.45; }
+  .rhero .actions .btn { padding: 11px 15px; font-size: 14px; }
+  .rscroll { margin: 0 -14px; padding: 22px 14px 18px; }
+  .rmap { width: 640px; }
+  .rchips { display: none; }
+  .rinfo .ri { padding: 10px 12px; border-radius: 14px; }
+  .ri-route { font-size: 10px; }
+  .ri b { font-size: 15.5px; }
+  .ri-note { font-size: 12px; }
+  .ri-btn { padding: 8px 11px; font-size: 12px; }
 }

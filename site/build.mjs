@@ -105,7 +105,7 @@ ${['id', 'en', 'zh'].map((l) => `<link rel="alternate" hreflang="${l === 'zh' ? 
 <body>
 <header class="top glass wrap" id="top">
   <a class="logo" href="/" aria-label="APL Cargo, ke halaman awal"><img src="/logo.png" alt="APL Trading and Logistics" width="122" height="40"></a>
-  <span class="langs">${[['id', 'ID'], ['en', 'EN'], ['zh', '中文']].map(([l, t]) => `<a data-lang="${l}" href="/${l === 'id' ? '' : l + '/'}${slug ? slug + '/' : ''}" hreflang="${l === 'zh' ? 'zh-Hans' : l}"${l === 'id' ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</span>
+  <details class="langs"><summary aria-label="Bahasa"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-t="langcur">ID</span></summary><div class="langs-menu">${[['id', 'Bahasa Indonesia'], ['en', 'English'], ['zh', '中文']].map(([l, t]) => `<a data-lang="${l}" href="/${l === 'id' ? '' : l + '/'}${slug ? slug + '/' : ''}" hreflang="${l === 'zh' ? 'zh-Hans' : l}"${l === 'id' ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div></details>
   <button class="menu-btn" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
   <nav aria-label="Layanan">${nav}<a data-t="nav" href="${APP}masuk">Masuk aplikasi</a></nav>
 </header>
@@ -200,10 +200,18 @@ const arcD = ([x0, y0], [x1, y1]) => {
 const pct = ([x, y]) => `left:${(x / MAP.w * 100).toFixed(2)}%;top:${(y / MAP.h * 100).toFixed(2)}%`;
 const PLANE = 'M12 0C12 1 10.5 1.6 9 1.6H4L-2 10H-5L-1.5 1.6H-6.5L-9 4.5H-11.5L-9.8 0L-11.5 -4.5H-9L-6.5 -1.6H-1.5L-5 -10H-2L4 -1.6H9C10.5 -1.6 12 -1 12 0Z';
 const RID = 'rt';
-const routeCss = DEST.map((r) => `#${RID}-${r.k}:checked~.rbg .bg-${r.k}{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:3.4;stroke-dasharray:none}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .plane{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .dst{fill:var(--rt-on)}#${RID}-${r.k}:checked~.rbox label[for=${RID}-${r.k}]{background:var(--rt-on);color:#fff;border-color:transparent}#${RID}-${r.k}:checked~.rbox .ri-${r.k}{display:grid}`).join('');
+const STEP = 4, NN = DEST.length, CYC = STEP * NN, ON = (100 / NN).toFixed(3);
+const AUTO = '.rhero:not(:has(>input:checked))';
+const routeCss = `@keyframes rtOn{0%{stroke:var(--rt-on);stroke-width:3.4;stroke-dasharray:none}${ON}%,100%{stroke:var(--rt-off);stroke-width:1.8;stroke-dasharray:5 6}}@keyframes rtShow{0%{opacity:1}${ON}%,100%{opacity:0}}@keyframes rtDst{0%{fill:var(--rt-on)}${ON}%,100%{fill:#fff}}@keyframes rtLab{0%{background:var(--rt-on);color:#fff;border-color:transparent}${ON}%,100%{background:rgba(255,255,255,.94);color:var(--ink);border-color:rgba(20,20,20,.1)}}@keyframes rtVis{0%{visibility:visible;opacity:1}${ON}%,100%{visibility:hidden;opacity:0}}@keyframes rtBg{0%{opacity:0}2%{opacity:1}${ON}%{opacity:1}${(+ON + 2).toFixed(3)}%,100%{opacity:0}}`
+  + `${AUTO} .ri{display:grid;visibility:hidden}`
+  + DEST.map((r, i) => {
+    const t = `${CYC}s step-end ${i * STEP}s infinite`;
+    return `#${RID}-${r.k}:checked~.rbg .bg-${r.k}{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .arc{stroke:var(--rt-on);stroke-width:3.4;stroke-dasharray:none}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .plane{opacity:1}#${RID}-${r.k}:checked~.rbox .rt-${r.k} .dst{fill:var(--rt-on)}#${RID}-${r.k}:checked~.rbox label[for=${RID}-${r.k}]{background:var(--rt-on);color:#fff;border-color:transparent}#${RID}-${r.k}:checked~.rbox .ri-${r.k}{display:grid}`
+      + `${AUTO} .rt-${r.k} .arc{animation:rt-flow 1.1s linear infinite,rtOn ${t}}${AUTO} .rt-${r.k} .plane{animation:rtShow ${t}}${AUTO} .rt-${r.k} .dst{animation:rtDst ${t}}${AUTO} label[for=${RID}-${r.k}]{animation:rtLab ${t}}${AUTO} .ri-${r.k}{animation:rtVis ${t}}${AUTO} .bg-${r.k}{animation:rtBg ${CYC}s linear ${i * STEP}s infinite}`;
+  }).join('');
 const routeHero = `<style>${routeCss}</style>
   <section class="hero rhero" data-routes>
-    ${DEST.map((r, i) => `<input type="radio" name="${RID}" id="${RID}-${r.k}"${i === 0 ? ' checked' : ''}>`).join('')}
+    ${DEST.map((r) => `<input type="radio" name="${RID}" id="${RID}-${r.k}">`).join('')}
     <div class="rbg" aria-hidden="true">${DEST.map((r, i) => `<img class="bg-${r.k}" src="${destImg(r, 1200)}" srcset="${destImg(r, 720)} 720w, ${destImg(r, 1200)} 1200w" sizes="100vw" alt="" width="1200" height="800"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join('')}</div>
     <div class="rh-text">
       <span class="eyebrow">APL Cargo · Import &amp; Export</span>
@@ -521,8 +529,10 @@ const NEUTRAL = /^[\s\d.,:;–\-+/×→·%()=~'"&;#!?*]*(Rp|RMB|CBM|kg|yuan|QC|V
 const missing = new Map();
 const tr = (txt, lang, ctx) => {
   const core = txt.trim();
+  const ctxHit = ctx && I18N[ctx + ':' + core]?.[lang];
+  if (ctxHit != null) return txt.replace(core, ctxHit);
   if (!core || !/\p{L}/u.test(core) || NEUTRAL.test(core)) return txt;
-  const hit = (ctx && I18N[ctx + ':' + core]?.[lang]) ?? I18N[core]?.[lang];
+  const hit = I18N[core]?.[lang];
   if (hit == null) { missing.set(core, (missing.get(core) || 0) + 1); return txt; }
   return txt.replace(core, hit);
 };
