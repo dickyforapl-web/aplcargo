@@ -317,3 +317,101 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .jgrid { grid-template-columns: 1fr; } .jt-tabs { grid-template-columns: 1fr 1fr; } .jt-panel { grid-template-columns: 1fr; }
   .plist > div { grid-template-columns: 1fr auto; } .plist small { grid-column: 1 / -1; margin-top: -8px; }
 }
+
+/* ---- label pendek/panjang, kalkulator satu baris ---- */
+.ls { display: none; }
+.calc2 .res-cat { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); font-weight: 500; }
+.calc2 .res-cat select { width: auto; padding: 3px 24px 3px 8px; border-radius: 8px; font: 700 12px Inter, sans-serif; background-color: rgba(251, 194, 45, .25); border: 0; }
+.calc2 .in { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.calc2 .out { grid-template-columns: 1fr 1fr; }
+.sk-t { position: absolute; opacity: 0; pointer-events: none; }
+.sk-more { display: none; }
+.steps li > span { font-size: 15px; }
+
+@media (max-width: 860px) {
+  .lf { display: none; }
+  .ls { display: revert; }
+
+  /* hero: foto jadi latar tipis */
+  .hero-split { position: relative; isolation: isolate; margin-top: 12px; padding: 30px 18px 26px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 18px 40px rgba(20, 20, 20, .1); }
+  .hero-split .hero-img { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; border-radius: 0; box-shadow: none; border: 0; }
+  .hero-split .hero-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(250, 247, 241, .80), rgba(250, 247, 241, .86) 55%, rgba(250, 247, 241, .93)); }
+  .hero-split .fact { background: rgba(255, 255, 255, .85); }
+
+  /* tarif berdampingan */
+  .ta { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ta-card { padding: 14px 12px; border-radius: 20px; gap: 8px; }
+  .ta-card .tag { font-size: 10.5px; padding: 3px 8px; }
+  .ta-card h3 { font-size: 15px; }
+  .ta-price { flex-wrap: wrap; gap: 0 4px; }
+  .ta-price small { width: 100%; font-size: 11px; }
+  .ta-price b { font-size: 22px; }
+  .ta-price span { font-size: 11px; }
+  .ta-card .ticks { font-size: 12px; gap: 6px; }
+  .ta-card .ticks li { grid-template-columns: 14px 1fr; gap: 4px; }
+  .ta-rows { gap: 5px; }
+  .ta-rows span { display: grid; gap: 0; padding: 6px 8px; border-radius: 9px; font-size: 11px; line-height: 1.3; }
+  .ta-rows b { font-size: 12.5px; }
+  .ta-card .small { font-size: 11px; line-height: 1.35; }
+
+  /* kalkulator: input satu baris */
+  .calc2 { padding: 14px 12px; gap: 10px; }
+  .calc2 .in, .calc-row.calc2 .in { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .calc2 label { font-size: 11px; gap: 3px; text-align: center; }
+  .calc2 input { padding: 9px 2px; border-radius: 10px; font-size: 14px; text-align: center; }
+  .calc2 .out { gap: 6px; }
+  .calc2 .res { padding: 10px; }
+  .calc2 .res b { font-size: 17px; }
+  .calc2 .res small, .calc2 .res span { font-size: 11px; }
+  .calc2 .res-cat { font-size: 11px; gap: 4px; }
+  .calc2 .res-cat select { font-size: 11px; max-width: 100%; }
+
+  /* pick up ringkas */
+  #pickup .sec-head p { display: none; }
+  #pickup .grid-2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #pickup .card { padding: 14px 12px; border-radius: 20px; gap: 8px; }
+  #pickup h3 { font-size: 15px; }
+  .pickup-fee .price > div { flex-direction: column; gap: 0; padding: 7px 0; font-size: 12px; }
+  .pickup-fee .price b { font-size: 14px; }
+  .prep { font-size: 12.5px; gap: 7px; }
+  .prep li { grid-template-columns: 14px 1fr; gap: 5px; }
+  .prep b { font-weight: 600; }
+  .pick-note { font-size: 12px; padding: 10px 12px; }
+
+  /* syarat: 4 dulu */
+  .sk .steps li > span { font-size: 13.5px; }
+  .sk .steps { gap: 8px; }
+  .sk .steps li { grid-template-columns: 26px 1fr; gap: 10px; }
+  .sk .steps li::before { width: 26px; height: 26px; font-size: 12px; border-radius: 8px; }
+  .sk-x { display: none !important; }
+  .sk-t:checked ~ .steps .sk-x { display: grid !important; }
+  .sk-more { display: block; margin-top: 4px; text-align: center; font: 700 13.5px Inter, sans-serif; padding: 10px; border-radius: 12px; background: rgba(20, 20, 20, .05); cursor: pointer; }
+  .sk-t:checked ~ .sk-more { display: none; }
+
+  /* aturan udara 2 kolom */
+  .strip-list { grid-template-columns: 1fr 1fr; gap: 8px 10px; font-size: 13px; }
+  .strip-list li { grid-template-columns: 14px 1fr; gap: 5px; }
+  .strip { padding: 18px 16px; gap: 12px; }
+  .strip h3 { font-size: 19px !important; }
+
+  /* jasa: kartu 2x2, info 3 kolom */
+  .jgrid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .jgrid .ta-card { padding: 14px 12px; }
+  .jgrid .ta-price b { font-size: 21px !important; white-space: normal !important; }
+  .jgrid .btn { padding: 8px 10px; font-size: 12px; white-space: normal; }
+  .mini { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mini span { padding: 10px; font-size: 11.5px; border-radius: 14px; }
+  .mini b { font-size: 13px; }
+
+  /* teks lebih ringkas */
+  .hero-split .lead { font-size: 15px; }
+  .hero-split .fact { font-size: 12px; padding: 6px 10px; }
+  .hero-split + .subnav { margin-top: 12px; }
+  .sec-head p { font-size: 14px; }
+  .pick a { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14.5px; padding: 14px 16px; }
+
+  /* footer berdampingan */
+  .foot { padding-bottom: 100px; }
+  .foot .cols { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 14px 16px; font-size: 13px; }
+  .foot .cols > div:first-child { grid-row: span 2; }
+}

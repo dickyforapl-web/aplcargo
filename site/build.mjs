@@ -57,20 +57,15 @@ const SK = [
 ];
 const skSection = (id = 'syarat') => `
   <section class="sec" id="${id}"><div class="sec-head"><h2>Syarat dan ketentuan</h2><p>Mengirim barang berarti paham dan setuju. Syarat lengkap dilampirkan sebelum pengiriman dan bisa berubah tanpa pemberitahuan sebelumnya.</p></div>
-    <div class="card glass"><ol class="steps">${SK.map((x) => `<li><span style="color:var(--ink);font-size:15px">${x}</span></li>`).join('')}</ol></div></section>`;
+    <div class="card glass sk"><input type="checkbox" id="${id}-all" class="sk-t"><ol class="steps">${SK.map((x, i) => `<li${i > 3 ? ' class="sk-x"' : ''}><span style="color:var(--ink)">${x}</span></li>`).join('')}</ol><label for="${id}-all" class="sk-more">Lihat semua syarat (${SK.length})</label></div></section>`;
 
 const pickupSection = `
   <section class="sec" id="pickup"><div class="sec-head"><h2>Barang dijemput dari hotel atau toko</h2><p>Kalau Anda belanja langsung di China, barang bisa dijemput tim APL.</p></div>
     <div class="grid-2">
-      <div class="card dark"><h3 style="color:#fff">Biaya pick up</h3><div class="price" style="color:#fff"><div style="border-color:rgba(255,255,255,.12)"><span>Mobil</span><b>Sesuai tarif</b></div><div style="border-color:rgba(255,255,255,.12)"><span>Handling</span><b>+ 50 RMB</b></div><div style="border-color:rgba(255,255,255,.12)"><span>Pemisahan barang (by CBM, kalau belum dipisah)</span><b>100 RMB<small style="color:#A3A3A3"> /koli</small></b></div></div></div>
-      <div class="card glass"><h3>Yang perlu disiapkan</h3><ul class="ticks">
-        <li>Barang diletakkan di lantai 1.</li>
-        <li>Kirim kartu nama hotel, nomor kamar, video lokasi barang, dan video kondisi barang.</li>
-        <li>Setiap koli diberi marking atau kode.</li>
-        <li>By CBM: barang wajib dipisah per kategori (sepatu, sandal, tas, baju). By kilo: boleh digabung.</li>
-        <li>Packing rapi, kuat, dan tidak mudah sobek.</li></ul></div>
+      <div class="card dark pickup-fee"><h3 style="color:#fff">Biaya pick up</h3><div class="price" style="color:#fff"><div style="border-color:rgba(255,255,255,.12)"><span>Mobil</span><b>Sesuai tarif</b></div><div style="border-color:rgba(255,255,255,.12)"><span>Handling</span><b>+ 50 RMB</b></div><div style="border-color:rgba(255,255,255,.12)"><span><span class="lf">Pemisahan barang (by CBM, kalau belum dipisah)</span><span class="ls">Pisah barang (CBM)</span></span><b>100 RMB<small style="color:#A3A3A3"> /koli</small></b></div></div></div>
+      <div class="card glass"><h3>Yang perlu disiapkan</h3><ul class="ticks prep"><li><span><b class="ls">Taruh di lantai 1</b><span class="lf">Barang diletakkan di lantai 1.</span></span></li><li><span><b class="ls">Info hotel dan video</b><span class="lf">Kirim kartu nama hotel, nomor kamar, video lokasi barang, dan video kondisi barang.</span></span></li><li><span><b class="ls">Marking tiap koli</b><span class="lf">Setiap koli diberi marking atau kode.</span></span></li><li><span><b class="ls">CBM dipisah per kategori</b><span class="lf">By CBM: barang wajib dipisah per kategori (sepatu, sandal, tas, baju). By kilo: boleh digabung.</span></span></li><li><span><b class="ls">Packing rapi dan kuat</b><span class="lf">Packing rapi, kuat, dan tidak mudah sobek.</span></span></li></ul></div>
     </div>
-    <div class="note note-r">Barang hilang atau rusak karena packing terbuka, koyak, atau tidak layak tidak bisa diklaim.</div></section>`;
+    <div class="note note-r pick-note">Barang hilang atau rusak karena packing terbuka, koyak, atau tidak layak tidak bisa diklaim.</div></section>`;
 
 const calcSection = (mode) => `
   <section class="sec" id="hitung"><div class="sec-head"><h2>Hitung perkiraan ongkir</h2><p>Masukkan ukuran dan berat kardus. Angka final dihitung setelah barang ditimbang dan diukur di gudang.</p></div>
@@ -134,17 +129,16 @@ const SHORT = { 'kirim-pakaian': 'Lewat laut, mulai Rp 70.000/kg', 'kirim-udara'
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 // ---------- kartu harga (opsi A terpilih) ----------
+const calcField = (full, short, k, v, mode = 'decimal') => `<label><span class="lf">${full}</span><span class="ls">${short}</span><input type="number" inputmode="${mode}" min="0" value="${v}" data-k="${k}"></label>`;
 const calcCard = (mode, cls = '') => `
-    <div class="card calc ${cls}" data-calc="${mode}">
+    <div class="card calc calc2 ${cls}" data-calc="${mode}">
       <div class="in">
-        <label>Panjang (cm)<input type="number" inputmode="decimal" min="0" value="60" data-k="p"></label>
-        <label>Lebar (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="l"></label>
-        <label>Tinggi (cm)<input type="number" inputmode="decimal" min="0" value="40" data-k="t"></label>
-        <label>Kardus<input type="number" inputmode="numeric" min="1" value="2" data-k="q"></label>
-        <label>Kg per kardus<input type="number" inputmode="decimal" min="0" value="18" data-k="kg"></label>
-        <label>Jenis (CBM)<select data-k="cat">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label>
+        ${calcField('Panjang (cm)', 'P cm', 'p', 60)}${calcField('Lebar (cm)', 'L cm', 'l', 40)}${calcField('Tinggi (cm)', 'T cm', 't', 40)}${calcField('Kardus', 'Koli', 'q', 2, 'numeric')}${calcField('Kg per kardus', 'Kg/koli', 'kg', 18)}
       </div>
-      <div class="out" data-out></div>
+      <div class="out">
+        <div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>
+        <div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>
+      </div>
       <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
     </div>`;
 const bigCard = ({ dark = false, tag, title, price, unit, from = true, ticks = [], rows = [], foot = '', extra = '' }) => `
