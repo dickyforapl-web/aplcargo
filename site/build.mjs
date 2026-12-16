@@ -113,10 +113,10 @@ ${['id', 'en', 'zh'].map((l) => `<link rel="alternate" hreflang="${l === 'zh' ? 
 ${body}
 </main>
 <footer class="wrap foot">
-  <img src="/logo-dark.png" alt="APL Trading and Logistics" width="134" height="47">
+  <img src="/logo.png" alt="APL Trading and Logistics" width="134" height="44">
   <div class="cols">
     <div><b>Layanan</b>${SERVICES.map((s) => `<a href="/${s.slug}/">${s.title}</a>`).join('')}</div>
-    <div><b>Kontak</b><a href="${esc(wa(WA_ADMIN, 'Halo admin APL'))}" target="_blank" rel="noopener">WA admin 0896-8797-4345</a><a href="${IG}" target="_blank" rel="noopener">Instagram @aplcargo</a></div>
+    <div><b>Kontak</b><a href="${esc(wa(WA_ADMIN, 'Halo admin APL'))}" target="_blank" rel="noopener">WA admin <span class="fbr">0896-8797-4345</span></a><a href="${IG}" target="_blank" rel="noopener">Instagram <span class="fbr">@aplcargo</span></a></div>
     <div><b>Customer</b><a href="${APP}masuk">Masuk aplikasi konsolidasi</a><span class="muted">Gudang penerimaan: Baiyun, Guangzhou</span></div>
   </div>
   <span class="small muted">© 2026 APL Trading and Logistics · aplcargo.asia</span>

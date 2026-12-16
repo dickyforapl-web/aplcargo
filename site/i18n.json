@@ -1070,5 +1070,17 @@
  "nav:Masuk aplikasi": {
   "en": "App login",
   "zh": "登录应用"
+ },
+ "WA admin": {
+  "en": "WhatsApp admin",
+  "zh": "WhatsApp 客服"
+ },
+ "Instagram": {
+  "en": "Instagram",
+  "zh": "Instagram"
+ },
+ "@aplcargo": {
+  "en": "@aplcargo",
+  "zh": "@aplcargo"
  }
 }
