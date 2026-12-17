@@ -186,14 +186,17 @@ export function Stepper({ value, min = 1, max = 99, onChange, disabled, label }:
     setTxt(String(c));
     if (c !== value) onChange(c);
   };
+  const dirty = txt !== String(value);
   return (
     <span className="row" style={{ gap: 6 }} role="group" aria-label={label}>
       <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value <= min} onClick={() => onChange(value - 1)} aria-label="Kurangi">−</button>
-      <input className="head" type="text" inputMode="numeric" pattern="[0-9]*" aria-label={label} value={txt} disabled={disabled}
+      <input className="head" type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={label} value={txt} disabled={disabled}
         onChange={(e) => setTxt(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
         onFocus={(e) => e.target.select()}
         style={{ width: 44, height: 36, textAlign: 'center', fontWeight: 800, fontSize: 17, border: '1px solid var(--line, rgba(20,20,20,.12))', borderRadius: 10, background: 'rgba(255,255,255,.8)', padding: 0 }} />
-      <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} aria-label="Tambah">+</button>
+      {dirty
+        ? <button type="button" className="btn btn-sm btn-primary press" style={{ padding: '0 12px', height: 36 }} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={commit}>Simpan</button>
+        : <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} aria-label="Tambah">+</button>}
     </span>
   );
 }
