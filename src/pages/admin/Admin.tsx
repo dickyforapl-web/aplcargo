@@ -159,8 +159,9 @@ function AdminResiDetail({ r, onChanged }: { r: Resi; onChanged: () => void }) {
         <div><span>Tiba di gudang</span><span>{dt(r.received_at)}</span></div><div><span>Ekspedisi</span><span>{r.courier || '—'}</span></div>
         <div><span>Koli tiba</span><span style={isPartial(r) ? { color: 'var(--orange-text)' } : undefined}>{r.status === 'menunggu' ? 'Belum tiba' : `${r.koli_in} dari ${r.koli}`}</span></div>
       </div>
+      {r.status === 'diterima' && !r.shipment_id && <div className="between"><span className="stack" style={{ gap: 0 }}><span className="sm b">Koli tiba</span><span className="small muted">Ketik jumlah kardus yang sudah masuk</span></span><Stepper value={Math.max(1, r.koli_in)} min={1} disabled={busy} label="Koli tiba" onChange={(n) => run('set_koli_in', { p_resi_id: r.id, p_in: n }, 'Koli tiba jadi ' + n + '.')} /></div>}
       {!r.shipment_id && r.status !== 'dikirim' && r.status !== 'repacked' && <div className="between"><span className="sm b">Jumlah koli seharusnya</span><Stepper value={r.koli} min={Math.max(1, r.koli_in)} disabled={busy} label="Jumlah koli seharusnya" onChange={(n) => run('set_koli', { p_resi_id: r.id, p_total: n }, 'Jumlah koli jadi ' + n + '.')} /></div>}
-      {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Scan koli berikutnya di menu Scan.</div>}
+      {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Ubah Koli tiba di atas, atau scan koli berikutnya di menu Scan.</div>}
       {r.status === 'menunggu' && daysSince(r.created_at) > 7 && <div className="note-warn">Belum tiba setelah {daysSince(r.created_at)} hari.</div>}
       {r.status === 'bermasalah' && <>
         <div className="note-red"><b style={{ color: 'var(--red)' }}>Catatan untuk customer</b><br />{r.problem_note}</div>

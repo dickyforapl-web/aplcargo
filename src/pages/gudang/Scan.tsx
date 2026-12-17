@@ -139,6 +139,14 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     const { error } = await supabase.rpc('set_koli', { p_resi_id: res.resi_id, p_total: n });
     if (error) { setErr(errText(error)); setRes((r) => r && { ...r, koli: prev }); }
   }
+  async function setIn(n: number) {
+    if (!res?.resi_id) return;
+    const prev = { koli: res.koli, koli_in: res.koli_in };
+    setRes({ ...res, koli_in: n, koli: Math.max(res.koli ?? 1, n) });
+    const { data, error } = await supabase.rpc('set_koli_in', { p_resi_id: res.resi_id, p_in: n });
+    if (error) { setErr(errText(error)); setRes((r) => r && { ...r, ...prev }); return; }
+    setRes((r) => r && { ...r, ...(data as Partial<Res>) }); loadCount();
+  }
   async function cancel() {
     if (!res) return;
     const { error } = await supabase.rpc('cancel_scan', { p_scan_id: res.scan_id });
@@ -210,9 +218,12 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
                   <span className="small muted" style={{ wordBreak: 'break-all' }}>{res.tracking_no}{res.result === 'dup' && res.first_at ? ' · scan terakhir ' + dt(res.first_at) : res.unknown ? ' · sudah tercatat tak dikenal' : res.result === 'unk' ? ' · belum diinput customer' : ''}</span></span>
               </div>
               {res.resi_id && res.result !== 'unk' && (
-                <div className="between" style={{ background: kIn < kTot ? 'rgba(244,81,30,.1)' : 'rgba(20,20,20,.05)', borderRadius: 14, padding: '10px 14px', gap: 10 }}>
+                <div className="stack" style={{ background: kIn < kTot ? 'rgba(244,81,30,.1)' : 'rgba(20,20,20,.05)', borderRadius: 14, padding: '10px 14px', gap: 10 }}>
                   <span className="stack" style={{ gap: 0 }}><span className="head" style={{ fontSize: 22, fontWeight: 800, color: kIn < kTot ? '#C2410C' : 'var(--ink)' }}>{kIn}/{kTot} koli</span><span className="small muted">{kIn < kTot ? `Kurang ${kTot - kIn} koli` : 'Koli lengkap'}</span></span>
-                  {res.can_add && <span className="stack" style={{ gap: 2, alignItems: 'flex-end' }}><span className="small muted">Jumlah seharusnya</span><Stepper value={kTot} min={Math.max(1, kIn)} onChange={setTotal} label="Jumlah koli seharusnya" /></span>}
+                  {res.can_add && <>
+                    <div className="between" style={{ gap: 10 }}><span className="stack" style={{ gap: 0 }}><span className="sm b">Koli tiba</span><span className="small muted">Ketik jumlah kardus yang masuk</span></span><Stepper value={Math.max(1, kIn)} min={1} onChange={setIn} label="Koli tiba" /></div>
+                    <div className="between" style={{ gap: 10 }}><span className="sm b">Jumlah seharusnya</span><Stepper value={kTot} min={Math.max(1, kIn)} onChange={setTotal} label="Jumlah koli seharusnya" /></div>
+                  </>}
                 </div>
               )}
               {res.marking ? (
