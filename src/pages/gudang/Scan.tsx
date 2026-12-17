@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errText, supabase } from '../../lib/supabase';
 import { TRACKING_RE, asset, dt, normTracking } from '../../lib/format';
-import { Icon, Shell, Spinner, Stepper, type NavItem } from '../../components/ui';
+import { Icon, KoliEditor, Shell, Spinner, type NavItem } from '../../components/ui';
 import { extractCandidates } from '../../lib/tracking';
 import { readFrame, readImageFile } from '../../lib/barcode';
 
@@ -132,20 +132,15 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     if (error) { setErr(errText(error)); beep(false); return; }
     setRes(data as Res); beep(true); loadCount();
   }
-  async function setTotal(n: number) {
-    if (!res?.resi_id) return;
-    const prev = res.koli;
-    setRes({ ...res, koli: n });
-    const { error } = await supabase.rpc('set_koli', { p_resi_id: res.resi_id, p_total: n });
-    if (error) { setErr(errText(error)); setRes((r) => r && { ...r, koli: prev }); }
-  }
-  async function setIn(n: number) {
-    if (!res?.resi_id) return;
-    const prev = { koli: res.koli, koli_in: res.koli_in };
-    setRes({ ...res, koli_in: n, koli: Math.max(res.koli ?? 1, n) });
-    const { data, error } = await supabase.rpc('set_koli_in', { p_resi_id: res.resi_id, p_in: n });
-    if (error) { setErr(errText(error)); setRes((r) => r && { ...r, ...prev }); return; }
-    setRes((r) => r && { ...r, ...(data as Partial<Res>) }); loadCount();
+  async function saveKoli(kin: number, tot: number) {
+    if (!res?.resi_id) return false;
+    setErr('');
+    const a = await supabase.rpc('set_koli_in', { p_resi_id: res.resi_id, p_in: kin });
+    if (a.error) { setErr(errText(a.error)); return false; }
+    const b = await supabase.rpc('set_koli', { p_resi_id: res.resi_id, p_total: tot });
+    if (b.error) { setErr(errText(b.error)); return false; }
+    setRes((r) => r && { ...r, ...(a.data as Partial<Res>), koli: tot }); loadCount();
+    return true;
   }
   async function cancel() {
     if (!res) return;
@@ -220,10 +215,7 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
               {res.resi_id && res.result !== 'unk' && (
                 <div className="stack" style={{ background: kIn < kTot ? 'rgba(244,81,30,.1)' : 'rgba(20,20,20,.05)', borderRadius: 14, padding: '10px 14px', gap: 10 }}>
                   <span className="stack" style={{ gap: 0 }}><span className="head" style={{ fontSize: 22, fontWeight: 800, color: kIn < kTot ? '#C2410C' : 'var(--ink)' }}>{kIn}/{kTot} koli</span><span className="small muted">{kIn < kTot ? `Kurang ${kTot - kIn} koli` : 'Koli lengkap'}</span></span>
-                  {res.can_add && <>
-                    <div className="between" style={{ gap: 10 }}><span className="stack" style={{ gap: 0 }}><span className="sm b">Koli tiba</span><span className="small muted">Ketik jumlah kardus yang masuk</span></span><Stepper value={Math.max(1, kIn)} min={1} onChange={setIn} label="Koli tiba" /></div>
-                    <div className="between" style={{ gap: 10 }}><span className="sm b">Jumlah seharusnya</span><Stepper value={kTot} min={Math.max(1, kIn)} onChange={setTotal} label="Jumlah koli seharusnya" /></div>
-                  </>}
+                  {res.can_add && <KoliEditor koliIn={kIn} koli={kTot} onSave={saveKoli} />}
                 </div>
               )}
               {res.marking ? (

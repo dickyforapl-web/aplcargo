@@ -175,7 +175,7 @@ export function Timeline({ steps }: { steps: { t: string; d?: string; done: bool
 }
 
 /** Pengatur angka kecil: [-] n [+] */
-export function Stepper({ value, min = 1, max = 99, onChange, disabled, label }: { value: number; min?: number; max?: number; onChange: (n: number) => void; disabled?: boolean; label: string }) {
+export function Stepper({ value, min = 1, max = 99, onChange, disabled, label, live }: { value: number; min?: number; max?: number; onChange: (n: number) => void; disabled?: boolean; label: string; live?: boolean }) {
   // angka di tengah bisa diketik langsung, misalnya 12 koli tanpa tekan + berkali-kali
   const [txt, setTxt] = useState(String(value));
   useEffect(() => { setTxt(String(value)); }, [value]);
@@ -186,17 +186,43 @@ export function Stepper({ value, min = 1, max = 99, onChange, disabled, label }:
     setTxt(String(c));
     if (c !== value) onChange(c);
   };
-  const dirty = txt !== String(value);
+  const dirty = !live && txt !== String(value);
   return (
     <span className="row" style={{ gap: 6 }} role="group" aria-label={label}>
       <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value <= min} onClick={() => onChange(value - 1)} aria-label="Kurangi">−</button>
       <input className="head" type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={label} value={txt} disabled={disabled}
-        onChange={(e) => setTxt(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+        onChange={(e) => { const t = e.target.value.replace(/\D/g, '').slice(0, 2); setTxt(t); if (live && t) onChange(Math.min(max, Math.max(min, Number(t)))); }} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
         onFocus={(e) => e.target.select()}
         style={{ width: 44, height: 36, textAlign: 'center', fontWeight: 800, fontSize: 17, border: '1px solid var(--line, rgba(20,20,20,.12))', borderRadius: 10, background: 'rgba(255,255,255,.8)', padding: 0 }} />
       {dirty
         ? <button type="button" className="btn btn-sm btn-primary press" style={{ padding: '0 12px', height: 36 }} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={commit}>Simpan</button>
         : <button type="button" className="btn btn-sm press" style={{ width: 36, padding: 0 }} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} aria-label="Tambah">+</button>}
     </span>
+  );
+}
+
+// isi koli tiba dan jumlah seharusnya, lalu tekan Simpan
+export function KoliEditor({ koliIn, koli, onSave, inLabel = 'Ketik jumlah kardus yang masuk' }: { koliIn: number; koli: number; onSave: (koliIn: number, koli: number) => Promise<boolean>; inLabel?: string }) {
+  const [dIn, setDIn] = useState(Math.max(1, koliIn));
+  const [dTot, setDTot] = useState(Math.max(koli, koliIn, 1));
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setDIn(Math.max(1, koliIn)); setDTot(Math.max(koli, koliIn, 1)); }, [koliIn, koli]);
+  const dirty = dIn !== Math.max(1, koliIn) || dTot !== Math.max(koli, koliIn, 1);
+  const setIn = (n: number) => { setSaved(false); setDIn(n); if (n > dTot) setDTot(n); };
+  const setTot = (n: number) => { setSaved(false); setDTot(Math.max(n, dIn)); };
+  async function save() {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    setBusy(true); const ok = await onSave(dIn, Math.max(dTot, dIn)); setBusy(false);
+    if (ok) setSaved(true);
+  }
+  return (
+    <div className="stack" style={{ gap: 10 }}>
+      <div className="between" style={{ gap: 10 }}><span className="stack" style={{ gap: 0 }}><span className="sm b">Koli tiba</span><span className="small muted">{inLabel}</span></span><Stepper live value={dIn} min={1} disabled={busy} onChange={setIn} label="Koli tiba" /></div>
+      <div className="between" style={{ gap: 10 }}><span className="sm b">Jumlah seharusnya</span><Stepper live value={dTot} min={dIn} disabled={busy} onChange={setTot} label="Jumlah koli seharusnya" /></div>
+      <button type="button" className={'btn press ' + (dirty ? 'btn-primary' : '')} disabled={busy} onMouseDown={(e) => e.preventDefault()} onClick={save}>
+        {busy ? 'Menyimpan…' : dirty ? `Simpan: ${dIn} dari ${Math.max(dTot, dIn)} koli` : saved ? '✓ Tersimpan' : `Simpan koli (${dIn} dari ${Math.max(dTot, dIn)})`}
+      </button>
+    </div>
   );
 }

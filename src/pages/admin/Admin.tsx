@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/auth';
 import { adminUsers, errText, supabase } from '../../lib/supabase';
 import { FREE_RESI, MAX_RESI, RESI_FEE_RMB, extraResi, MARKING_RE, STAGE, cleanMarking, STATUS, boxTotals, appUrl, copyText, daysSince, dt, num, prettyPhone, waLink, isPartial, koliText, PARTIAL } from '../../lib/format';
 import type { Announcement, Box, Profile, Resi, ResiStatus, Shipment, Summary, Unknown } from '../../lib/types';
-import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast, Stepper } from '../../components/ui';
+import { Avatar, BackLink, Content, Empty, Icon, Loading, Pill, Sheet, Shell, StatusPill, must, useLive, useLoad, useToast, Stepper, KoliEditor } from '../../components/ui';
 import { useAdminNav, usePendingMarkingCount, useUnknownCount } from '../../components/navs';
 import { LogoutButton, PasswordForm } from '../customer/Profile';
 import { RepackForm, UnknownCard, type RepackItem } from '../gudang/Gudang';
@@ -159,9 +159,13 @@ function AdminResiDetail({ r, onChanged }: { r: Resi; onChanged: () => void }) {
         <div><span>Tiba di gudang</span><span>{dt(r.received_at)}</span></div><div><span>Ekspedisi</span><span>{r.courier || '—'}</span></div>
         <div><span>Koli tiba</span><span style={isPartial(r) ? { color: 'var(--orange-text)' } : undefined}>{r.status === 'menunggu' ? 'Belum tiba' : `${r.koli_in} dari ${r.koli}`}</span></div>
       </div>
-      {r.status === 'diterima' && !r.shipment_id && <div className="between"><span className="stack" style={{ gap: 0 }}><span className="sm b">Koli tiba</span><span className="small muted">Ketik jumlah kardus yang sudah masuk</span></span><Stepper value={Math.max(1, r.koli_in)} min={1} disabled={busy} label="Koli tiba" onChange={(n) => run('set_koli_in', { p_resi_id: r.id, p_in: n }, 'Koli tiba jadi ' + n + '.')} /></div>}
-      {!r.shipment_id && r.status !== 'dikirim' && r.status !== 'repacked' && <div className="between"><span className="sm b">Jumlah koli seharusnya</span><Stepper value={r.koli} min={Math.max(1, r.koli_in)} disabled={busy} label="Jumlah koli seharusnya" onChange={(n) => run('set_koli', { p_resi_id: r.id, p_total: n }, 'Jumlah koli jadi ' + n + '.')} /></div>}
-      {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Ubah Koli tiba di atas, atau scan koli berikutnya di menu Scan.</div>}
+      {r.status === 'diterima' && !r.shipment_id && <KoliEditor koliIn={r.koli_in} koli={r.koli} inLabel="Ketik jumlah kardus yang sudah masuk" onSave={async (kin, tot) => {
+        const a = await supabase.rpc('set_koli_in', { p_resi_id: r.id, p_in: kin }); if (a.error) { say(errText(a.error)); return false; }
+        const b = await supabase.rpc('set_koli', { p_resi_id: r.id, p_total: tot }); if (b.error) { say(errText(b.error)); return false; }
+        say(`Koli tiba ${kin} dari ${tot} tersimpan.`); onChanged(); return true;
+      }} />}
+      {!r.shipment_id && r.status !== 'diterima' && r.status !== 'dikirim' && r.status !== 'repacked' && <div className="between"><span className="sm b">Jumlah koli seharusnya</span><Stepper value={r.koli} min={Math.max(1, r.koli_in)} disabled={busy} label="Jumlah koli seharusnya" onChange={(n) => run('set_koli', { p_resi_id: r.id, p_total: n }, 'Jumlah koli jadi ' + n + '.')} /></div>}
+      {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Isi Koli tiba di atas lalu tekan Simpan, atau scan koli berikutnya di menu Scan.</div>}
       {r.status === 'menunggu' && daysSince(r.created_at) > 7 && <div className="note-warn">Belum tiba setelah {daysSince(r.created_at)} hari.</div>}
       {r.status === 'bermasalah' && <>
         <div className="note-red"><b style={{ color: 'var(--red)' }}>Catatan untuk customer</b><br />{r.problem_note}</div>
