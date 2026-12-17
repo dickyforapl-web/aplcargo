@@ -6,6 +6,7 @@ import { Icon, KoliEditor, Shell, Spinner, type NavItem } from '../../components
 import { extractCandidates } from '../../lib/tracking';
 import { readFrame, readImageFile } from '../../lib/barcode';
 
+type Similar = { resi_id: number; tracking_no: string; marking_code: string; customer: string | null; item: string | null; score: number };
 type Res = { result: 'ok' | 'dup' | 'unk'; scan_id: number; resi_id?: number; tracking_no: string; marking?: string | null; customer?: string; item?: string | null; koli?: number; koli_in?: number; can_add?: boolean; added?: boolean; received?: number; total?: number; first_at?: string; unknown?: boolean };
 
 function beep(ok: boolean) {
@@ -37,6 +38,7 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
   const [zoom, setZoom] = useState(1);
   const [rawHint, setRawHint] = useState<string | null>(null);
   const [imgBusy, setImgBusy] = useState(false);
+  const [similar, setSimilar] = useState<Similar[] | null>(null);
 
   const loadCount = useCallback(async () => {
     const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -56,6 +58,11 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     busyRef.current = false;
     if (error) { setErr(errText(error)); beep(false); return; }
     const r = data as Res; setRes(r); beep(r.result === 'ok'); loadCount();
+    setSimilar(null);
+    if (r.result === 'unk') {
+      const s = await supabase.rpc('similar_resi', { p_no: r.tracking_no });
+      setSimilar(s.error ? [] : (s.data as Similar[]));
+    }
   }, [loadCount]);
 
   // kamera + pembaca barcode
@@ -142,6 +149,13 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
     setRes((r) => r && { ...r, ...(a.data as Partial<Res>), koli: tot }); loadCount();
     return true;
   }
+  // pilih saran resi yang mirip: batalkan scan tak dikenal, lalu scan resi yang benar
+  async function pickSimilar(no: string) {
+    if (!res) return;
+    await supabase.rpc('cancel_scan', { p_scan_id: res.scan_id });
+    setRes(null); setSimilar(null); last.current = { code: '', at: 0 };
+    await submit(no);
+  }
   async function cancel() {
     if (!res) return;
     const { error } = await supabase.rpc('cancel_scan', { p_scan_id: res.scan_id });
@@ -224,14 +238,30 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
                   <span className="stack" style={{ gap: 2, alignItems: 'flex-end' }}><span className="head" style={{ fontSize: 20, fontWeight: 800 }}>{res.received}/{res.total}</span><span className="small muted">resi diterima</span></span>
                 </div>
               ) : (
-                <div style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: '12px 14px' }} className="sm">{res.unknown ? 'Paket ini sudah ada di daftar tak dikenal.' : 'Catat sebagai paket tak dikenal: rak simpan dan marking yang tertulis di kardus.'}</div>
+                <div className="stack" style={{ gap: 8 }}>
+                  {res.result === 'unk' && similar === null && <div className="small muted">Mencari resi yang mirip…</div>}
+                  {res.result === 'unk' && similar && similar.length > 0 && <div className="stack" style={{ gap: 6 }}>
+                    <span className="sm b">Mungkin maksudnya:</span>
+                    {similar.map((x) => (
+                      <button key={x.resi_id} type="button" className="press" onClick={() => pickSimilar(x.tracking_no)}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left', padding: '10px 12px', borderRadius: 14, border: '1px solid rgba(20,20,20,.1)', background: 'rgba(255,255,255,.85)' }}>
+                        <span className="stack" style={{ gap: 1, minWidth: 0 }}>
+                          <span className="head" style={{ fontWeight: 800, fontSize: 16, wordBreak: 'break-all' }}><Diff a={res.tracking_no} b={x.tracking_no} /></span>
+                          <span className="small muted">{x.marking_code}{x.customer ? ' · ' + x.customer : ''}{x.item ? ' · ' + x.item : ''}</span>
+                        </span>
+                        <span className="btn btn-sm btn-primary" style={{ flexShrink: 0, pointerEvents: 'none' }}>Pakai</span>
+                      </button>
+                    ))}
+                  </div>}
+                  <div style={{ background: 'rgba(20,20,20,.05)', borderRadius: 14, padding: '12px 14px' }} className="sm">{res.unknown ? 'Paket ini sudah ada di daftar tak dikenal.' : similar && similar.length ? 'Kalau bukan salah satu di atas, catat sebagai paket tak dikenal: rak simpan dan marking yang tertulis di kardus.' : 'Tidak ada resi yang mirip. Catat sebagai paket tak dikenal: rak simpan dan marking yang tertulis di kardus.'}</div>
+                </div>
               )}
               <div className="grid2" style={{ gap: 10 }}>
                 {res.result === 'ok' && <button className="btn press" onClick={cancel}>Batalkan scan</button>}
                 {res.result === 'dup' && res.can_add && <button className="btn btn-primary press" onClick={addKoli} style={{ gridColumn: '1 / -1' }}>Tambah koli ke-{kIn + 1}</button>}
                 {res.result === 'dup' && <button className="btn press" onClick={() => { setRes(null); last.current = { code: '', at: 0 }; }} style={res.can_add ? { gridColumn: '1 / -1' } : undefined}>{res.can_add ? 'Bukan koli baru, scan ulang saja' : 'Tutup'}</button>}
                 {res.result === 'unk' && <button className="btn btn-primary press" onClick={() => go(unknownPath + '?no=' + res.tracking_no)}>Catat paket</button>}
-                {!(res.result === 'dup' && res.can_add) && <button className="btn btn-dark press" onClick={() => { setRes(null); last.current = { code: '', at: 0 }; }}>Scan berikutnya</button>}
+                {!(res.result === 'dup' && res.can_add) && <button className="btn btn-dark press" onClick={() => { setRes(null); setSimilar(null); last.current = { code: '', at: 0 }; }}>Scan berikutnya</button>}
               </div>
             </div>
           ) : (
@@ -243,4 +273,10 @@ export default function Scan({ nav, unknownPath }: { nav: NavItem[]; unknownPath
       </div>
     </Shell>
   );
+}
+
+// tandai karakter yang beda dari hasil scan (dicocokkan dari belakang)
+function Diff({ a, b }: { a: string; b: string }) {
+  const A = a.toUpperCase(), B = b.toUpperCase(), off = A.length - B.length;
+  return <>{[...b].map((ch, i) => { const j = i + off; const same = j >= 0 && j < A.length && A[j] === B[i]; return <span key={i} style={same ? undefined : { color: '#C2410C', textDecoration: 'underline' }}>{ch}</span>; })}</>;
 }
