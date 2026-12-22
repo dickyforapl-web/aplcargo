@@ -165,6 +165,8 @@ function AdminResiDetail({ r, onChanged }: { r: Resi; onChanged: () => void }) {
         say(`Koli tiba ${kin} dari ${tot} tersimpan.`); onChanged(); return true;
       }} />}
       {!r.shipment_id && r.status !== 'diterima' && r.status !== 'dikirim' && r.status !== 'repacked' && <div className="between"><span className="sm b">Jumlah koli seharusnya</span><Stepper value={r.koli} min={Math.max(1, r.koli_in)} disabled={busy} label="Jumlah koli seharusnya" onChange={(n) => run('set_koli', { p_resi_id: r.id, p_total: n }, 'Jumlah koli jadi ' + n + '.')} /></div>}
+      {r.status === 'menunggu' && !r.shipment_id && <button className="btn btn-primary btn-block press" disabled={busy} onClick={() => run('receive_resi', { p_resi_id: r.id }, `${r.tracking_no} diterima, ${r.koli} koli. Kalau belum lengkap, buka resinya lagi dan ubah Koli tiba.`)}>✓ Sudah diterima di gudang · {r.koli} koli</button>}
+      {r.status === 'diterima' && !r.shipment_id && <button className="btn-link" style={{ alignSelf: 'center' }} disabled={busy} onClick={() => run('unreceive_resi', { p_resi_id: r.id }, 'Dibatalkan. Status kembali Menunggu.')}>Salah tekan? Batalkan, belum diterima</button>}
       {isPartial(r) && <div className="note-warn">Baru {r.koli_in} dari {r.koli} koli tiba. Repack marking ini menunggu semua koli lengkap. Isi Koli tiba di atas lalu tekan Simpan, atau scan koli berikutnya di menu Scan.</div>}
       {r.status === 'menunggu' && daysSince(r.created_at) > 7 && <div className="note-warn">Belum tiba setelah {daysSince(r.created_at)} hari.</div>}
       {r.status === 'bermasalah' && <>
