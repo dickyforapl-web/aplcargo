@@ -83,7 +83,7 @@ const calcSection = (mode) => `
     </div></section>`;
 
 // ---------- halaman ----------
-function layout({ slug = '', title, desc, body, dock }) {
+function layout({ slug = '', title, desc, body, dock, lacak }) {
   const url = SITE + '/' + (slug ? slug + '/' : '');
   const nav = SERVICES.map((s) => `<a data-t="nav" href="/${s.slug}/"${s.slug === slug ? ' aria-current="page"' : ''}>${s.title}</a>`).join('');
   return `<!doctype html>
@@ -107,7 +107,7 @@ ${['id', 'en', 'zh'].map((l) => `<link rel="alternate" hreflang="${l === 'zh' ? 
   <a class="logo" href="/" aria-label="APL Cargo, ke halaman awal"><img src="/logo.png" alt="APL Trading and Logistics" width="122" height="40"></a>
   <details class="langs"><summary aria-label="Bahasa"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-t="langcur">ID</span></summary><div class="langs-menu">${[['id', 'Bahasa Indonesia'], ['en', 'English'], ['zh', '中文']].map(([l, t]) => `<a data-lang="${l}" href="/${l === 'id' ? '' : l + '/'}${slug ? slug + '/' : ''}" hreflang="${l === 'zh' ? 'zh-Hans' : l}"${l === 'id' ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div></details>
   <button class="menu-btn" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
-  <nav aria-label="Layanan">${nav}<a data-t="nav" href="${APP}masuk">Masuk aplikasi</a></nav>
+  <nav aria-label="Layanan">${nav}${lacak ? `<a data-t="nav" href="/lacak/" aria-current="page">Lacak kiriman</a>` : ''}<a data-t="nav" href="${APP}masuk">Masuk aplikasi</a></nav>
 </header>
 <main class="wrap">
 ${body}
@@ -521,6 +521,12 @@ Object.assign(OPSI, {
 });
 
 if (process.env.OPSI) {
+  const { LACAK } = await import('./lacak.mjs');
+  for (const [k, o] of Object.entries(LACAK)) {
+    const f = join(OUT, '_opsi', 'lacak-' + k, 'index.html');
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(f, layout({ slug: 'lacak', title: 'Lacak kiriman · APL Cargo', desc: 'Cek posisi kiriman laut, udara, dan kurir lokal.', body: o.body(), lacak: true }));
+  }
   for (const [k, o] of Object.entries(OPSI)) {
     const f = join(OUT, '_opsi', k, 'index.html');
     mkdirSync(dirname(f), { recursive: true });
