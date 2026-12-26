@@ -722,3 +722,20 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
 .lk-hero > * { min-width: 0; }
 .lk-field input { width: 100%; }
 @media (max-width: 700px) { .lk-try { display: none; } }
+
+/* per CBM lewat chat admin */
+.cbm-q b { font-size: 30px; }
+.cbm-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.cbm-kinds span { padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: #E5E5E5; font-size: 13px; font-weight: 600; }
+.cbm-terms { color: #E5E5E5; }
+.cbm-ask .btn { justify-content: center; }
+.cbm-ask .btn svg, .res-ask .btn svg { width: 18px; height: 18px; }
+.res-ask { align-content: start; }
+.res-ask .btn { margin-top: 6px; justify-self: start; }
+@media (max-width: 700px) {
+  .cbm-q b { font-size: 17px; }
+  .cbm-kinds span { font-size: 11px; padding: 4px 8px; }
+  .cbm-ask > .small { display: none; }
+  .cbm-ask .btn { font-size: 13px; padding: 10px 8px; }
+  .res-ask .btn { justify-self: stretch; justify-content: center; }
+}

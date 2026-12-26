@@ -21,12 +21,14 @@ const contactBtn = (_p, text, cls = 'btn btn-wa') => `<a class="${cls}" href="${
 const person = (_p, text) => `
   <div class="actions">${contactBtn(0, text)}</div>`;
 
+const CBMV = process.env.CBMV || '';
+const cbmFrom = (x) => (CBMV === 'a' ? 'tanya admin' : 'mulai ' + x);
 // ---------- data layanan ----------
 const SERVICES = [
   { slug: 'kirim-pakaian', n: 1, title: 'Kirim pakaian', who: 'zaka', short: 'Lewat laut. Per kg bisa packing mix, per CBM untuk satu jenis pakaian.',
-    points: ['Laut per kg mulai Rp 70.000', 'Garment per CBM mulai Rp 8.300.000', 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
+    points: ['Laut per kg mulai Rp 70.000', `Garment per CBM ${cbmFrom('Rp 8.300.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
   { slug: 'kirim-udara', n: 2, title: 'Kirim udara dan barang lain', who: 'rizal', short: 'Udara untuk barang yang perlu cepat, boleh dicampur. Laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum.',
-    points: ['Udara Rp 220.000/kg, 7–14 hari', 'Laut per CBM mulai Rp 6.200.000', 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
+    points: ['Udara Rp 220.000/kg, 7–14 hari', `Laut per CBM ${cbmFrom('Rp 6.200.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
   { slug: 'belanja-online', n: 3, title: 'Gabung paket belanja online', who: 'dicky', short: 'Belanja di Taobao, 1688, atau Pinduoduo. Paket dikumpulkan di gudang Guangzhou, digabung, lalu dikirim sekali.',
     points: ['10 resi per trip gratis', 'Cek status resi dari HP', 'Repack dan foto barang'], ask: 'Halo admin APL, saya mau gabung paket belanja online di APL.' },
   { slug: 'jasa-china', n: 4, title: 'Jasa di China', who: 'dicky', short: 'Tukar RMB, guide ke pasar dan pabrik, belanja lewat video call, cek barang (QC), dan jasa checkout 1688/Taobao.',
@@ -39,6 +41,21 @@ const KG = [['Sampai 30 kg (dihitung 30 kg)', 'Rp 75.000', 'kg'], ['31–200 kg'
 const AIR = [['3–200 kg', 'Rp 220.000', 'kg']];
 const CBM_GARMENT = [['Semi garment (handuk, sarung tangan, kaos kaki, pakaian dalam)', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']];
 const CBM_OTHER = [['Non lartas / umum', 'Rp 6.300.000'], ['Lartas berat (contoh: makanan)', 'Rp 7.600.000'], ['Lartas ringan (contoh: tas)', 'Rp 6.600.000'], ['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']];
+// Harga per CBM: '' = angka lengkap (live sekarang), 'a' = lewat chat admin, 'b' = chat admin + "mulai dari"
+const cbmAsk = (kind, jenis = '', vol = '') => `Halo admin APL, saya mau tanya harga kirim laut per CBM.\nJenis barang: ${jenis || (kind === 'pakaian' ? 'pakaian' : 'barang non pakaian')}\nPerkiraan volume: ${vol || '... CBM'}`;
+const cbmChat = ({ kind, from, min }) => {
+  const list = kind === 'pakaian' ? CBM_GARMENT : CBM_OTHER;
+  return `
+      <div class="ta-card dark cbm-ask">
+        <span class="tag tag-y">${kind === 'pakaian' ? 'Satu jenis pakaian' : 'Barang non pakaian'}</span>
+        <h3 style="color:#fff">${kind === 'pakaian' ? 'Per CBM' : 'Laut per CBM'}</h3>
+        ${CBMV === 'b' ? `<div class="ta-price"><small>mulai</small><b>${from}</b><span>/CBM</span></div>` : '<div class="ta-price cbm-q"><b>Harga lewat admin</b></div>'}
+        <span class="small" style="color:#D4D4D4">Harga tergantung jenis barang dan volume. Admin balas dengan harga hari ini.</span>
+        <div class="cbm-kinds">${list.map(([a]) => `<span>${esc(a.split(' (')[0])}</span>`).join('')}</div>
+        <ul class="ticks cbm-terms"><li>Satu jenis barang per CBM</li><li>Minimal ${min} CBM per sekali masuk gudang</li><li>Bersih sampai Jakarta, 4–7 minggu</li></ul>
+        <a class="btn btn-y" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga per CBM</a>
+      </div>`;
+};
 const priceCard = (title, rows, unit, foot, eta) => `
   <div class="card glass"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3>${title}</h3><span class="tag tag-y">${eta}</span></div>
     <div class="price">${rows.map(([a, b, u]) => `<div><span>${esc(a)}</span><b>${b}<small> /${u || unit}</small></b></div>`).join('')}</div>
@@ -139,7 +156,7 @@ const calcCard = (mode, cls = '') => `
       </div>
       <div class="out">
         <div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>
-        <div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>
+        ${CBMV ? `<div class="res res-ask" data-r="b" data-ask="${mode}"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a]) => `<option data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small><a class="btn btn-y btn-sm" data-wa href="${esc(wa(WA_ADMIN, cbmAsk(mode)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : `<div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>`}
       </div>
       <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
     </div>`;
@@ -155,7 +172,7 @@ const bigCard = ({ dark = false, tag, title, price, unit, from = true, ticks = [
 const PAKAIAN_TARIF = `
   <section class="sec" id="tarif"><div class="sec-head"><h2>Tarif</h2></div>
     <div class="ta">${bigCard({ tag: 'Bisa packing mix', title: 'Per kg', price: 'Rp 70.000', unit: 'kg', ticks: ['31–200 kg. Sampai 30 kg: Rp 75.000/kg', 'Garment, lartas, dan hot item boleh dicampur', 'Bersih se-Sumatra dan Jawa, 4–7 minggu'] })}
-      ${bigCard({ dark: true, tag: 'Satu jenis pakaian', title: 'Per CBM', price: 'Rp 8,3 jt', unit: 'CBM', rows: [['Semi garment', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']], foot: 'Bersih sampai Jakarta, minimal 0,5 CBM, 4–7 minggu' })}
+      ${CBMV ? cbmChat({ kind: 'pakaian', from: 'Rp 8,3 jt', min: '0,5' }) : bigCard({ dark: true, tag: 'Satu jenis pakaian', title: 'Per CBM', price: 'Rp 8,3 jt', unit: 'CBM', rows: [['Semi garment', 'Rp 8.300.000'], ['Tekstil', 'Rp 10.500.000'], ['Garment', 'Rp 12.000.000']], foot: 'Bersih sampai Jakarta, minimal 0,5 CBM, 4–7 minggu' })}
     </div></section>
   <section class="sec" id="hitung"><div class="sec-head"><h2>Hitung ongkir</h2></div>${calcCard('pakaian', 'glass calc-row')}</section>`;
 
@@ -277,7 +294,7 @@ ${destSection}
 const H2 = (t) => `<div class="sec-head"><h2>${t}</h2></div>`;
 const AIR_RULES = [['Barang siap kirim', 'Tanpa repack dan bongkar'], ['1 kali masuk gudang = 1 resi', 'Dihitung per kedatangan'], ['Padatkan packing', 'Supaya tidak kena berat volume'], ['Tidak setuju hitungan', 'Return atau tetap dijalankan'], ['Return 50 RMB/resi', 'Ditambah ongkir ke alamat'], ['Wajib marking', 'Tanpa marking, hilang bukan tanggung jawab APL']];
 const udaraCards = (extraUdara = '') => `<div class="ta">${bigCard({ tag: 'Perlu cepat', title: 'Udara', price: 'Rp 220.000', unit: 'kg', from: false, ticks: ['3–200 kg, minimal 3 kg', 'Barang boleh dicampur', 'Sampai Medan, Pekanbaru, Padang, Palembang, Jambi, Jakarta', '7–14 hari'], extra: extraUdara })}
-      ${bigCard({ dark: true, tag: 'Barang non pakaian', title: 'Laut per CBM', price: 'Rp 6,2 jt', unit: 'CBM', rows: [['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas ringan (tas)', 'Rp 6.600.000'], ['Lartas berat (makanan)', 'Rp 7.600.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']], foot: 'Bersih sampai Jakarta, minimal 0,3 CBM, 4–7 minggu' })}</div>`;
+      ${CBMV ? cbmChat({ kind: 'lain', from: 'Rp 6,2 jt', min: '0,3' }) : bigCard({ dark: true, tag: 'Barang non pakaian', title: 'Laut per CBM', price: 'Rp 6,2 jt', unit: 'CBM', rows: [['Tas, sepatu (non brand)', 'Rp 6.200.000'], ['Non lartas / umum', 'Rp 6.300.000'], ['Lartas ringan (tas)', 'Rp 6.600.000'], ['Lartas berat (makanan)', 'Rp 7.600.000'], ['Hot item (kosmetik, obat)', 'Rp 8.600.000']], foot: 'Bersih sampai Jakarta, minimal 0,3 CBM, 4–7 minggu' })}</div>`;
 const udaraCalc = `<section class="sec" id="hitung">${H2('Hitung ongkir')}${calcCard('lain', 'glass calc-row')}</section>`;
 const UA = `<section class="sec">${H2('Tarif')}${udaraCards()}</section>
   <section class="sec">${H2('Aturan kirim udara')}<div class="tiles">${AIR_RULES.map(([t, d], i) => `<div class="tile glass"><span class="num">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>${udaraCalc}`;
@@ -350,13 +367,13 @@ const p1 = layout({
 const s2 = svc('kirim-udara');
 const p2 = layout({
   slug: s2.slug, title: 'Kirim udara dan barang non pakaian China ke Indonesia · APL Cargo',
-  desc: 'Kirim udara Rp 220.000/kg, 7–14 hari. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum mulai Rp 6.200.000.',
+  desc: `Kirim udara Rp 220.000/kg, 7–14 hari. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum ${cbmFrom('Rp 6.200.000')}.`,
   body: `
   <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 2 · Udara dan laut per CBM</span>
     <h1>Kirim udara dan barang lain</h1>
     <p class="lead">Udara untuk barang yang perlu cepat sampai, dan barangnya boleh dicampur. Laut per CBM untuk barang selain pakaian: tas, sepatu, kosmetik, makanan, dan barang umum.</p>
-    <div class="facts"><span class="fact">Udara Rp 220.000/kg</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM mulai Rp 6.200.000</span><span class="fact">Laut 4–7 minggu</span></div>
+    <div class="facts"><span class="fact">Udara Rp 220.000/kg</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM ${cbmFrom('Rp 6.200.000')}</span><span class="fact">Laut 4–7 minggu</span></div>
     ${person('rizal', s2.ask)}
   </div>
   <figure class="hero-img"><img src="/img/kirim-udara-1200.webp" srcset="/img/kirim-udara-720.webp 720w, /img/kirim-udara-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Palet barang campuran di depan pesawat kargo" width="1200" height="800"></figure>
