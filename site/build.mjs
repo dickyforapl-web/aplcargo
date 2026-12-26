@@ -28,7 +28,7 @@ const SERVICES = [
   { slug: 'kirim-pakaian', n: 1, title: 'Kirim pakaian', who: 'zaka', short: 'Lewat laut. Per kg bisa packing mix, per CBM untuk satu jenis pakaian.',
     points: ['Laut per kg mulai Rp 70.000', `Garment per CBM ${cbmFrom('Rp 8.300.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
   { slug: 'kirim-udara', n: 2, title: 'Kirim udara dan barang lain', who: 'rizal', short: 'Udara untuk barang yang perlu cepat, boleh dicampur. Laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum.',
-    points: CBMV === 'a' ? ['Udara 7–14 hari, boleh dicampur', 'Laut per CBM 4–7 minggu', 'Harga lewat chat admin'] : ['Udara Rp 220.000/kg, 7–14 hari', `Laut per CBM ${cbmFrom('Rp 6.200.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
+    points: CBMV === 'a' ? ['Udara 7–14 hari, boleh dicampur', 'Laut per CBM 4–7 minggu', 'Tanya harga langsung ke admin'] : ['Udara Rp 220.000/kg, 7–14 hari', `Laut per CBM ${cbmFrom('Rp 6.200.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
   { slug: 'belanja-online', n: 3, title: 'Gabung paket belanja online', who: 'dicky', short: 'Belanja di Taobao, 1688, atau Pinduoduo. Paket dikumpulkan di gudang Guangzhou, digabung, lalu dikirim sekali.',
     points: ['10 resi per trip gratis', 'Cek status resi dari HP', 'Repack dan foto barang'], ask: 'Halo admin APL, saya mau gabung paket belanja online di APL.' },
   { slug: 'jasa-china', n: 4, title: 'Jasa di China', who: 'dicky', short: 'Tukar RMB, guide ke pasar dan pabrik, belanja lewat video call, cek barang (QC), dan jasa checkout 1688/Taobao.',
@@ -49,11 +49,11 @@ const cbmChat = ({ kind, from, min }) => {
       <div class="ta-card dark cbm-ask">
         <span class="tag tag-y">${kind === 'pakaian' ? 'Satu jenis pakaian' : 'Barang non pakaian'}</span>
         <h3 style="color:#fff">${kind === 'pakaian' ? 'Per CBM' : 'Laut per CBM'}</h3>
-        ${CBMV === 'b' ? `<div class="ta-price"><small>mulai</small><b>${from}</b><span>/CBM</span></div>` : '<div class="ta-price cbm-q"><b>Harga lewat admin</b></div>'}
+        ${CBMV === 'b' ? `<div class="ta-price"><small>mulai</small><b>${from}</b><span>/CBM</span></div>` : `<a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>`}
         <span class="small" style="color:#D4D4D4">Harga tergantung jenis barang dan volume. Admin balas dengan harga hari ini.</span>
         <div class="cbm-kinds">${list.map(([a]) => `<span>${esc(a.split(' (')[0])}</span>`).join('')}</div>
         <ul class="ticks cbm-terms"><li>Satu jenis barang per CBM</li><li>Minimal ${min} CBM per sekali masuk gudang</li><li>Bersih sampai Jakarta, 4–7 minggu</li></ul>
-        <a class="btn btn-y" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga per CBM</a>
+        ${CBMV === 'b' ? `<a class="btn btn-y" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga per CBM</a>` : ''}
       </div>`;
 };
 const airAsk = (kg = '') => `Halo admin APL, saya mau tanya harga kirim udara.\nPerkiraan berat: ${kg || '... kg'}`;
@@ -61,9 +61,9 @@ const airChat = ({ tag, title, ticks = [], extra = '' }) => `
       <div class="ta-card glass cbm-ask air-ask">
         <span class="tag">${tag}</span>
         <h3>${title}</h3>
-        <div class="ta-price cbm-q"><b>Harga lewat admin</b></div>
+        <a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>
         <ul class="ticks">${ticks.map((t) => `<li>${t}</li>`).join('')}</ul>
-        <a class="btn btn-y" href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga udara</a>${extra}
+        ${extra}
       </div>`;
 const priceCard = (title, rows, unit, foot, eta) => `
   <div class="card glass"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3>${title}</h3><span class="tag tag-y">${eta}</span></div>
@@ -376,13 +376,13 @@ const p1 = layout({
 const s2 = svc('kirim-udara');
 const p2 = layout({
   slug: s2.slug, title: 'Kirim udara dan barang non pakaian China ke Indonesia · APL Cargo',
-  desc: CBMV === 'a' ? 'Kirim udara 7–14 hari, barang boleh dicampur. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum. Harga lewat chat admin.' : `Kirim udara Rp 220.000/kg, 7–14 hari. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum ${cbmFrom('Rp 6.200.000')}.`,
+  desc: CBMV === 'a' ? 'Kirim udara 7–14 hari, barang boleh dicampur. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum. Tanya harga langsung ke admin lewat WhatsApp.' : `Kirim udara Rp 220.000/kg, 7–14 hari. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum ${cbmFrom('Rp 6.200.000')}.`,
   body: `
   <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 2 · Udara dan laut per CBM</span>
     <h1>Kirim udara dan barang lain</h1>
     <p class="lead">Udara untuk barang yang perlu cepat sampai, dan barangnya boleh dicampur. Laut per CBM untuk barang selain pakaian: tas, sepatu, kosmetik, makanan, dan barang umum.</p>
-    <div class="facts"><span class="fact">${CBMV === 'a' ? 'Harga lewat admin' : 'Udara Rp 220.000/kg'}</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM ${cbmFrom('Rp 6.200.000')}</span><span class="fact">Laut 4–7 minggu</span></div>
+    <div class="facts"><span class="fact">${CBMV === 'a' ? 'Harga: tanya admin' : 'Udara Rp 220.000/kg'}</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM ${cbmFrom('Rp 6.200.000')}</span><span class="fact">Laut 4–7 minggu</span></div>
     ${person('rizal', s2.ask)}
   </div>
   <figure class="hero-img"><img src="/img/kirim-udara-1200.webp" srcset="/img/kirim-udara-720.webp 720w, /img/kirim-udara-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Palet barang campuran di depan pesawat kargo" width="1200" height="800"></figure>
