@@ -32,7 +32,7 @@ const SERVICES = [
   { slug: 'belanja-online', n: 3, title: 'Gabung paket belanja online', who: 'dicky', short: 'Belanja di Taobao, 1688, atau Pinduoduo. Paket dikumpulkan di gudang Guangzhou, digabung, lalu dikirim sekali.',
     points: ['10 resi per trip gratis', 'Cek status resi dari HP', 'Repack dan foto barang'], ask: 'Halo admin APL, saya mau gabung paket belanja online di APL.' },
   { slug: 'jasa-china', n: 4, title: 'Jasa di China', who: 'dicky', short: 'Tukar RMB, guide ke pasar dan pabrik, belanja lewat video call, cek barang (QC), dan jasa checkout 1688/Taobao.',
-    points: ['Kurs RMB update harian', 'Guide mulai 800 yuan/hari', 'Checkout 1688/Taobao 450 RMB'], ask: 'Halo admin APL, saya mau tanya jasa di China.' },
+    points: CBMV === 'a' ? ['Kurs RMB update harian', 'Guide, VC belanja, dan QC', 'Jasa checkout 1688/Taobao'] : ['Kurs RMB update harian', 'Guide mulai 800 yuan/hari', 'Checkout 1688/Taobao 450 RMB'], ask: 'Halo admin APL, saya mau tanya jasa di China.' },
 ];
 const svc = (slug) => SERVICES.find((s) => s.slug === slug);
 
@@ -330,18 +330,18 @@ const BC = `<section class="sec" id="alur">${H2('Alur dan aturan')}<div class="t
 
 const JASA = [
   { k: 'rmb', t: 'Tukar RMB', price: 'Kurs harian', unit: '', items: ['Untuk bayar supplier', 'Transfer cukup pakai Rupiah'], dark: true },
-  { k: 'guide', t: 'Guide ke China', price: '800 yuan', unit: '/hari', items: ['Guangzhou, 8 jam', 'Luar Guangzhou 1.000 yuan (24 jam)', 'Maksimal 3 orang'] },
-  { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'] },
-  { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'] },
+  { k: 'guide', t: 'Guide ke China', price: '800 yuan', unit: '/hari', items: ['Guangzhou, 8 jam', CBMV === 'a' ? 'Luar Guangzhou, 24 jam' : 'Luar Guangzhou 1.000 yuan (24 jam)', 'Maksimal 3 orang'], ask: 'Halo admin APL, saya mau tanya harga guide di China.' },
+  { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'], ask: 'Halo admin APL, saya mau tanya harga VC belanja dan QC.' },
+  { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'], ask: 'Halo admin APL, saya mau tanya harga jasa checkout 1688/Taobao.' },
 ];
 const rmbBtn = `<a class="btn btn-y btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
-const jasaInfo = `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
+const jasaInfo = CBMV === 'a' ? `<div class="mini"><span class="glass"><b>Jemput bandara</b>Pagi–siang dan malam</span><span class="glass"><b>Booking</b>Minimal H-1, dengan DP</span><span class="glass"><b>Overtime</b>Dihitung per jam</span></div>` : `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
 const jasaDetail = `<div style="display:grid;gap:10px">
       <details class="glass"><summary>Yang dibantu guide</summary><p>Ke pasar stock atau tujuan Anda, cari pabrik dan janji temu, itinerary, booking hotel dan tiket kereta, urusan sehari-hari, cara bayar dan kirim barang. Gratis daftar pasar, supplier, ekspedisi murah, dan mekanisme impor.</p></details>
       <details class="glass"><summary>Teknis VC belanja dan QC</summary><p>Video call di pasar, cari supplier dan tawar harga, foto dan video barang. QC: kunjungan ke toko, gudang, atau pabrik, cek fisik dan kemasan sesuai poin yang Anda kirim, hasil lewat foto, video, atau video call.</p></details>
       <details class="glass"><summary>Biaya yang ditanggung tamu</summary><p>Di Guangzhou: makan dan transport tamu serta guide. Luar Guangzhou: tiket dan hotel guide.</p></details>
     </div>`;
-const JA = `<section class="sec" id="harga">${H2('Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3><div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div><ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
+const JA = `<section class="sec" id="harga">${H2(CBMV === 'a' ? 'Layanan' : 'Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3>${CBMV === 'a' && j.ask ? `<a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, j.ask))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>` : `<div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div>`}<ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
   <section class="sec" id="detail">${H2('Detail')}${jasaDetail}</section>`;
 const JB = `<section class="sec">${H2('Layanan dan harga')}<div class="jt">${JASA.map((j, i) => `<input type="radio" name="jt" id="jt-${j.k}"${i === 1 ? ' checked' : ''}>`).join('')}
     <div class="jt-tabs glass">${JASA.map((j) => `<label for="jt-${j.k}">${j.t}</label>`).join('')}</div>
@@ -425,25 +425,25 @@ const p3 = layout({
 const s4 = svc('jasa-china');
 const p4 = layout({
   slug: s4.slug, title: 'Jasa di China: tukar RMB, guide, VC belanja, QC, checkout 1688 · APL Cargo',
-  desc: 'Tukar RMB dengan kurs harian, guide ke pasar dan pabrik di Guangzhou mulai 800 yuan/hari, belanja lewat video call, QC barang, dan jasa checkout 1688/Taobao.',
+  desc: CBMV === 'a' ? 'Tukar RMB dengan kurs harian, guide ke pasar dan pabrik di Guangzhou, belanja lewat video call, QC barang, dan jasa checkout 1688/Taobao.' : 'Tukar RMB dengan kurs harian, guide ke pasar dan pabrik di Guangzhou mulai 800 yuan/hari, belanja lewat video call, QC barang, dan jasa checkout 1688/Taobao.',
   body: `
   <section class="hero hero-split"><div class="hero-text">
     <span class="eyebrow">Layanan 4 · Di China</span>
     <h1>Jasa di China</h1>
     <p class="lead">Semua urusan bisnis Anda di China: tukar RMB, ditemani guide ke pasar dan pabrik, belanja lewat video call, cek barang di supplier, sampai checkout 1688 dan Taobao.</p>
-    <div class="facts"><span class="fact">Kurs RMB update harian</span><span class="fact">Guide dan VC mulai 800 yuan/hari</span><span class="fact">Checkout 450 RMB</span></div>
+    <div class="facts"><span class="fact">Kurs RMB update harian</span>${CBMV === 'a' ? '<span class="fact">Guide dan VC per hari</span><span class="fact">Harga: tanya admin</span>' : '<span class="fact">Guide dan VC mulai 800 yuan/hari</span><span class="fact">Checkout 450 RMB</span>'}</div>
     ${person('dicky', s4.ask)}
   </div>
   <figure class="hero-img"><img src="/img/jasa-china-1200.webp" srcset="/img/jasa-china-720.webp 720w, /img/jasa-china-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Video call dengan supplier dan pengecekan barang di China" width="1200" height="800"></figure>
   </section>
-  <nav class="subnav" aria-label="Isi halaman"><a href="#harga">Layanan dan harga</a><a href="#detail">Detail</a><a href="#booking">Booking</a></nav>
+  <nav class="subnav" aria-label="Isi halaman"><a href="#harga">${CBMV === 'a' ? 'Layanan' : 'Layanan dan harga'}</a><a href="#detail">Detail</a><a href="#booking">Booking</a></nav>
 
   ${JA}
 
   <section class="sec" id="booking"><div class="sec-head"><h2>Cara booking</h2></div>
     <div class="card glass"><ol class="steps">
       <li><div><b>Hubungi admin minimal H-1</b><span>Sebelum jadwal guide, VC, atau QC.</span></div></li>
-      <li><div><b>Bayar DP Rp 2.000.000</b><span>Untuk mengunci tanggal dan jadwal riset supplier. Setelah DP, itinerary dan booking hotel disusun.</span></div></li>
+      <li><div><b>${CBMV === 'a' ? 'Bayar DP' : 'Bayar DP Rp 2.000.000'}</b><span>${CBMV === 'a' ? 'Jumlah DP diinfokan admin. ' : ''}Untuk mengunci tanggal dan jadwal riset supplier. Setelah DP, itinerary dan booking hotel disusun.</span></div></li>
       <li><div><b>Hari pelaksanaan</b><span>Overtime dan jemput bandara dibayar langsung ke guide di hari yang sama.</span></div></li>
     </ol></div>
     <div class="note">Ada pertanyaan soal teknis pengiriman, detail pasar, atau kebutuhan QC? Langsung diskusikan dengan admin.</div></section>`,
