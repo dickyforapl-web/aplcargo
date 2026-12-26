@@ -56,6 +56,7 @@ const cbmChat = ({ kind, from, min }) => {
         ${CBMV === 'b' ? `<a class="btn btn-y" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga per CBM</a>` : ''}
       </div>`;
 };
+const kgAsk = () => 'Halo admin APL, saya mau tanya total ongkir kirim laut per kg.';
 const airAsk = (kg = '') => `Halo admin APL, saya mau tanya harga kirim udara.\nPerkiraan berat: ${kg || '... kg'}`;
 const airChat = ({ tag, title, ticks = [], extra = '' }) => `
       <div class="ta-card glass cbm-ask air-ask">
@@ -164,8 +165,8 @@ const calcCard = (mode, cls = '') => `
         ${calcField('Panjang (cm)', 'P cm', 'p', 60)}${calcField('Lebar (cm)', 'L cm', 'l', 40)}${calcField('Tinggi (cm)', 'T cm', 't', 40)}${calcField('Kardus', 'Koli', 'q', 2, 'numeric')}${calcField('Kg per kardus', 'Kg/koli', 'kg', 18)}
       </div>
       <div class="out">
-        ${CBMV === 'a' && mode === 'lain' ? `<div class="res res-ask" data-r="a" data-ask-air><span data-l></span><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : '<div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>'}
-        ${CBMV ? `<div class="res res-ask" data-r="b" data-ask="${mode}"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a]) => `<option data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, cbmAsk(mode)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : `<div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>`}
+        ${CBMV === 'a' ? `<div class="res res-ask" data-r="a" data-ask-air><span data-l></span><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, mode === 'lain' ? airAsk() : kgAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya total biaya</a></div>` : '<div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>'}
+        ${CBMV ? `<div class="res res-ask" data-r="b" data-ask="${mode}"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a]) => `<option data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, cbmAsk(mode)))}" target="_blank" rel="noopener">${WA_ICON}Tanya total biaya</a></div>` : `<div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>`}
       </div>
       <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
     </div>`;

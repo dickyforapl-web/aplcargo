@@ -9,9 +9,9 @@ if (bar && mb) {
 // kalkulator ongkir (perkiraan)
 const LANG = (document.documentElement.lang || 'id').slice(0, 2);
 const T = {
-  id: { sea: 'Laut per kg', air: 'Udara', minKg: ', dihitung minimal 30 kg', over: '. Di atas 200 kg, tanya admin', counted: 'kg dihitung', vol: 'berat volume', real: 'berat asli', minCbm: ', dihitung minimal', cbmSea: 'Laut per CBM', vol0: 'Volume barang Anda', askHi: 'Halo admin APL, saya mau tanya harga kirim laut per CBM.', askKind: 'Jenis barang', askVol: 'Perkiraan volume', askBox: 'kardus', airHi: 'Halo admin APL, saya mau tanya harga kirim udara.', askW: 'Perkiraan berat dihitung' },
-  en: { sea: 'Sea per kg', air: 'Air', minKg: ', charged at minimum 30 kg', over: '. Over 200 kg, ask admin', counted: 'kg charged', vol: 'volume weight', real: 'actual weight', minCbm: ', charged at minimum', cbmSea: 'Sea per CBM', vol0: 'Your goods volume', askHi: 'Hello APL admin, I would like a price for sea shipping per CBM.', askKind: 'Goods type', askVol: 'Estimated volume', askBox: 'boxes', airHi: 'Hello APL admin, I would like a price for air shipping.', askW: 'Estimated chargeable weight' },
-  zh: { sea: '海运按公斤', air: '空运', minKg: '，按最低 30 公斤计费', over: '。超过 200 公斤请咨询客服', counted: '公斤计费', vol: '体积重', real: '实际重量', minCbm: '，按最低', cbmSea: '海运按立方', vol0: '货物体积', askHi: '您好 APL 客服，我想咨询海运按立方的价格。', askKind: '货物类型', askVol: '预计体积', askBox: '箱', airHi: '您好 APL 客服，我想咨询空运价格。', askW: '预计计费重量' },
+  id: { sea: 'Laut per kg', air: 'Udara', minKg: ', dihitung minimal 30 kg', over: '. Di atas 200 kg, tanya admin', counted: 'kg dihitung', vol: 'berat volume', real: 'berat asli', minCbm: ', dihitung minimal', cbmSea: 'Laut per CBM', vol0: 'Volume barang Anda', askHi: 'Halo admin APL, saya mau tanya harga kirim laut per CBM.', askKind: 'Jenis barang', askVol: 'Perkiraan volume', askBox: 'kardus', airHi: 'Halo admin APL, saya mau tanya harga kirim udara.', kgHi: 'Halo admin APL, saya mau tanya total ongkir kirim laut per kg.', askW: 'Perkiraan berat dihitung' },
+  en: { sea: 'Sea per kg', air: 'Air', minKg: ', charged at minimum 30 kg', over: '. Over 200 kg, ask admin', counted: 'kg charged', vol: 'volume weight', real: 'actual weight', minCbm: ', charged at minimum', cbmSea: 'Sea per CBM', vol0: 'Your goods volume', askHi: 'Hello APL admin, I would like a price for sea shipping per CBM.', askKind: 'Goods type', askVol: 'Estimated volume', askBox: 'boxes', airHi: 'Hello APL admin, I would like a price for air shipping.', kgHi: 'Hello APL admin, I would like the total cost for sea shipping per kg.', askW: 'Estimated chargeable weight' },
+  zh: { sea: '海运按公斤', air: '空运', minKg: '，按最低 30 公斤计费', over: '。超过 200 公斤请咨询客服', counted: '公斤计费', vol: '体积重', real: '实际重量', minCbm: '，按最低', cbmSea: '海运按立方', vol0: '货物体积', askHi: '您好 APL 客服，我想咨询海运按立方的价格。', askKind: '货物类型', askVol: '预计体积', askBox: '箱', airHi: '您好 APL 客服，我想咨询空运价格。', kgHi: '您好 APL 客服，我想咨询海运按公斤的总运费。', askW: '预计计费重量' },
 }[LANG] || {};
 const NUM = LANG === 'en' ? 'en-US' : 'id-ID';
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString(NUM);
@@ -36,7 +36,9 @@ document.querySelectorAll('[data-calc]').forEach((box) => {
     if (mode === 'pakaian') {
       const kgBill = Math.max(real, 30);
       const r = kgBill > 30 ? 70000 : 75000;
-      A = [T.sea, rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? T.minKg : ''} × ${rp(r)}${real > 200 ? T.over : ''}`];
+      const kgAsk = box.querySelector('[data-ask-air]');
+      A = kgAsk ? [T.sea, `${fmt(kgBill, 1)} kg`, `${fmt(real, 1)} kg ${T.real}${real < 30 ? ' · min. 30 kg' : ''}${real > 200 ? T.over : ''}`] : [T.sea, rp(kgBill * r), `${fmt(real, 1)} kg${real < 30 ? T.minKg : ''} × ${rp(r)}${real > 200 ? T.over : ''}`];
+      if (kgAsk) { const a = kgAsk.querySelector('[data-wa]'); a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(`${T.kgHi}\n${T.askW}: ${fmt(kgBill, 1)} kg (${q} ${T.askBox} ${fmt(p, 0)}×${fmt(l, 0)}×${fmt(t, 0)} cm, ${fmt(real, 1)} kg)\n${T.askVol}: ${fmt(cbm, 2)} CBM`); }
     } else {
       const vol = (p * l * t * q) / 6000;
       const air = Math.max(real, vol, 3);
