@@ -21,12 +21,12 @@ const contactBtn = (_p, text, cls = 'btn btn-wa') => `<a class="${cls}" href="${
 const person = (_p, text) => `
   <div class="actions">${contactBtn(0, text)}</div>`;
 
-const CBMV = process.env.CBMV || '';
+const CBMV = process.env.CBMV ?? 'a';
 const cbmFrom = (x) => (CBMV === 'a' ? 'tanya admin' : 'mulai ' + x);
 // ---------- data layanan ----------
 const SERVICES = [
   { slug: 'kirim-pakaian', n: 1, title: 'Kirim pakaian', who: 'zaka', short: 'Lewat laut. Per kg bisa packing mix, per CBM untuk satu jenis pakaian.',
-    points: ['Laut per kg mulai Rp 70.000', `Garment per CBM ${cbmFrom('Rp 8.300.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
+    points: ['Laut per kg mulai Rp 70.000', (CBMV === 'a' ? 'Per CBM untuk satu jenis pakaian' : `Garment per CBM ${cbmFrom('Rp 8.300.000')}`), 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim pakaian.' },
   { slug: 'kirim-udara', n: 2, title: 'Kirim udara dan barang lain', who: 'rizal', short: 'Udara untuk barang yang perlu cepat, boleh dicampur. Laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum.',
     points: CBMV === 'a' ? ['Udara 7–14 hari, boleh dicampur', 'Laut per CBM 4–7 minggu', 'Tanya harga langsung ke admin'] : ['Udara Rp 220.000/kg, 7–14 hari', `Laut per CBM ${cbmFrom('Rp 6.200.000')}`, 'Sampai 4–7 minggu'], ask: 'Halo admin APL, saya mau tanya kirim udara / barang non pakaian.' },
   { slug: 'belanja-online', n: 3, title: 'Gabung paket belanja online', who: 'dicky', short: 'Belanja di Taobao, 1688, atau Pinduoduo. Paket dikumpulkan di gudang Guangzhou, digabung, lalu dikirim sekali.',
@@ -383,7 +383,7 @@ const p2 = layout({
     <span class="eyebrow">Layanan 2 · Udara dan laut per CBM</span>
     <h1>Kirim udara dan barang lain</h1>
     <p class="lead">Udara untuk barang yang perlu cepat sampai, dan barangnya boleh dicampur. Laut per CBM untuk barang selain pakaian: tas, sepatu, kosmetik, makanan, dan barang umum.</p>
-    <div class="facts"><span class="fact">${CBMV === 'a' ? 'Harga: tanya admin' : 'Udara Rp 220.000/kg'}</span><span class="fact">Udara 7–14 hari</span><span class="fact">Laut per CBM ${cbmFrom('Rp 6.200.000')}</span><span class="fact">Laut 4–7 minggu</span></div>
+    <div class="facts"><span class="fact">${CBMV === 'a' ? 'Harga: tanya admin' : 'Udara Rp 220.000/kg'}</span><span class="fact">Udara 7–14 hari</span><span class="fact">${CBMV === 'a' ? 'Laut per CBM' : 'Laut per CBM ' + cbmFrom('Rp 6.200.000')}</span><span class="fact">Laut 4–7 minggu</span></div>
     ${person('rizal', s2.ask)}
   </div>
   <figure class="hero-img"><img src="/img/kirim-udara-1200.webp" srcset="/img/kirim-udara-720.webp 720w, /img/kirim-udara-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 540px" alt="Palet barang campuran di depan pesawat kargo" width="1200" height="800"></figure>

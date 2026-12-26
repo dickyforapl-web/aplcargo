@@ -1174,5 +1174,101 @@
  "English": {
   "en": "English",
   "zh": "English"
+ },
+ "Halo admin APL, saya mau tanya harga kirim laut per CBM.\nJenis barang: pakaian\nPerkiraan volume: ... CBM": {
+  "en": "Hello APL admin, I would like a price for sea shipping per CBM.\nGoods type: clothing\nEstimated volume: ... CBM",
+  "zh": "您好 APL 客服，我想咨询海运按立方的价格。\n货物类型：服装\n预计体积：... 立方"
+ },
+ "Tanya admin": {
+  "en": "Ask admin",
+  "zh": "咨询客服"
+ },
+ "Harga tergantung jenis barang dan volume. Admin balas dengan harga hari ini.": {
+  "en": "Price depends on goods type and volume. Admin replies with today's price.",
+  "zh": "价格取决于货物类型和体积，客服会回复当天价格。"
+ },
+ "Satu jenis barang per CBM": {
+  "en": "One type of goods per CBM",
+  "zh": "每立方只限一种货物"
+ },
+ "Minimal 0,5 CBM per sekali masuk gudang": {
+  "en": "Minimum 0.5 CBM per warehouse arrival",
+  "zh": "每次入仓最少 0.5 立方"
+ },
+ "Minimal 0,3 CBM per sekali masuk gudang": {
+  "en": "Minimum 0.3 CBM per warehouse arrival",
+  "zh": "每次入仓最少 0.3 立方"
+ },
+ "Bersih sampai Jakarta, 4–7 minggu": {
+  "en": "All-in to Jakarta, 4–7 weeks",
+  "zh": "包清关到雅加达，4–7 周"
+ },
+ "Halo admin APL, saya mau tanya total ongkir kirim laut per kg.": {
+  "en": "Hello APL admin, I would like the total cost for sea shipping per kg.",
+  "zh": "您好 APL 客服，我想咨询海运按公斤的总运费。"
+ },
+ "Tanya total biaya": {
+  "en": "Ask total cost",
+  "zh": "咨询总费用"
+ },
+ "Kirim udara 7–14 hari, barang boleh dicampur. Kirim laut per CBM untuk tas, sepatu, kosmetik, makanan, dan barang umum. Tanya harga langsung ke admin lewat WhatsApp.": {
+  "en": "Air freight in 7–14 days, mixed goods allowed. Sea per CBM for bags, shoes, cosmetics, food, and general goods. Ask admin for prices on WhatsApp.",
+  "zh": "空运 7–14 天，可混装。包、鞋、化妆品、食品及普货可走海运按立方。价格请通过 WhatsApp 咨询客服。"
+ },
+ "Harga: tanya admin": {
+  "en": "Price: ask admin",
+  "zh": "价格：请咨询客服"
+ },
+ "Halo admin APL, saya mau tanya harga kirim udara.\nPerkiraan berat: ... kg": {
+  "en": "Hello APL admin, I would like a price for air shipping.\nEstimated weight: ... kg",
+  "zh": "您好 APL 客服，我想咨询空运价格。\n预计重量：... 公斤"
+ },
+ "Halo admin APL, saya mau tanya harga kirim laut per CBM.\nJenis barang: barang non pakaian\nPerkiraan volume: ... CBM": {
+  "en": "Hello APL admin, I would like a price for sea shipping per CBM.\nGoods type: non-clothing goods\nEstimated volume: ... CBM",
+  "zh": "您好 APL 客服，我想咨询海运按立方的价格。\n货物类型：非服装类\n预计体积：... 立方"
+ },
+ "Tukar RMB dengan kurs harian, guide ke pasar dan pabrik di Guangzhou, belanja lewat video call, QC barang, dan jasa checkout 1688/Taobao.": {
+  "en": "RMB exchange at daily rates, guides to markets and factories in Guangzhou, shopping by video call, product QC, and 1688/Taobao checkout service.",
+  "zh": "按当日汇率兑换人民币，广州市场与工厂向导，视频代购，验货，以及 1688/淘宝代下单。"
+ },
+ "Guide dan VC per hari": {
+  "en": "Guide and VC per day",
+  "zh": "向导和视频代购按天计"
+ },
+ "Halo admin APL, saya mau tanya harga guide di China.": {
+  "en": "Hello APL admin, I would like a price for a guide in China.",
+  "zh": "您好 APL 客服，我想咨询中国向导的价格。"
+ },
+ "Luar Guangzhou, 24 jam": {
+  "en": "Outside Guangzhou, 24 hours",
+  "zh": "广州以外，24 小时"
+ },
+ "Halo admin APL, saya mau tanya harga VC belanja dan QC.": {
+  "en": "Hello APL admin, I would like a price for video call shopping and QC.",
+  "zh": "您好 APL 客服，我想咨询视频代购和验货的价格。"
+ },
+ "Halo admin APL, saya mau tanya harga jasa checkout 1688/Taobao.": {
+  "en": "Hello APL admin, I would like a price for the 1688/Taobao checkout service.",
+  "zh": "您好 APL 客服，我想咨询 1688/淘宝代下单的价格。"
+ },
+ "Pagi–siang dan malam": {
+  "en": "Morning–afternoon and night",
+  "zh": "上午至下午及夜间"
+ },
+ "Minimal H-1, dengan DP": {
+  "en": "At least 1 day ahead, with a deposit",
+  "zh": "至少提前 1 天，需付定金"
+ },
+ "Dihitung per jam": {
+  "en": "Charged per hour",
+  "zh": "按小时计费"
+ },
+ "Bayar DP": {
+  "en": "Pay a deposit",
+  "zh": "支付定金"
+ },
+ "Jumlah DP diinfokan admin. Untuk mengunci tanggal dan jadwal riset supplier. Setelah DP, itinerary dan booking hotel disusun.": {
+  "en": "Admin will tell you the deposit amount. It locks your date and supplier research schedule. After the deposit, the itinerary and hotel booking are arranged.",
+  "zh": "定金金额由客服告知。定金用于锁定日期和供应商考察行程。付定金后安排行程和酒店预订。"
  }
 }
