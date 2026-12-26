@@ -49,7 +49,7 @@ const cbmChat = ({ kind, from, min }) => {
       <div class="ta-card dark cbm-ask">
         <span class="tag tag-y">${kind === 'pakaian' ? 'Satu jenis pakaian' : 'Barang non pakaian'}</span>
         <h3 style="color:#fff">${kind === 'pakaian' ? 'Per CBM' : 'Laut per CBM'}</h3>
-        ${CBMV === 'b' ? `<div class="ta-price"><small>mulai</small><b>${from}</b><span>/CBM</span></div>` : `<a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>`}
+        ${CBMV === 'b' ? `<div class="ta-price"><small>mulai</small><b>${from}</b><span>/CBM</span></div>` : `<a class="btn btn-wa cbm-cta" href="${esc(wa(WA_ADMIN, cbmAsk(kind)))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>`}
         <span class="small" style="color:#D4D4D4">Harga tergantung jenis barang dan volume. Admin balas dengan harga hari ini.</span>
         <div class="cbm-kinds">${list.map(([a]) => `<span>${esc(a.split(' (')[0])}</span>`).join('')}</div>
         <ul class="ticks cbm-terms"><li>Satu jenis barang per CBM</li><li>Minimal ${min} CBM per sekali masuk gudang</li><li>Bersih sampai Jakarta, 4–7 minggu</li></ul>
@@ -61,7 +61,7 @@ const airChat = ({ tag, title, ticks = [], extra = '' }) => `
       <div class="ta-card glass cbm-ask air-ask">
         <span class="tag">${tag}</span>
         <h3>${title}</h3>
-        <a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>
+        <a class="btn btn-wa cbm-cta" href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>
         <ul class="ticks">${ticks.map((t) => `<li>${t}</li>`).join('')}</ul>
         ${extra}
       </div>`;
@@ -164,8 +164,8 @@ const calcCard = (mode, cls = '') => `
         ${calcField('Panjang (cm)', 'P cm', 'p', 60)}${calcField('Lebar (cm)', 'L cm', 'l', 40)}${calcField('Tinggi (cm)', 'T cm', 't', 40)}${calcField('Kardus', 'Koli', 'q', 2, 'numeric')}${calcField('Kg per kardus', 'Kg/koli', 'kg', 18)}
       </div>
       <div class="out">
-        ${CBMV === 'a' && mode === 'lain' ? `<div class="res res-ask" data-r="a" data-ask-air><span data-l></span><b data-v></b><small data-s></small><a class="btn btn-y btn-sm" data-wa href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : '<div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>'}
-        ${CBMV ? `<div class="res res-ask" data-r="b" data-ask="${mode}"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a]) => `<option data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small><a class="btn btn-y btn-sm" data-wa href="${esc(wa(WA_ADMIN, cbmAsk(mode)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : `<div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>`}
+        ${CBMV === 'a' && mode === 'lain' ? `<div class="res res-ask" data-r="a" data-ask-air><span data-l></span><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, airAsk()))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : '<div class="res" data-r="a"><span data-l></span><b data-v></b><small data-s></small></div>'}
+        ${CBMV ? `<div class="res res-ask" data-r="b" data-ask="${mode}"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a]) => `<option data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small><a class="btn btn-wa btn-sm" data-wa href="${esc(wa(WA_ADMIN, cbmAsk(mode)))}" target="_blank" rel="noopener">${WA_ICON}Tanya harga</a></div>` : `<div class="res" data-r="b"><label class="res-cat"><span>Laut per CBM</span><select data-k="cat" aria-label="Jenis barang (CBM)">${(mode === 'pakaian' ? CBM_GARMENT : CBM_OTHER).map(([a, b]) => `<option value="${b.replace(/\D/g, '')}" data-g="${mode === 'pakaian' ? 1 : 0}">${esc(a.split(' (')[0])}</option>`).join('')}</select></label><b data-v></b><small data-s></small></div>`}
       </div>
       <span class="small muted">Perkiraan. Angka final setelah ditimbang dan diukur di gudang.</span>
     </div>`;
@@ -334,14 +334,14 @@ const JASA = [
   { k: 'vc', t: 'VC belanja dan QC', price: '800 yuan', unit: '/hari', items: ['Ikut belanja lewat video call', 'Cari supplier dan cek barang'], ask: 'Halo admin APL, saya mau tanya harga VC belanja dan QC.' },
   { k: 'co', t: 'Checkout 1688/Taobao', price: '450 RMB', unit: '/checkout', items: ['Bebas jumlah barang dan toko', 'Berlaku 2 hari, tanpa refund'], ask: 'Halo admin APL, saya mau tanya harga jasa checkout 1688/Taobao.' },
 ];
-const rmbBtn = `<a class="btn btn-y btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
+const rmbBtn = `<a class="btn ${CBMV === 'a' ? 'btn-wa' : 'btn-y'} btn-sm" href="${esc(wa(WA_ADMIN, 'Halo admin APL, saya mau tanya kurs RMB hari ini.'))}" target="_blank" rel="noopener">${WA_ICON}Tanya kurs hari ini</a>`;
 const jasaInfo = CBMV === 'a' ? `<div class="mini"><span class="glass"><b>Jemput bandara</b>Pagi–siang dan malam</span><span class="glass"><b>Booking</b>Minimal H-1, dengan DP</span><span class="glass"><b>Overtime</b>Dihitung per jam</span></div>` : `<div class="mini"><span class="glass"><b>Jemput bandara</b>350 yuan pagi–siang · 600 yuan malam</span><span class="glass"><b>Booking</b>Minimal H-1 · DP Rp 2.000.000</span><span class="glass"><b>Overtime</b>100 yuan/jam</span></div>`;
 const jasaDetail = `<div style="display:grid;gap:10px">
       <details class="glass"><summary>Yang dibantu guide</summary><p>Ke pasar stock atau tujuan Anda, cari pabrik dan janji temu, itinerary, booking hotel dan tiket kereta, urusan sehari-hari, cara bayar dan kirim barang. Gratis daftar pasar, supplier, ekspedisi murah, dan mekanisme impor.</p></details>
       <details class="glass"><summary>Teknis VC belanja dan QC</summary><p>Video call di pasar, cari supplier dan tawar harga, foto dan video barang. QC: kunjungan ke toko, gudang, atau pabrik, cek fisik dan kemasan sesuai poin yang Anda kirim, hasil lewat foto, video, atau video call.</p></details>
       <details class="glass"><summary>Biaya yang ditanggung tamu</summary><p>Di Guangzhou: makan dan transport tamu serta guide. Luar Guangzhou: tiket dan hotel guide.</p></details>
     </div>`;
-const JA = `<section class="sec" id="harga">${H2(CBMV === 'a' ? 'Layanan' : 'Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3>${CBMV === 'a' && j.ask ? `<a class="btn btn-y cbm-cta" href="${esc(wa(WA_ADMIN, j.ask))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>` : `<div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div>`}<ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
+const JA = `<section class="sec" id="harga">${H2(CBMV === 'a' ? 'Layanan' : 'Layanan dan harga')}<div class="jgrid">${JASA.map((j) => `<div class="ta-card ${j.dark ? 'dark' : 'glass'}"><h3${j.dark ? ' style="color:#fff"' : ''}>${j.t}</h3>${CBMV === 'a' && j.ask ? `<a class="btn btn-wa cbm-cta" href="${esc(wa(WA_ADMIN, j.ask))}" target="_blank" rel="noopener">${WA_ICON}Tanya admin</a>` : `<div class="ta-price"><b style="font-size:28px;white-space:nowrap">${j.price}</b><span>${j.unit}</span></div>`}<ul class="ticks"${j.dark ? ' style="color:#E5E5E5"' : ''}>${j.items.map((x) => `<li>${x}</li>`).join('')}</ul>${j.dark ? rmbBtn : ''}</div>`).join('')}</div>${jasaInfo}</section>
   <section class="sec" id="detail">${H2('Detail')}${jasaDetail}</section>`;
 const JB = `<section class="sec">${H2('Layanan dan harga')}<div class="jt">${JASA.map((j, i) => `<input type="radio" name="jt" id="jt-${j.k}"${i === 1 ? ' checked' : ''}>`).join('')}
     <div class="jt-tabs glass">${JASA.map((j) => `<label for="jt-${j.k}">${j.t}</label>`).join('')}</div>
