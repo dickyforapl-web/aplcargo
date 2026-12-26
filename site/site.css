@@ -739,3 +739,10 @@ details p { padding: 0 0 16px; color: var(--muted); font-size: 15px; }
   .cbm-ask .btn { font-size: 13px; padding: 10px 8px; }
   .res-ask .btn { justify-self: stretch; justify-content: center; }
 }
+.air-ask .btn { justify-content: center; }
+.ta > .cbm-ask { min-width: 0; }
+@media (max-width: 700px) {
+  .cbm-ask .btn { white-space: normal; text-align: center; line-height: 1.2; gap: 6px; }
+  .cbm-ask .btn svg { flex-shrink: 0; }
+  .cbm-ask .ticks { font-size: 12px; gap: 6px; }
+}
